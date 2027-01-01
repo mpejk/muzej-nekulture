@@ -1,6 +1,8 @@
 # Muzej nekulture
 
-Virtualna 3D šetnja: https://mpejk.github.io/muzej-nekulture/
+Virtualni muzej u 3D-u: https://mpejk.github.io/muzej-nekulture/
+
+Trinaest prostorija, 76 izložaka, jedan smjer. Predviđen je za jedan školski sat, 45 minuta.
 
 Svako spremanje na granu `main` objavljuje mapu `stranica`.
 
@@ -8,20 +10,42 @@ Svako spremanje na granu `main` objavljuje mapu `stranica`.
 
 | Što | Datoteka |
 | --- | --- |
-| Tekstovi, legende, izgovori, sezone | `stranica/js/postav.js` |
-| Natpisi i slike | `stranica/js/slike.js` |
-| Zvuk i koncert | `stranica/js/zvuk.js` |
-| Kretanje i ponašanje | `stranica/js/muzej.js` |
-| Prostor, eksponati, rasvjeta | `izrada/svijet.mjs` |
+| Izlošci: naslovi, opisi, izgovori, mjesta | `stranica/js/postav.js` |
+| Sve što se čuje: Nada, prizori, obrazac 5b | `stranica/js/scene.js` |
+| Radnje posjetitelja, fotomjesta, račun, dosje | `stranica/js/dozivljaji.js` |
+| Kretanje, vođenje, sučelje | `stranica/js/muzej.js` |
+| Učitavanje i prikaz soba | `stranica/js/svijet.js` |
+| Izgled soba | `studio/sobe1.py`, `sobe2.py`, `sobe3.py` |
+| Portreti i slike | `studio/portreti.py` |
+| Natpisi na zidovima | `studio/natpisi.mjs` |
+| Zvuk i govor | `studio/zvuci.py`, `studio/govor.py` |
 
-Tekstovi se mijenjaju izravno. Nakon promjene prostora ili rasvjete treba ponovno izračunati svjetlo (oko 5 minuta):
-
-```bash
-cd izrada && npm install && node osvjetljenje.mjs
-```
-
-Brzi proračun za probu traje manje od minute:
+Natpis na zidu je slika, a govor je snimka. Kad se promijeni tekst, treba ponovno izraditi i jedno i drugo.
 
 ```bash
-cd izrada && FAST=1 node osvjetljenje.mjs
+cd studio
+bash sve.sh B                      # ponovno izračuna svjetlo jedne sobe (Blender kao Python modul)
+python materijali.py               # prebaci sobe i teksture u stranica/
+node natpisi.mjs <fontovi> ../stranica/s '<dio imena>'
+python govor.py 0 1 && python zvuci.py g && python zvuci.py spoji
 ```
+
+Skripte traže radnu mapu s fontovima, modelima i glasovima. Zadaje se varijablom `RAD`.
+
+## Mjerenja
+
+```bash
+node studio/proba.mjs studio/trajanje.mjs    # koliko traje obilazak raznim posjetiteljima
+node studio/proba.mjs studio/kapacitet.mjs   # koliko ljudi stane po sobama
+```
+
+Obje brojke su procjene. Stvaran kapacitet određuje elaborat zaštite od požara za konkretan prostor.
+
+## Zasluge
+
+- 3D modeli, teksture i osvjetljenje: [Poly Haven](https://polyhaven.com) (CC0)
+- Likovi: [MakeHuman](http://www.makehumancommunity.org) (CC0)
+- Zvučni efekti: [Freesound](https://freesound.org), samo snimke s licencom CC0
+- Govor: sintetizirani glasovi, Supertonic
+- Prikaz: [three.js](https://threejs.org) (MIT)
+- Fontovi: Marcellus, Hanken Grotesk, Caveat (SIL OFL)
