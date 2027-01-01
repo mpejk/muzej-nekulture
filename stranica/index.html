@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muzej nekulture</title>
+<meta name="description" content="Virtualna 3D šetnja kroz Muzej nekulture. Svi drugi su nekulturni.">
+<meta property="og:title" content="Muzej nekulture"><meta property="og:description" content="Svi drugi su nekulturni. Prošećite i uvjerite se."><meta property="og:type" content="website"><meta property="og:url" content="https://mpejk.github.io/muzej-nekulture/"><meta property="og:image" content="https://mpejk.github.io/muzej-nekulture/pregled.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Virtualna 3D šetnja kroz Muzej nekulture: devet prostorija s eksponatima o parkiranju, tramvaju, redu, šalterima i vernisažima. Posjetitelj hoda tipkama, dodirom ili vođenim obilaskom, čita legende, sluša koncert i na kraju stane pred ogledalo. Prvi nacrt postava, 3D museum walkthrough, virtual exhibition.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Marcellus&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{color-scheme:light;background:#1b1b1f;color:#16161a;font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+h1,h2,h3,p{margin:0}
+h2,h3{font-family:Marcellus,"Times New Roman",serif;font-weight:400;line-height:1.1}
+button{font:600 16px/1.2 "Hanken Grotesk",system-ui,sans-serif;min-height:44px;padding:10px 18px;border:0;border-radius:3px;background:#fff;color:#16161a;cursor:pointer;touch-action:manipulation}
+button:hover{background:#ffe7df}button:focus-visible{outline:3px solid #ff3d14;outline-offset:2px}
+button.glavni{background:#ff3d14;color:#1a0500}button.glavni:hover{background:#ff6a48}
+#platno{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;cursor:grab}
+#platno:active{cursor:grabbing}
+#ulaz{position:fixed;inset:0;display:grid;align-content:end;padding:clamp(18px,4vw,56px);background:linear-gradient(0deg,rgba(14,14,17,.94),rgba(14,14,17,.72) 30%,rgba(14,14,17,0) 62%);color:#f6f5f2;transition:opacity .6s}
+#ulaz.ide{opacity:0;pointer-events:none}
+#ulaz p{max-width:34em;font-size:17px}
+#znak{display:block;width:min(430px,82vw);height:auto;margin-bottom:18px}
+#ulaz .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+#ulaz small{font-size:14px;color:#cfcdc8;max-width:40em;display:block;margin-top:14px}
+#traka{width:min(430px,82vw);height:4px;background:rgba(255,255,255,.22);margin-top:22px}#traka i{display:block;height:100%;width:0;background:#ff3d14}
+.hud{position:fixed;display:flex;gap:8px;transition:opacity .4s}
+.skriveno{opacity:0;pointer-events:none}[hidden]{display:none!important}
+#soba{top:14px;left:16px;color:#fff;background:rgba(14,14,17,.78);font:400 20px/1.2 Marcellus,serif;padding:9px 14px 10px;border-radius:3px;pointer-events:none}
+#alati{top:14px;right:16px}#alati button{padding-inline:14px;background:rgba(255,255,255,.93)}
+#dolje{left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));justify-content:center;flex-wrap:wrap;padding-inline:16px;pointer-events:none}#dolje button{pointer-events:auto;box-shadow:0 2px 14px rgba(0,0,0,.3)}
+kbd{font:600 13px/1 "Hanken Grotesk",sans-serif;border:1.5px solid currentColor;border-radius:3px;padding:2px 6px;margin-left:8px;opacity:.65}
+#palica{position:fixed;left:22px;bottom:84px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.5);touch-action:none}#palica i{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.85)}
+@media(hover:hover) and (pointer:fine){#palica{display:none}}@media(hover:none){kbd{display:none}}
+#legenda{position:fixed;right:16px;top:74px;width:min(360px,calc(100vw - 32px));background:#fff;padding:22px 22px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);transition:opacity .25s,transform .25s}
+#legenda.skriveno{transform:translateY(8px)}
+#legenda h2{font-size:28px}#legenda .t{color:#5b5b62;font-size:14.5px;margin:6px 0 12px}#legenda .i{margin-top:14px;padding-top:12px;border-top:1px solid #dcdcd8;color:#c42a08;font-weight:600;font-size:18px}#legenda .i span{display:block;color:#5b5b62;font-size:13.5px;font-weight:500}
+.x{position:absolute;top:6px;right:6px;width:44px;height:44px;padding:0;background:none;font-size:22px;font-weight:400}
+#poruka{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 32px));background:rgba(14,14,17,.88);color:#fff;padding:10px 18px;font-size:18px;text-align:center;transition:opacity .35s;pointer-events:none}
+.prozor{position:fixed;inset:0;display:grid;place-items:center;background:rgba(14,14,17,.62);padding:16px;overflow:auto}
+.prozor>div{position:relative;background:#fff;width:min(760px,100%);padding:clamp(18px,3vw,30px)}
+.prozor h2{font-size:30px;margin-bottom:10px;padding-right:40px}
+#tlocrt svg{display:block;width:100%;height:auto;margin-top:14px;touch-action:manipulation}#tlocrt g{cursor:pointer}#tlocrt g:hover rect,#tlocrt g:focus-visible rect{stroke:#ff3d14;stroke-width:.14}#tlocrt g:focus{outline:0}
+#izjava ol{list-style:none;margin:4px 0 12px;padding:0}#izjava li{display:flex;gap:14px;padding:7px 0;border-bottom:1px solid #e4e3df}#izjava b{flex:none;width:44px;font-weight:600}#izjava .b{color:#5b5b62;font-size:15px}#izjava h3{font-size:22px;margin:20px 0 6px}#izjava .g{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#izjava .g button{background:#f0efec;text-align:left}#izjava .g button:hover{background:#ffd9cd}
+#tama{position:fixed;inset:0;background:#0e0e11;opacity:0;pointer-events:none;transition:opacity .22s}#tama.da{opacity:1}
+@media(max-width:600px){#soba{font-size:18px;max-width:44vw}#alati{right:10px;gap:6px}#alati button{padding-inline:11px;font-size:15px}#legenda{top:70px;bottom:auto;padding:16px 18px 14px}#legenda h2{font-size:23px;padding-right:34px}#legenda .t{margin:4px 0 8px}#legenda .i{margin-top:10px;padding-top:9px;font-size:16px}#poruka{bottom:210px;font-size:16px}#ulaz p{font-size:16px}#dolje{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="platno" tabindex="0" aria-label="3D prikaz muzeja. Strelice ili WASD za hod, E za radnju, N za sljedeći eksponat."></canvas>
+<div id="soba" class="hud skriveno" aria-live="polite"></div>
+<div id="alati" class="hud skriveno"><button id="bt-tlocrt">Tlocrt</button><button id="bt-zvuk" aria-pressed="true">Zvuk: da</button></div>
+<div id="palica" class="skriveno" aria-hidden="true"><i></i></div>
+<section id="legenda" class="skriveno" aria-live="polite"><button class="x" id="bt-zatvori" aria-label="Zatvori legendu">×</button><h2></h2><p class="t"></p><p class="o"></p><p class="i"></p></section>
+<div id="poruka" class="skriveno" role="status"></div>
+<div id="dolje" class="hud skriveno"><button id="bt-radnja" class="glavni" hidden></button><button id="bt-legenda" hidden></button><button id="bt-dalje">Dalje<kbd>N</kbd></button></div>
+<div id="tama"></div>
+<div id="ulaz">
+  <h1 style="position:absolute;clip-path:inset(50%)">Muzej nekulture</h1>
+  <canvas id="znak" width="1180" height="640" aria-hidden="true"></canvas>
+  <p>Prošećite kroz prvi nacrt: devet prostorija na 600&nbsp;m². Stalni postav ide ukrug, a u sredini je dvorana koja se mijenja.</p>
+  <div id="traka"><i></i></div>
+  <div class="r" id="start" hidden><button id="bt-ulaz" class="glavni">Uđi u muzej</button></div>
+  <small id="upute">Učitavam zidove i svjetlo.</small>
+</div>
+<div id="tlocrt" class="prozor" hidden><div role="dialog" aria-label="Tlocrt"><button class="x" aria-label="Zatvori tlocrt">×</button><h2>Tlocrt</h2><p>Dodirnite prostoriju da biste skočili u nju.</p><svg viewBox="-0.3 -0.3 30.6 20.6"></svg></div></div>
+<div id="izjava" class="prozor" hidden><div role="dialog" aria-label="Dosje posjetitelja"><button class="x" aria-label="Zatvori">×</button><h2></h2><ol></ol><p class="b"></p><h3>Izjava autora</h3><p>Svaki eksponat ima svoj izgovor. Odaberite svoj među onima koje ste putem pročitali.</p><div class="g"></div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module" src="js/muzej.js"></script>
+</body>
+</html>

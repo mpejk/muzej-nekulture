@@ -1,0 +1,10 @@
+{
+  "name": "muzej-nekulture-izrada",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pngjs": "^7.0.0",
+    "three": "^0.180.0",
+    "three-mesh-bvh": "^0.9.1"
+  }
+}
