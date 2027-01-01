@@ -42,8 +42,12 @@ def predvorje():
     o=okretno('platnoplavo',[(.02,1.72),(.09,1.69),(.2,1.55),(.235,1.3),(.215,1.1),(.25,.8),(.29,.5),(.285,.49),(.0,.5)],7.72,4.1,0,28);o.data.transform(Matrix.Diagonal((.52,1,1,1)))
     for s in(-1,1):cijev('platnoplavo',[(7.72,4.1+s*.17,1.55),(7.7,4.1+s*.27,1.3),(7.71,4.1+s*.29,1.0),(7.71,4.1+s*.28,.88)],lambda t:.072-.012*t,12,glat=4)
     okretno('crveno',[(0,.06),(.008,.1),(.02,.2),(.05,.55),(.035,.8),(.012,.9),(.01,1.0),(0,1.0)],7.74,4.95,.72,12);cijev('orah',[(7.74,4.95,1.7),(7.74,4.95,1.8),(7.74,4.9,1.85),(7.74,4.85,1.8)],.013,8,glat=3)
-    natpis('garderoba',7.9,3.15,1.42,270,.42)
-    model('wall_clock',7.88,2.0,2.35,270,1.5,tri=3000);okretno('crveno',[(0,0),(.11,0),(.105,.03),(.06,.06),(0,.065)],7.88,2.0,2.95,24,ry=-90);okretno('mesing',[(0,0),(.02,0),(.02,.03),(0,.03)],7.81,2.0,2.95,12,ry=-90);natpis('zvono',7.9,1.35,1.42,270,.42)
+    natpis('garderoba',7.9,3.19,1.42,270,.42)
+    model('wall_clock',7.88,1.7,2.72,270,1.5,tri=3000);okretno('crveno',[(0,0),(.11,0),(.105,.03),(.06,.06),(0,.065)],7.88,1.7,3.14,24,ry=-90);okretno('mesing',[(0,0),(.02,0),(.02,.03),(0,.03)],7.81,1.7,3.14,12,ry=-90);natpis('zvono',7.9,2.72,1.42,270,.36)
+    # na kraju: netko pridržava vrata (vidi se tek kad se izađe iz kafića)
+    n0=len(SVE);K=figura(6.55,2.86,0,0,'vrata',cvor='vratar',spol=1,dob=.55,tez=.55,vis=.5,kosa='short02',odj=['male_casualsuit04','shoes02'])
+    kutija('orah',7.53,2.57,1.19,.76,.045,2.36,rz=-5,rub=.006,vrsta='vx',cvor='vratarkrilo',pivot=(7.9,2.54,0));cijev('mesing',[(7.24,2.53,1.05),(7.24,2.47,1.05),(7.34,2.47,1.05)],.011,8,cvor='vratarkrilo',pivot=(7.9,2.54,0))
+    for o in SVE[n0:]:[setattr(o,a,False) for a in('visible_shadow','visible_diffuse','visible_glossy')]
     # ljudi
     L=[(3.15,4.35,20,'prekrizene',dict(spol=1,dob=.6,tez=.7,kosa='short02',odj=['male_casualsuit04','shoes02'])),(3.75,3.45,-15,'mobitel',dict(spol=0,dob=.45,kosa='long01',odj=['female_casualsuit01','shoes01'])),
        (5.15,3.75,10,'stoji',dict(spol=1,dob=.8,tez=.62,kosa='short04',odj=['male_elegantsuit01','shoes02'])),(5.55,4.75,40,'bokovi',dict(spol=0,dob=.6,tez=.72,kosa='bob01',odj=['female_casualsuit02','shoes04'])),

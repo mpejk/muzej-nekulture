@@ -17,6 +17,7 @@ export const VODIC = {
   C: 'I to je to. Ovo je kafić. Konobar vas je vidio, ne brinite. Vidio vas je i prošli put. Kad stignete do računa, sve je na njemu. Zahod je lijevo, ključ je kod kolege. Hvala što ste bili pristojni, barem dok sam gledala. I zatvorite vrata, nije vam ovo štala.',
 };
 export const KRAJ_SATA = 'Zvoni. Kraj sata. Pokupite stvari, i svoje i tuđe. Tko nije ništa naučio, slobodno ponavlja.';
+export const VRATAR = 'A ovaj što vam drži vrata nije izložak. Ne znamo tko je. Nema natpisa, nema broja i nitko ga nije naručio. Jednog je dana samo pridržao vrata, i otad ih drži.';
 export const GUMB = ['Rekla sam, ne dirati.', 'Ma jeste li vi dobro?', 'Dobro. Sad ste ga pokvarili. Nije radio ništa, a sad ne radi ni to.'];
 
 // Nada o pojedinom izlošku: kreće kad se natpis pročita, prekida se s „Dobro, Nada”.
@@ -72,7 +73,7 @@ export const NADA = {
   mozart: 'To je stvarno Mozart, pitala sam dvaput. Jedan nam ga je zbor došao otpjevati. Prvi put su se crvenjeli, drugi put su se smijali, a treći put su tražili da otvorimo prozor, da čuje i ulica.',
   franklin: 'Čovjek je hvatao munje, pomogao osnovati državu, a navečer je sjeo i pisao o ovome. Kad me netko pita kako to da radim baš u ovom muzeju, sjetim se njega i odmah mi je lakše.',
   petoman: 'Znao je ugasiti svijeću s pristojne udaljenosti. Ne pitajte čime. Kažu da su gospođe u korzetima od smijeha ostajale bez zraka, pa su u dvorani dežurale bolničarke. Trebale bi i nama, za lift.',
-  budicki: 'Jedan jedini auto u cijelom gradu, i odmah kazna. Kustosica kaže da je to početak prometne kulture. Ja kažem da je to početak izgovora. Pitala sam i gdje je parkirao. Ne zna se. Naravno.',
+  budicki: 'Automobila u gradu jedva da ima, i odmah kazna. Kustosica kaže da je to početak prometne kulture. Ja kažem da je to početak izgovora. Pitala sam i gdje je parkirao. Ne zna se. Naravno.',
   popis: 'Na popisu je sto dvadeset imena. Došlo ih je devetnaest, od toga petnaest greškom, tražili su zahod. Vas nema. Ali nema ni mene, a ja ovdje radim.',
   oni: 'Ova grupa razgovara već tri godine i nitko više ne zna o čemu. Jednom sam im prinijela vino i uhvatila kraj rečenice. Glasio je, zapravo ne. Svi su kimnuli.',
   rijec: 'Govor je trebao trajati tri minute. Prvi put sam ga izmjerila, trajao je četrdeset. Drugi put sam donijela stolac. Treći put sam mu isključila mikrofon. On nije primijetio. Nisu ni gosti.',
@@ -168,7 +169,7 @@ export const SCENE = {
   mozart: { a: 1, r: [['M4', 'Wolfgang, ovo ne može pred goste.', .4], ['M2', 'A u gostionicu?', .3], ['M4', 'U gostionicu može. Ali tko će to pjevati?', .4], ['M2', 'Šest glasova. Trezni barem na početku.', .2]] },
   franklin: { a: 1, r: [['M4', 'Gospodo učenjaci. Predlažem da pronađete lijek, zdrav i ne neugodan, koji bi, pomiješan s našom svakodnevnom hranom, vjetrove iz tijela učinio ne samo podnošljivima, nego i mirisnima kao parfem.', .6], ['M4', 'Ovo izgladniti za naslovnicu. A novčanicu neka crtaju s boljom kosom.', .2]] },
   petoman: { r: [['M3', 'Dame i gospodo! Mulen ruž ima čast predstaviti jedinog umjetnika koji ne plaća autorska prava. Le petoman!', .4], ['[pljesak]', '', .1], ['[marseljeza]', '', .3], ['[pljesak]', '', 0]], ime: 'Pusti ga da svira' },
-  budicki: { a: 1, r: [['M1', 'Stoj! Znate li vi koliko ste vozili?', .3], ['M2', 'Trideset na sat.', .3], ['M1', 'Pa to je nemoguće.', .2], ['M2', 'Htio sam provjeriti.', .4], ['M1', 'Kazna. I parkirajte dok je ne napišem.', .4], ['M2', 'Gdje?', .3], ['M1', 'Pa vi ste jedini auto u gradu.', .4], ['M2', 'Onda ću tu, nasred.', .2]] },
+  budicki: { a: 1, r: [['M1', 'Stoj! Znate li vi koliko ste vozili?', .3], ['M2', 'Ne. A vi?', .3], ['M1', 'Nemam čime izmjeriti. Ali zvučalo je brzo.', .3], ['M2', 'To je motor.', .4], ['M1', 'Kazna. I parkirajte dok je ne napišem.', .4], ['M2', 'Gdje?', .3], ['M1', 'Pa vi ste jedini auto u gradu.', .4], ['M2', 'Onda ću tu, nasred.', .2]] },
   popis: { r: [['Z2', 'Dobra večer. Vaše ime?', 1.4], ['Z2', 'Hm. Ne. Možda pod nekim drugim?', 1.2], ['Z2', 'Ne. Ali uđite, uđite. Samo da znate.', .2]] },
   oni: { r: [['Z2', 'Jesu li otišli?', .4], ['M2', 'Jesu.', .3], ['Z2', 'Napokon. Tko je to uopće bio?', .3], ['M4', 'Nemam pojma. Gledali su slike.', .5], ['Z2', 'Na otvorenju?', .3], ['[smijeh]', '', .2]] },
   kanape: { a: 1, r: [['Z1', 'Uzmi ti.', .3], ['M2', 'Ne, ti.', .3], ['Z1', 'Ma stvarno, ja sam jela.', .3], ['M2', 'I ja.', .5], ['Z3', 'Onda ću ga ja.', .6], ['Z1', 'Stvarno?', .6], ['Z3', 'Ne.', .2]] },

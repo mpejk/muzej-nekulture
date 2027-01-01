@@ -105,7 +105,7 @@ def govor():
     import govor as G;P,_=G.svi();O={};cit=lambda g,t:sf.read(G.reci(g,t))[0]
     def rec(k,t,g='N'):x=np.concatenate([np.zeros(2200),cit(g,t),np.zeros(6000)]);O[k]={'d':mp3(k,x,48),'r':[[a+.05,b+.05,g,t_(s)] for a,b,s in recenice(t,x[2200:-6000])]}
     for s,t in P['VODIC'].items():rec('v/'+s,t)
-    rec('v/kraj',P['KRAJ_SATA'])
+    rec('v/kraj',P['KRAJ_SATA']);rec('v/vratar',P['VRATAR'])
     for k,t in P['NADA'].items():rec('n/'+k,t)
     for id,s in P['SCENE'].items():
         L=[];R=[];t=.1;L.append(np.zeros(int(.1*SR)))

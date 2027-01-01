@@ -1,6 +1,6 @@
 // Muzej: hodanje, natpisi, vođenje, titlovi, dosje i sučelje. Doživljaji po sobama su u dozivljaji.js.
 import { THREE, R, kadar, kam, V, $, stisni, DODIR, MIRNO, sobe, kljuc, ucitaj, pripremi, vidljivo, svjetlina, prilagodi, smanji, kadSpremna, ja3, lik } from './svijet.js';
-import { SOBE, RED, VRATA, IZLOSCI, SEZONE } from './postav.js';
+import { SOBE, RED, VRATA, IZLOSCI, IZVORI, SEZONE } from './postav.js';
 import { VODIC, SCENE, KRAJ_SATA, GURANJE } from './scene.js';
 import { zvuk, POPIS } from './zvuk.js';
 import { RADNJE, POSEBNE, naUlaz, naIzlaz, svaki, FOTO, slikaj, kraj, odGuranja, brava, voznja, kocnica, pripremi as pripremiDozivljaje } from './dozivljaji.js';
@@ -27,7 +27,7 @@ export function zapisi(id, tekst) { const z = st.zapisi.find(q => q.id === id); 
 export const glas = { h: null, v: null };
 /** Scena uz izložak. Nova prekida staru. */
 export function scena(id, o = {}) { const k = o.snimka || 's/' + id, q = izlozak(id); glas.h?.stani(); glas.v?.glasnoca(.16); glas.sam = false; st.scene.add(id); const h = glas.h = zvuk.sviraj(k, { poz: q ? [q.g[0], q.g[1], Math.max(.8, Math.min(2.6, q.g[2]))] : undefined, titl: titl('glas'), ...o, kraj() { if (glas.h === h) glas.h = null; glas.v?.glasnoca(1); o.kraj?.(); }, prekid() { if (glas.h === h) glas.h = null; glas.v?.glasnoca(1); o.prekid?.(); } }); return h; }
-function nada(k, gotovo, o) { glas.v?.stani(); glas.o = o || null; const h = glas.v = zvuk.sviraj((o ? 'n/' : 'v/') + k, { kanal: 'vodic', titl: titl('vodic'), kraj() { if (glas.v === h) glas.v = null; $('bt-nada').hidden = true; gotovo?.(); }, prekid() { if (glas.v === h) glas.v = null; $('bt-nada').hidden = true; } }); $('bt-nada').hidden = false; }
+function nada(k, gotovo, o, uvijek) { glas.v?.stani(); glas.o = o || null; const h = glas.v = zvuk.sviraj((o ? 'n/' : 'v/') + k, { kanal: 'vodic', titl: titl('vodic'), kraj() { if (glas.v === h) glas.v = null; $('bt-nada').hidden = true; gotovo?.(); }, prekid() { if (glas.v === h) glas.v = null; $('bt-nada').hidden = true; if (uvijek) gotovo?.(); } }); $('bt-nada').hidden = false; }
 export { nada };
 /** Nadina priča o jednom izlošku. Nakon tri prekida više se ne javlja sama. */
 const oCemu = (id, r) => { st.cula ||= new Set(); st.cula.add(id); nada(id, r, id); };
@@ -59,7 +59,11 @@ function sobaNa(x, y) { for (const k in SOBE) { const [a, b, c, d] = SOBE[k].r; 
 
 /* ---------- natpis izloška ---------- */
 let otvoren = null, izgT = 0; export const citanje = q => (q.o.split(/\s+/).length + q.t.split(/\s+/).length + 3) / 3; // 180 riječi u minuti
-export function otvori(id) { const q = izlozak(id); if (!q) return; otvoren = id; st.procitano.add(id); const e = $('legenda'); e.querySelector('h2').textContent = q.n; e.querySelector('.t').textContent = q.t; e.querySelector('.o').textContent = q.o; $('izgovor').textContent = '„' + q.i + '”'; e.classList.remove('skriveno'); izgT = sad() + citanje(q); if (glas.o && glas.o !== id) glas.v?.stani(); zvuk.pripremi('i/' + id, 'n/' + id); $('bt-legenda').hidden = true; napredak(); }
+export function otvori(id) { const q = izlozak(id); if (!q) return; otvoren = id; st.procitano.add(id); const e = $('legenda'); ispisi(q); e.classList.remove('skriveno'); izgT = sad() + citanje(q); if (glas.o && glas.o !== id) glas.v?.stani(); zvuk.pripremi('i/' + id, 'n/' + id); $('bt-legenda').hidden = true; napredak(); }
+/** Natpis na hrvatskom ili engleskom; izbor se pamti na uređaju */
+let EN = null, IZ = null, engleski = false; try { engleski = localStorage.getItem('jezik') === 'en'; } catch { /* bez pohrane */ }
+function ispisi(q) { const E = engleski && EN ? EN[q.id] : null, e = $('legenda'), [n, t, o, i] = E || [q.n, q.t, q.o, q.i]; e.lang = E ? 'en' : 'hr'; e.querySelector('h2').textContent = n; e.querySelector('.t').textContent = t; e.querySelector('.o').textContent = o; const z = e.querySelector('.z'); z.textContent = IZVORI[q.id] ? (E ? 'Source: ' + IZ[q.id] : 'Izvor: ' + IZVORI[q.id]) : ''; z.hidden = !IZVORI[q.id]; $('izgovor').textContent = E ? '“' + i + '”' : '„' + i + '”'; $('izgovor').dataset.ime = E ? 'The excuse' : 'Izgovor'; $('bt-jezik').textContent = E ? 'Hrvatski' : 'English'; $('bt-jezik').lang = E ? 'hr' : 'en'; if (engleski && !EN) import('./en.js').then(m => { EN = m.EN; IZ = m.IZVORI_EN; if (otvoren) ispisi(izlozak(otvoren)); }).catch(() => { engleski = false; }); }
+$('bt-jezik').onclick = () => { engleski = !engleski; try { localStorage.setItem('jezik', engleski ? 'en' : 'hr'); } catch { /* bez pohrane */ } if (otvoren) ispisi(izlozak(otvoren)); };
 export const zatvori = () => { otvoren = null; $('legenda').classList.add('skriveno'); };
 function reciIzgovor(id) { izgT = Infinity; const q = izlozak(id); return new Promise(r => { const h = zvuk.sviraj('i/' + id, { kanal: 'vodic', kraj: r, prekid: r }); void h; void q; }); }
 $('izgovor').onclick = () => otvoren && reciIzgovor(otvoren); $('bt-prica').onclick = () => { if (otvoren) { izgT = Infinity; glas.h?.stani(); oCemu(otvoren); } };

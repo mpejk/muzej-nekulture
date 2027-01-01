@@ -184,7 +184,7 @@ function pokazi(c, ime, naslov, poze) { const w = $('foto'), s = w.querySelector
 $('foto-poza').onclick = () => slikaj(foto.f, POZE[(POZE.indexOf(foto.p) + 1) % POZE.length]);
 
 /* ================= ULAZ I IZLAZ IZ SOBA ================= */
-export function naUlaz(k, od) { if (k === 'T' && !st.vozi) { st.vozi = sad(); vozio = true; } if (k === 'K' && !st.odsviran) st.cekaKoncert = true; if (k === 'V') { const S = sobe.V; for (const n in SMJER) if (n[0] === 'o') vrati(S, n); } if (k === 'P' && od === 'C' && !st.kraj) { st.kraj = true; glas.v?.stani(); zvuci('zvono', { g: .8 }); nada('kraj', () => kraj()); } }
+export function naUlaz(k, od) { if (k === 'T' && !st.vozi) { st.vozi = sad(); vozio = true; } if (k === 'K' && !st.odsviran) st.cekaKoncert = true; if (k === 'V') { const S = sobe.V; for (const n in SMJER) if (n[0] === 'o') vrati(S, n); } if (k === 'P' && od === 'C' && !st.kraj) { st.kraj = true; glas.v?.stani(); zvuci('zvono', { g: .8 }); const dalje = () => nada('vratar', () => kraj(), null, true); if (st.zvonilo) dalje(); else { st.zvonilo = true; nada('kraj', dalje, null, true); } } }
 export function naIzlaz(k, u) {
   if (k === 'K' && st.koncert) { const t = st.koncert.sat(); st.koncert.stani(.6); zapisi('koncert', `Dvorana napuštena usred koncerta, nakon ${Math.round(t)} s. Solist je to osjetio.`); }
   if (k === 'V' && u === 'G') { const S = sobe.V; setTimeout(() => { for (const n in SMJER) if (n[0] === 'o') okret.set(S.cvor[n], (Math.random() - .5) * 1.6); scena('oni', { poz: [11.4, 16.8, 1.6], g: 1.6 }); }, 700); }
@@ -194,7 +194,7 @@ export function naIzlaz(k, u) {
 /* ================= SVAKI KADAR ================= */
 const SAT = { t: 0 }; let trep = false, tren = 0, rnd = 0;
 export function svaki(dt, T) {
-  if (krilo) krilo.visible = !st.sobe.has('C');
+  if (krilo) { krilo.visible = !st.sobe.has('C'); for (const n of ['vratar', 'vratarkrilo']) if (sobe.P?.cvor?.[n]) sobe.P.cvor[n].visible = !krilo.visible; }
   for (const [o, c] of okret) { const d = kut(c - o.rotation.y); o.rotation.y += d * Math.min(1, dt * 2.6); if (Math.abs(d) < .004) okret.delete(o); }
   const U = sobe.U; if (U?.grupa.visible && U.spremna) { const on = T * 1.45 % 1 < .5; if (on !== trep) { trep = on; if (U.cvor.zmigavac) U.cvor.zmigavac.visible = on; if (on && ja.soba === 'U' && dalj(6.1, 8.9) < 5) zvuci('zmigavac', { poz: [6.1, 8.9, .7], g: .5 }); } const C = U.cvor; if (C.sem_c) { C.sem_c.visible = sem.faza !== 'zeleno'; C.sem_zu.visible = sem.faza === 'zuto'; C.sem_z.visible = sem.faza === 'zeleno'; }
     if (ja.soba === 'U' && C.drek?.visible && st.drek !== 'ugazen' && dalj(4.75, 13.9) < .2) { st.drek = 'ugazen'; prljav = 28; C.drek.scale.set(1.35, .3, 1.35); zvuci('gnjec'); poruka('Uh. Zlatni ste vidjeli, mali niste.'); } }

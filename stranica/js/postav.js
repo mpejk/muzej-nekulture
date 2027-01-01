@@ -26,6 +26,19 @@ export const VRATA = [
   ['x', 8, .9, 2.5, 2.4, 'C', 'P'],
 ];
 
+// Odakle je činjenica, ispisuje se ispod opisa
+export const IZVORI = {
+  vic: 'Zbirka sumerskih poslovica; popis najstarijih viceva, Sveučilište u Wolverhamptonu, 2008.',
+  pompeji: 'Corpus Inscriptionum Latinarum IV, 4957.',
+  dubrovnik: 'Statut grada Dubrovnika, 1272. (hrvatski prijevod 2002.)',
+  erazmo: 'Erasmus, De civilitate morum puerilium, 1530.',
+  mozart: 'Köchelov popis, K. 231 (382c).',
+  franklin: 'B. Franklin, pismo „To the Royal Academy”, oko 1781.',
+  petoman: 'J. Nohain i F. Caradec, Le Pétomane 1857–1945, Pariz 1967.',
+  budicki: 'Prijava Redarstvene straže, 6. lipnja 1901., Državni arhiv u Zagrebu; prema Reviji HAK, 2018.',
+  fontana: 'M. Duchamp, Fontana, New York 1917.',
+};
+
 // n: naslov, t: od čega je, o: opis, i: izgovor, p: gdje se stoji [x, y], g: kamo se gleda [x, y, visina]
 export const IZLOSCI = [
   /* ---------- PREDVORJE ---------- */
@@ -199,7 +212,7 @@ export const IZLOSCI = [
     o: 'Prdio je melodije, u fraku, pred punom dvoranom, i slovio kao najplaćeniji izvođač u kući. Publika je dolazila u večernjim toaletama. Dakle, ni ono u Koncertnoj dvorani niste izmislili vi.',
     i: 'To je umjetnost.', p: [21.6, 9.2], g: [21.6, 7.4, 1.5] },
   { id: 'budicki', s: 'H', n: 'Prva kazna', t: 'Ferdinand Budicki, Zagreb, 1901.',
-    o: 'U travnju je dovezao prvi automobil u grad. Prema zapisima, već u lipnju dobio je i prvu kaznu za brzu vožnju, u današnjoj Masarykovoj. Automobil je postizao tridesetak na sat. Trebalo mu je dva mjeseca.',
+    o: 'U travnju je u grad dovezao jedan od prvih automobila. Već 6. lipnja redarstvenik Belošević prijavio ga je zbog prebrze vožnje u današnjoj Masarykovoj. Brzinu nije imao čime izmjeriti. Automobil je išao najviše dvadeset na sat.',
     i: 'Pa nije bilo nikoga.', p: [24.1, 10.0], g: [23.3, 9.9, 1.0] },
 
   /* ---------- OTVORENJE IZLOŽBE ---------- */

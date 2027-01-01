@@ -18,7 +18,7 @@ MZ={'m':['M1','M2','M3','M4'],'z':['Z1','Z2','Z3']}
 def glas_izgovora(q):
     t=q['i'];z=q['id'] in('pljesak','kanape','seljacina','pas','sluzbenica','pusacica','majka','susjedi','ivana','rucak','halo','okvir','mrtva','svedski') ;L=MZ['z' if z else 'm'];return {'ivana':'V','rucak':'B','konobar':'K','rezervirano':'K','cjenik':'K','popis':'Z2','salter':'Z2','pas':'Z3','sluzbenica':'Z2','pusacica':'Z1','majka':'Z2','vozac':'M1','susjed':'M4','strucnjak':'M2','gost':'M3'}.get(q['id']) or L[sum(map(ord,q['id']))%len(L)]
 def svi():
-    P=podaci();L=[('N',t) for t in [*P['VODIC'].values(),P['KRAJ_SATA'],*P['GUMB'],*P['NADA'].values()]]
+    P=podaci();L=[('N',t) for t in [*P['VODIC'].values(),P['KRAJ_SATA'],P['VRATAR'],*P['GUMB'],*P['NADA'].values()]]
     for s in P['SCENE'].values():L+=[(g,t) for g,t,_ in s['r'] if g[0]!='[']
     L+=[(g,t) for g,t,_ in P['TRAM']]+[(glas_izgovora(q),q['i']) for q in P['IZLOSCI']]+[(g,t) for g,t in P['GURANJE']]+[('B',q[3]) for q in P['GESTE']];return P,L
 if __name__=='__main__':

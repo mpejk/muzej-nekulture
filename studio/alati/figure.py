@@ -38,6 +38,7 @@ POZE={
  'bokovi':{'upperarm_l':(.8,.25,-.75),'lowerarm_l':(-.72,-.35,-.6),'hand_l':(-.6,-.5,-.3),'upperarm_r':(-.8,.25,-.75),'lowerarm_r':(.72,-.35,-.6),'hand_r':(.6,-.5,-.3)},
  'casa':{'upperarm_r':(-.25,-.25,-1),'lowerarm_r':(.15,-1,.55),'hand_r':(.15,-1,.35),'head':(.1,-.03,1)},
  'pokazuje':{'upperarm_r':(-.3,-1,-.05),'lowerarm_r':(-.1,-1,.05),'hand_r':(0,-1,0),'spine_03':(0,-.12,1)},
+ 'vrata':{'head':(.08,-.2,1),'neck_01':(.03,-.12,1),'upperarm_l':(1,-.45,-.42),'lowerarm_l':(1,-.4,.12),'hand_l':(.9,-.35,.25),'upperarm_r':(-.16,.1,-1),'lowerarm_r':(-.05,-.12,-1)},
  'vice':{'head':(0,.18,1),'upperarm_l':(.6,-.8,-.3),'lowerarm_l':(-.45,-.35,1),'hand_l':(-.5,-.25,.8),'upperarm_r':(-.6,-.8,-.3),'lowerarm_r':(.45,-.35,1),'hand_r':(.5,-.25,.8)},
  'rukohvat':{'upperarm_r':(-.28,-.12,1),'lowerarm_r':(.1,-.1,1),'hand_r':(.05,-.2,1),'clavicle_r':(-1,0,.35)},
  'dirigent':{'upperarm_r':(-.7,-.75,.12),'lowerarm_r':(-.1,-.75,.9),'hand_r':(.1,-.9,.5),'upperarm_l':(.75,-.7,-.1),'lowerarm_l':(.15,-.8,.8),'hand_l':(.1,-.9,.15),'head':(0,-.08,1)},
