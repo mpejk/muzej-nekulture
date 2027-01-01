@@ -118,11 +118,6 @@ def strucnjak(u):
     p=r.pose.bones
     for i in('01','02','03'):q=p[f'index_{i}_r'];q.rotation_euler=(0,0,0)
     bpy.context.view_layer.update();c=J['head']+Vector((0,-.05,.08));ovratnik(J['neck_01']+Vector((0,-.025,.03)),.064,.15,30,.03)
-    li=mat('#5d7a2a',.45);zl=mat('#b98d2a',.35,1);h=J['head']+Vector((0,.008,.112))
-    for s in(-1,1):
-        for k in range(13):
-            a=-math.pi/2+s*(.28+k*.17);o=h+Vector((.108*math.cos(a),.13*math.sin(a),.006-.0015*k));t=Vector((-math.sin(a)*s,math.cos(a)*s,.35)).normalized();n_=Vector((math.cos(a),math.sin(a),.25)).normalized()
-            for w in(-.42,.42):e=(t+n_*w*.8+Vector((0,0,w*.9))).normalized();sd=e.cross(n_).normalized();vs=[o+e*(.047*q)+sd*(.0115*math.sin(math.pi*q**.8)*z)+n_*(.004*math.sin(math.pi*q)) for q in(0,.2,.4,.6,.8,1) for z in(-1,0,1)];ob(vs,[(i*3+j,i*3+j+1,i*3+j+4,i*3+j+3) for i in range(5) for j in range(2)],zl if (k+(w>0))%3 else li)
     H=J['hand_l_vrh']+Vector((-.01,-.035,.03));kutija(H,(.074,.009,.15),mat('#101012',.2),(-28,0,8));kutija(H+Vector((0,-.0062,.0)),(.066,.003,.136),mat('#2a3038',.3,0,.5),(-28,0,8),.001);R=Euler((math.radians(-28),0,math.radians(8))).to_matrix();ob([H+R@Vector(q) for q in((-.017,-.0085,.022),(-.017,-.0085,-.022),(.022,-.0085,0))],[(0,1,2)],mat('#ff2a1a',.5,0,2.2),False)
     for k in range(18):a=math.pi+.55+k/17*(math.pi-1.1);o=J['neck_01']+Vector((.15*math.cos(a),-.06+.11*math.sin(a),-.045+.11*math.sin(a)));prsten(o,.0125,.0032,ZL(),Vector((1,0,0)) if k%2 else Vector((0,.7,.7)),Vector((0,.5,.86)),24,8)
     pozadina(c,'#14100a','#4a3517');svjetla(c);slikaj('strucnjak',c,1.62,.26,.0,(-.02,0,-.12),u)

@@ -4,8 +4,7 @@ let ctx = null, glavni, jekaS, nijemo = false, zaRadnju = null;
 const bus = {}, kesh = new Map(), zivi = new Set(), petlje = {}; export let POPIS = {};
 const JEKA = { P: .16, U: .07, T: .05, K: .34, Z: .3, B: .12, S: .14, R: .16, H: .16, V: .22, G: .22, O: .1, C: .09 };
 const RAZINA = { vodic: 1, glas: 1, efekt: .9, amb: .55 };
-// Nadin govor je ugašen dok ne dobije prirodniji glas: snimka teče nečujno, pa titlovi zadržavaju ritam
-const TIHO = /^[nv]\//;
+// Zapis s oznakom n nema snimku (Nada dok ne dobije prirodan glas): titlovi teku po satu, ništa se ne učitava
 const sat0 = () => performance.now() / 1000;
 
 async function snimka(k) { if (kesh.has(k)) return kesh.get(k); const p = (async () => { const r = await fetch('z/' + k + '.mp3'); if (!r.ok) throw new Error(k); return ctx.decodeAudioData(await r.arrayBuffer()); })(); kesh.set(k, p); p.catch(() => kesh.delete(k)); return p; }
@@ -22,17 +21,17 @@ export const zvuk = {
     await ctx.resume(); snimka('e').catch(() => 0); if (zaRadnju) this.ambijent(...zaRadnju);
   },
   utisaj(v) { nijemo = v; if (ctx) glavni.gain.setTargetAtTime(v ? 0 : 1, ctx.currentTime, .06); },
-  pripremi(...L) { if (ctx) for (const k of L) if (POPIS[k]) snimka(k).catch(() => 0); },
+  pripremi(...L) { if (ctx) for (const k of L) if (POPIS[k] && !POPIS[k].n) snimka(k).catch(() => 0); },
   trajanje(k) { return POPIS[k]?.d || 0; },
 
   /** Pušta snimku k. o: poz [x,y,z], kanal, g, redak (samo jedna rečenica), titl(redak), dogadaj(redak), kraj() */
   sviraj(k, o = {}) {
     const P = POPIS[k] || { d: 2, r: [] }, R = o.redak === undefined ? null : P.r[o.redak], od = R ? R[0] : 0, d = R ? R[1] - R[0] : P.d, h = { k, d, o, t0: null, i: -1, gotov: false, cekam: sat0() }; zivi.add(h);
     h.sat = () => h.t0 === null ? -1 : h.now() - h.t0; h.now = sat0;
-    const kreni = b => { if (h.gotov) return; if (b && ctx.state === 'running') { h.now = () => ctx.currentTime; const s = ctx.createBufferSource(); s.buffer = b; if (o.brzina) s.playbackRate.value = o.brzina; const g = h.g = ctx.createGain(); g.gain.value = TIHO.test(k) ? 0 : o.g ?? 1; let q = s.connect(g); if (o.poz) q = q.connect(h.p = mjesto(o.poz, o.ref, o.roll)); q.connect(bus[o.kanal || 'glas']); s.start(ctx.currentTime + .02, od, d + (R ? .05 : .5)); h.s = s; } h.t0 = h.now() + .02; };
-    if (ctx && ctx.state === 'running' && POPIS[k]) snimka(k).then(kreni, () => kreni(null)); else kreni(null);
+    const kreni = b => { if (h.gotov) return; if (b && ctx.state === 'running') { h.now = () => ctx.currentTime; const s = ctx.createBufferSource(); s.buffer = b; if (o.brzina) s.playbackRate.value = o.brzina; const g = h.g = ctx.createGain(); g.gain.value = o.g ?? 1; let q = s.connect(g); if (o.poz) q = q.connect(h.p = mjesto(o.poz, o.ref, o.roll)); q.connect(bus[o.kanal || 'glas']); s.start(ctx.currentTime + .02, od, d + (R ? .05 : .5)); h.s = s; } h.t0 = h.now() + .02; };
+    if (ctx && ctx.state === 'running' && POPIS[k] && !POPIS[k].n) snimka(k).then(kreni, () => kreni(null)); else kreni(null);
     h.stani = (u = .18) => { if (h.gotov) return; h.gotov = true; zivi.delete(h); if (h.g) { h.g.gain.setTargetAtTime(0, ctx.currentTime, u / 3); const s = h.s; setTimeout(() => { try { s.stop(); } catch { /* već stoji */ } }, u * 1000 + 60); } o.titl?.(null); o.prekid?.(); };
-    h.glasnoca = (v, u = .3) => TIHO.test(k) ? 0 : h.g?.gain.setTargetAtTime(v, ctx.currentTime, u); return h;
+    h.glasnoca = (v, u = .3) => h.g?.gain.setTargetAtTime(v, ctx.currentTime, u); return h;
   },
   /** Poziva se svaki kadar: titlovi, događaji i krajevi */
   korak() { for (const h of [...zivi]) { const t = h.sat(); if (t < 0) { if (sat0() - h.cekam > 12) { h.now = sat0; h.t0 = sat0(); } continue; } const P = POPIS[h.k], r = P?.r || []; if (h.o.redak === undefined) { while (h.i + 1 < r.length && r[h.i + 1][0] <= t) { h.i++; h.o.titl?.(r[h.i]); h.o.dogadaj?.(r[h.i]); } } else if (h.i < 0) { h.i = h.o.redak; h.o.titl?.(r[h.i]); } if (t >= h.d) { h.gotov = true; zivi.delete(h); h.o.titl?.(null); h.o.kraj?.(); } } },

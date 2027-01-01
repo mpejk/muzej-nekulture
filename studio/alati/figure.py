@@ -45,6 +45,14 @@ POZE={
  'naslon':{'spine_01':(0,-.25,1),'spine_02':(0,-.4,1),'spine_03':(0,-.5,1),'upperarm_l':(.3,-.7,-.7),'lowerarm_l':(-.35,-1,-.02),'hand_l':(-.3,-1,0),'upperarm_r':(-.3,-.7,-.7),'lowerarm_r':(.35,-1,-.02),'hand_r':(.3,-1,0),'head':(0,-.1,1)},
  'naklon':{'spine_01':(0,-.45,1),'spine_02':(0,-.75,1),'spine_03':(0,-.95,1),'neck_01':(0,-.9,.6),'head':(0,-.75,.8),'upperarm_r':(-.15,-.35,-1),'lowerarm_r':(1,-.35,-.1),'hand_r':(1,-.1,0),'upperarm_l':(.7,.5,-.4),'lowerarm_l':(.6,.6,.1),'hand_l':(.6,.5,.3)},
  'uho':{'spine_02':(0,-.18,1),'spine_03':(.1,-.25,1),'head':(-.25,-.2,1),'upperarm_r':(-.3,-.9,-.1),'lowerarm_r':(-.1,-.6,.9),'hand_r':(0,-.4,1)},
+ 'nos':{'upperarm_r':(-.35,-.62,-.72),'lowerarm_r':(.56,-.06,.84),'hand_r':(.62,.12,.66),'head':(.06,.14,1),'spine_03':(0,.08,1)},
+ 'obje':{'upperarm_r':(-.32,-.66,-.7),'lowerarm_r':(.6,-.04,.8),'hand_r':(.7,.1,.5),'upperarm_l':(.32,-.66,-.7),'lowerarm_l':(-.6,-.04,.8),'hand_l':(-.7,.1,.5),'head':(0,.06,1)},
+ 'strop':{'neck_01':(0,.4,1),'head':(0,.62,.85),'upperarm_l':(.1,.1,-1),'upperarm_r':(-.1,.1,-1)},
+ 'maha':{'upperarm_r':(-.4,-.6,-.7),'lowerarm_r':(.25,-.45,1),'hand_r':(.05,-.5,1),'head':(-.28,.1,1),'neck_01':(-.14,.05,1)},
+ 'na_sebe':{'upperarm_l':(.66,.12,-.75),'lowerarm_l':(-.66,-.66,.46),'hand_l':(-.95,-.12,.4),'upperarm_r':(-.66,.12,-.75),'lowerarm_r':(.66,-.66,.46),'hand_r':(.95,-.12,.4),'head':(.1,.1,1),'spine_03':(0,.08,1)},
+ 'biceps':{'upperarm_l':(.97,-.06,.16),'lowerarm_l':(-.3,-.08,1),'hand_l':(-.55,-.05,.85),'upperarm_r':(-.97,-.06,.16),'lowerarm_r':(.3,-.08,1),'hand_r':(.55,-.05,.85),'head':(-.14,.1,1),'spine_03':(0,.1,1)},
+ 'slijeze':{'clavicle_l':(1,0,.38),'clavicle_r':(-1,0,.38),'upperarm_l':(.42,-.1,-.85),'lowerarm_l':(.86,-.6,.3),'hand_l':(.95,-.55,.1),'upperarm_r':(-.42,-.1,-.85),'lowerarm_r':(-.86,-.6,.3),'hand_r':(-.95,-.55,.1),'head':(.2,.02,1)},
+ 'pobjeda':{'upperarm_l':(.66,-.05,.72),'lowerarm_l':(.2,-.12,1),'hand_l':(.05,-.1,1),'upperarm_r':(-.66,-.05,.72),'lowerarm_r':(-.2,-.12,1),'hand_r':(-.05,-.1,1),'head':(0,.16,1)},
  'sjedi':{},'s_mobitel':{'head':(0,-.5,.85),'neck_01':(0,-.3,1),'upperarm_r':(-.2,-.3,-1),'lowerarm_r':(.35,-1,.3),'hand_r':(.2,-.9,.5)},
  's_spava':{'spine_02':(0,.2,1),'spine_03':(.05,.15,1),'neck_01':(.25,.45,1),'head':(.42,.5,1)},
  's_snima':{'upperarm_r':(-.25,-1,.2),'lowerarm_r':(.2,-.6,1),'hand_r':(.1,-.4,1),'upperarm_l':(.25,-1,.2),'lowerarm_l':(-.2,-.6,1),'hand_l':(-.1,-.4,1)},
@@ -54,10 +62,16 @@ POZE={
  's_noge':{'spine_01':(0,.3,1),'spine_02':(0,.25,1),'thigh_l':(.25,-1,.05),'thigh_r':(-.25,-1,.05),'calf_l':(.15,-.9,-.6),'calf_r':(-.15,-.9,-.6),'foot_l':(.2,-.9,.5),'foot_r':(-.2,-.9,.5)},
  's_kasalj':{'spine_02':(0,-.25,1),'spine_03':(0,-.3,1),'head':(0,-.45,1),'upperarm_r':(-.35,-.65,-.7),'lowerarm_r':(.58,.0,.8),'hand_r':(.6,.1,.7)},
  's_prica':{'spine_03':(.2,0,1),'neck_01':(.3,0,1),'head':(.35,-.05,1)},
+ 's_raskrec':{'spine_01':(0,.28,1),'spine_02':(0,.24,1),'spine_03':(.04,.1,1),'head':(.1,-.2,1),'thigh_l':(.82,-1,-.02),'thigh_r':(-.82,-1,-.02),'calf_l':(.22,-.12,-1),'calf_r':(-.22,-.12,-1),'foot_l':(.55,-1,-.35),'foot_r':(-.55,-1,-.35),'upperarm_l':(.3,-.3,-1),'lowerarm_l':(-.42,-1,-.35),'hand_l':(-.3,-1,-.5),'upperarm_r':(-.3,-.3,-1),'lowerarm_r':(.42,-1,-.35),'hand_r':(.3,-1,-.5)},
+ 's_siroko':{'thigh_l':(.34,-1,-.05),'thigh_r':(-.34,-1,-.05),'upperarm_l':(.42,-.3,-1),'lowerarm_l':(-.75,-1,-.12),'hand_l':(-.9,-.7,-.2),'upperarm_r':(-.42,-.3,-1),'lowerarm_r':(.75,-1,-.12),'hand_r':(.9,-.7,-.2),'head':(.16,-.1,1)},
+ 's_kaze_l':{'spine_02':(.1,-.05,1),'spine_03':(.16,-.1,1),'neck_01':(.2,-.3,1),'head':(.34,-.5,.9),'upperarm_l':(.22,-.4,-1),'lowerarm_l':(.22,-1,.42),'hand_l':(.06,-.8,.6)},
+ 's_kaze_d':{'spine_02':(-.12,-.05,1),'spine_03':(-.2,-.12,1),'neck_01':(-.22,-.3,1),'head':(-.36,-.5,.9),'upperarm_r':(-.3,-.75,-.7),'lowerarm_r':(-.42,-1,.38),'hand_r':(-.5,-1,.3),'upperarm_l':(.15,-.4,-1),'lowerarm_l':(-.5,-.9,.55),'hand_l':(-.7,-.3,.9)},
+ 'stap':{'spine_01':(0,-.1,1),'spine_02':(0,-.26,1),'spine_03':(0,-.4,1),'neck_01':(0,-.42,1),'head':(0,-.22,1),'upperarm_r':(-.22,-.3,-1),'lowerarm_r':(-.02,-.8,-.7),'hand_r':(0,-.7,-.7),'upperarm_l':(.16,-.05,-1),'lowerarm_l':(-.25,-.7,-.7),'hand_l':(-.4,-.6,-.5)},
  's_prekrizi':{'thigh_l':(-.12,-1,.16),'calf_l':(-.3,-.55,-1),'foot_l':(-.2,-1,-.4)},
 }
 SJEDECE=lambda n:n=='sjedi' or n.startswith('s_')
 def spoji(b,rig,dod,ime,tri=9000,voks=.0065):
+    voks=.0042 if tri>12000 else voks
     """Spaja sve u jedan odljev, smanjuje broj trokuta i prenosi glatke normale"""
     for m in list(b.modifiers):
         if m.type=='MASK' and m.name!='Hide helpers':b.modifiers.remove(m)
@@ -76,7 +90,7 @@ def spoji(b,rig,dod,ime,tri=9000,voks=.0065):
         ob.select_set(True);m=f();bpy.ops.object.modifier_apply(modifier=m.name)
     def rem():m=ob.modifiers.new('r','REMESH');m.mode='VOXEL';m.voxel_size=voks;m.use_smooth_shade=True;return m
     prim(rem)
-    def sm():m=ob.modifiers.new('s','CORRECTIVE_SMOOTH');m.factor=.5;m.iterations=3;m.use_only_smooth=True;return m
+    def sm():m=ob.modifiers.new('s','CORRECTIVE_SMOOTH');m.factor=.5;m.iterations=1 if tri>12000 else 3;m.use_only_smooth=True;return m
     prim(sm)
     # odbaci sitne odvojene dijelove
     bm=bmesh.new();bm.from_mesh(ob.data);vid=set();naj=[]

@@ -19,7 +19,7 @@ M={
  'celik':dict(b='#b9bbbd',h=.28,m=1),'tamnicelik':dict(b='#3a3b3e',h=.45,m=1),'mesing':dict(b='#c89b4a',h=.25,m=1),'bronca':dict(b='#7a5230',h=.34,m=1),'zlato':dict(b='#c9963c',h=.35,m=1),'zeljezo':dict(b='#1d1e20',h=.55,m=.6),
  'gips':dict(b='#e3dfd6',h=.88),'tamnozeleno':dict(b='#20362f',h=.9,t='plaster_grey_04',s=2.4,tint=1),'modro':dict(b='#25344d',h=.9,t='plaster_grey_04',s=2.4,tint=1),'bordo':dict(b='#4a1a20',h=.9,t='plaster_grey_04',s=2.4,tint=1),'uredzeleno':dict(b='#a9b59c',h=.85,t='plaster_grey_04',s=2.4,tint=1),'okeruljeno':dict(b='#c6a877',h=.6,t='plaster_grey_04',s=2.4,tint=1),
  'narancasto':dict(b='#ff3d14',h=.55),'crveno':dict(b='#b3201a',h=.35),'plasticna':dict(b='#1b1c1f',h=.4),'sivaplastika':dict(b='#a3a6a8',h=.5),'papir':dict(b='#f0ece2',h=.95),'porculan':dict(b='#f2f1ee',h=.12),'filtar':dict(b='#c98a4b',h=.9),'pepeo':dict(b='#56534f',h=1),'karton':dict(b='#a98459',h=.95),'plavo':dict(b='#2c5ea8',h=.6),'zguzva':dict(b='#cfc9be',h=.9),
- 'tamnostaklo':dict(b='#0c1016',h=.08),'zvaka1':dict(b='#d8c9bd',h=.7),'zvaka2':dict(b='#c9a3a0',h=.7),'zvaka3':dict(b='#a8b3a0',h=.7),'zvaka4':dict(b='#8b8580',h=.8),'juha':dict(b='#c98a2c',h=.12),'vino':dict(b='#5a0f1c',h=.1),'voda':dict(b='#b9b28c',h=.04),
+ 'tamnostaklo':dict(b='#0c1016',h=.08),'zvaka1':dict(b='#f6f1e6',h=.7),'zvaka2':dict(b='#f5a9bb',h=.7),'zvaka3':dict(b='#a9dfc2',h=.7),'zvaka4':dict(b='#e6dfd0',h=.8),'juha':dict(b='#c98a2c',h=.12),'vino':dict(b='#5a0f1c',h=.1),'voda':dict(b='#b9b28c',h=.04),
 }
 SVE=[];_mat={}
 def materijal(ime):
@@ -33,7 +33,7 @@ def slikamat(ime,boja='#d8d4ca'):
     k='s:'+ime
     if k in _mat:return _mat[k]
     m=bpy.data.materials.new(k);m.use_nodes=True;m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(*lin(boja),1);m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.9;_mat[k]=m
-    if ime.startswith('kom/') or ime in('svi','petoman','foto'): # prozirna naljepnica: peče se, ali ne baca sjenu
+    if ime.startswith('kom/') or ime in('svi','petoman','foto','saht','otisak','magla','papiril','papirid','papirip','zv0','zv1','zv2','trubaznak'): # prozirna naljepnica: peče se, ali ne baca sjenu
         t=m.node_tree;x=t.nodes.new('ShaderNodeMixShader');c=t.nodes.new('ShaderNodeLightPath');q=t.nodes.new('ShaderNodeBsdfTransparent');t.links.new(c.outputs['Is Camera Ray'],x.inputs[0]);t.links.new(q.outputs[0],x.inputs[1]);t.links.new(t.nodes['Principled BSDF'].outputs[0],x.inputs[2]);t.links.new(x.outputs[0],t.nodes['Material Output'].inputs[0])
     return m
 def dodaj(me,mat,vrsta,ime='o',cvor=None,T=None,pivot=None,sj=True):
@@ -160,6 +160,18 @@ def figura(x,y,rz=0,z=0,poza='stoji',cvor=None,mat='gips',s=1,rx=0,ry=0,**k):
     for f in me.polygons:f.use_smooth=True
     me.normals_split_custom_set_from_vertices(q['n'].tolist());K=json.loads(str(q['k']));z+=(.585-K['pelvis'][2]) if poza=='sjedi' or poza.startswith('s_') else -float(q['v'][:,2].min());T=TR(x,y,z,rz,rx,ry,s);o=dodaj(me,materijal(mat),'vx','figura',cvor,T,(x,y,z));o['kosti']=K
     return {k:T@Vector(v) for k,v in K.items()}
+LJUDI=[dict(spol=0,dob=.42,tez=.5,vis=.5,kosa='ponytail01',odj=['female_casualsuit01','shoes02']),dict(spol=1,dob=.45,tez=.55,vis=.55,kosa='short02',odj=['male_casualsuit04','shoes01']),dict(spol=0,dob=.72,tez=.72,vis=.46,kosa='bob01',odj=['female_casualsuit02','shoes04'])]
+def slikan(ime,x,y,z,kx,ky,poze,od=0,jak=70):
+    """Posjetitelj na mjestu za slikanje: tri osobe u tri poze, okrenute prema objektivu. Svaka dobiva svoje svjetlo zasebno (vidi ispeci), a u muzeju se pokaže tek na slici"""
+    u=Vector((kx-x,ky-y,0)).normalized();b_=Vector((x,y,z))+u*1.9+Vector((-u.y,u.x,0))*1.35;blic=[b_.x,b_.y,z+2.35,x,y,z+1.35,jak]
+    for i,p in enumerate(poze):
+        d=dict(LJUDI[(i+od)%3],tri=15000);p in('na_sebe','biceps') and d.update(prst=78)
+        if figura(x,y,math.degrees(math.atan2(kx-x,-(ky-y))),z,p,cvor=f'{ime}{i}',**d):samo_slika(SVE[-1]);SVE[-1]['blic']=blic
+def upali_blic(o):
+    """Meko svjetlo sprijeda i sa strane, samo za onoga tko se slika"""
+    if not o.get('blic'):return None
+    b=list(o['blic']);l=bpy.data.lights.new('blic','AREA');l.size=.7;l.energy=b[6];l.color=(1,.93,.84);return meta(l,b[:3],b[3:6])
+def samo_slika(o):o['foto']=1;o.hide_render=True
 # ---------- svjetla ----------
 def boja(k):return {'t':(1,.84,.66),'n':(1,.94,.86),'h':(.82,.9,1),'b':(1,1,1)}.get(k,k)
 def meta(l,p,c):
@@ -220,11 +232,11 @@ def zidna(ime,x,y,z,w,h,rz,deb=.03,okvir='crno',nu=6,nv=4,cvor=None):
     return ploha(None,c-u*w/2-Vector((0,0,h/2)),u*w,(0,0,h),'vx',nu,nv,slika=ime,cvor=cvor,pivot=(x,y,z))
 NAT=[]
 def natpis(id,x,y,z=1.42,rz=0,w=.46,stalak=False):
-    """Pločica s tekstom uz izložak; stalak: nagnuta na nozi"""
+    """Pločica s tekstom uz izložak; stalak: nagnuta na nozi, a ako je broj, nagnuta na toj visini bez noge"""
     h=w*.72;NAT.append(id)
     if not stalak:return zidna('n/'+id,x,y,z,w,h,rz,deb=.014,okvir='crno',nu=2,nv=2)
-    a=D(rz);n=Vector((math.sin(a),-math.cos(a),0));u=Vector((math.cos(a),math.sin(a),0));nag=D(32);v=(Vector((0,0,1))*math.cos(nag+.25)-n*math.sin(nag+.25));v.normalize();c=Vector((x,y,1.02))
-    okretno('zeljezo',[(0,0),(.14,0),(.14,.012),(.016,.02),(.016,.96),(0,.96)],x,y,0,16);T=Matrix((u,v,u.cross(v))).transposed().to_4x4();T.translation=c-u.cross(v)*.012
+    a=D(rz);n=Vector((math.sin(a),-math.cos(a),0));u=Vector((math.cos(a),math.sin(a),0));nag=D(32);v=(Vector((0,0,1))*math.cos(nag+.25)-n*math.sin(nag+.25));v.normalize();c=Vector((x,y,1.02 if stalak is True else stalak))
+    stalak is True and okretno('zeljezo',[(0,0),(.14,0),(.14,.012),(.016,.02),(.016,.96),(0,.96)],x,y,0,16);T=Matrix((u,v,u.cross(v))).transposed().to_4x4();T.translation=c-u.cross(v)*.012
     bm=bmesh.new();bmesh.ops.create_cube(bm,size=1);bmesh.ops.scale(bm,vec=(w+.014,h+.014,.014),verts=bm.verts);me=bpy.data.meshes.new('pl');bm.to_mesh(me);bm.free();me.update();boxuv(me,1);dodaj(me,materijal('crno'),'lm','pl',T=T)
     return ploha(None,c-u*w/2-v*h/2,u*w,v*h,'vx',2,2,slika='n/'+id)
 SUD=[]  # sudari: pravokutnici [x0,y0,x1,y1] i krugovi [x,y,r]; treći član: ime čvora ako se pomiče

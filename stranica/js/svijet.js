@@ -14,7 +14,7 @@ const anis = Math.min(DODIR ? 4 : 8, R.capabilities.getMaxAnisotropy()), lin = h
 export const SVJETLINA = { P: 1.0, U: 2.05, T: 1.0, K: 1.75, Z: 1.15, B: 2.2, S: 1.25, R1: 2.0, R2: .95, R3: 1.15, H: 2.1, V: .8, G: 2.3, O: 2.3, C: 1.75 };
 
 let MAT = { m: {}, p: {} }; const tex = new Map(), uc = new THREE.TextureLoader(); export const cekanje = { ukupno: 0, gotovo: 0 };
-const PROZIRNO = /^(kom\/|svi$|neon$|seljacina$|petoman$|foto$)/;
+const PROZIRNO = /^(kom\/|svi$|neon$|seljacina$|petoman$|foto$|saht$|otisak$|magla$|papiri[ldp]$|trubaznak$|zv\d)/;
 function slika(url, { srgb = true, ponavljaj = false, mip = true } = {}) {
   const k = url + srgb + ponavljaj; let t = tex.get(k); if (t) return t; cekanje.ukupno++; t = uc.load(url, () => cekanje.gotovo++, undefined, () => cekanje.gotovo++);
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (ponavljaj) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = anis; if (!mip) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } tex.set(k, t); return t;
@@ -46,11 +46,12 @@ radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness) 
   };
   m.customProgramCacheKey = () => 'muzej-' + nacin + (m.normalMap ? 'n' : '') + (kip ? 'k' : ''); return m;
 }
-const jedan = { value: 1 }, POJACAJ = { 'covered_car:covered_car': 2.3 };
+const jedan = { value: 1 }, POJACAJ = {};
 function materijal(nm, S, nacin, sj = jedan) {
   const k = nm + '|' + nacin; if (sj === jedan && S.mat.has(k)) return S.mat.get(k); let m; const v = nm[0], ime = nm.slice(2);
   if (v === 'e') { const [, b, j] = nm.split(':'); m = new THREE.MeshBasicMaterial({ color: lin(b).multiplyScalar(+j) }); }
-  else if (v === 's') { const pro = PROZIRNO.test(ime), sv = /^(neon|seljacina|tram|sat612)$/.test(ime), t = /^(racun|kat)$/.test(ime) ? null : slika('s/' + ime + '.webp'); if (sv) { m = new THREE.MeshBasicMaterial({ map: t, transparent: pro, depthWrite: !pro, color: lin('#fff').multiplyScalar(pro ? 2.6 : 1.5) }); if (pro) { m.polygonOffset = true; m.polygonOffsetFactor = -2; } } else m = zakrpa(new THREE.MeshStandardMaterial({ map: t, roughness: ime.startsWith('port/') ? .42 : ime.startsWith('kom/') ? .9 : .7, transparent: pro, depthWrite: !pro, polygonOffset: pro, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), S, nacin, sj); }
+  else if (v === 's') { const pro = PROZIRNO.test(ime), sv = /^(neon|seljacina|tram|sat612|more)$/.test(ime), t = /^(racun|kat)$/.test(ime) ? null : slika('s/' + ime + '.webp'); if (sv) { m = new THREE.MeshBasicMaterial({ map: t, transparent: pro, depthWrite: !pro, color: lin('#fff').multiplyScalar(pro ? 2.6 : 1.5) }); if (pro) { m.polygonOffset = true; m.polygonOffsetFactor = -2; } } else m = zakrpa(new THREE.MeshStandardMaterial({ map: t, roughness: ime.startsWith('port/') ? .42 : ime.startsWith('kom/') ? .9 : .7, transparent: pro, depthWrite: !pro, polygonOffset: pro, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), S, nacin, sj); }
+  else if (ime === 'casastaklo' || ime === 'casarub') m = zakrpa(new THREE.MeshStandardMaterial({ color: ime === 'casarub' ? '#f4fbfa' : '#c9dedb', roughness: .05, metalness: 0, envMapIntensity: 1.6, transparent: true, opacity: ime === 'casarub' ? .72 : .3, depthWrite: ime === 'casarub', side: THREE.DoubleSide }), S, nacin, sj);
   else if (/^staklo$|^caša$/.test(ime) || /_glass$/.test(ime)) m = zakrpa(new THREE.MeshStandardMaterial({ color: '#cfe0e0', roughness: .04, metalness: 0, transparent: true, opacity: .13, depthWrite: false, side: THREE.DoubleSide }), S, nacin, sj);
   else if (v === 'm') { const d = MAT.m[ime] || { b: '#999999', h: .8 }; m = new THREE.MeshStandardMaterial({ color: d.b, roughness: d.h, metalness: d.m || 0 }); if (d.t) { m.map = slika(`t/${d.t}_b.webp`, { ponavljaj: true }); m.color.set(1, 1, 1).copy(lin(d.b)); m.color.r /= d.sr[0]; m.color.g /= d.sr[1]; m.color.b /= d.sr[2]; m.normalMap = slika(`t/${d.t}_n.webp`, { srgb: false, ponavljaj: true }); m.normalScale.set(d.n || .8, d.n || .8); } zakrpa(m, S, nacin, sj, ime === 'gips'); }
   else { const d = MAT.p[ime] || {}; m = new THREE.MeshStandardMaterial({ color: d.b || '#ffffff', roughness: d.h ?? .8, metalness: d.m ?? 0, side: d.list ? THREE.DoubleSide : THREE.FrontSide }); if (POJACAJ[ime]) m.color.multiplyScalar(POJACAJ[ime]); if (d.list) m.alphaTest = .45; if (d.tb) m.map = slika(`t/${d.tb}.webp`, { ponavljaj: true }); if (d.tn) m.normalMap = slika(`t/${d.tn}.webp`, { srgb: false, ponavljaj: true }); if (d.tr) { m.roughnessMap = m.metalnessMap = slika(`t/${d.tr}.webp`, { srgb: false, ponavljaj: true }); m.roughness = 1; m.metalness = d.met ? 1 : 0; } zakrpa(m, S, nacin, sj); }
@@ -66,7 +67,7 @@ async function raspakiraj(url, napredak) {
 }
 const pm = new THREE.PMREMGenerator(R);
 function panorama([p, w, h], bin) { const a = new Uint8Array(bin, p, w * h * 4), o = new Uint16Array(w * h * 4), H = THREE.DataUtils.toHalfFloat; for (let i = 0; i < w * h; i++) { const e = 2 ** (a[i * 4 + 3] - 128) / 255; for (let c = 0; c < 3; c++) o[i * 4 + c] = H(Math.min(60, a[i * 4 + c] * e)); o[i * 4 + 3] = H(1); } const t = new THREE.DataTexture(o, w, h, THREE.RGBAFormat, THREE.HalfFloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; const e = pm.fromEquirectangular(t).texture; t.dispose(); return e; }
-const POSEBAN = /^(p\d\d|dirigent|kasni|li\d|mob\d\d)$/; // čvorovi s vlastitom svjetlinom
+const POSEBAN = /^(p\d\d|dirigent|kasni|li\d|mob\d\d|vi\d?)$/; // čvorovi s vlastitom svjetlinom
 export function ucitaj(k, napredak) {
   if (sobe[k]) return sobe[k].obecanje; const S = sobe[k] = { k, spremna: false, mat: new Map(), svoji: [], cvor: {}, grupa: new THREE.Group(), slike: {} }; S.grupa.visible = false;
   return S.obecanje = (async () => {
@@ -99,7 +100,7 @@ export function ekran(S, cvor, w, h, crtaj, { jak = 1.5, sjaji = true } = {}) { 
 export const lik = {}; export let zrcalo = null; export const ja3 = { x: 17, y: 3, yaw: 0, poza: 'vi' };
 function ogledalo(S) {
   for (const k of ['vi', 'vi2', 'vi3', 'vi4']) { const o = S.cvor[k]; if (o) { o.visible = false; lik[k] = o; } } if (S.cvor.ogledalo) S.cvor.ogledalo.visible = false;
-  const k = DODIR ? 380 : 720; zrcalo = new Reflector(new THREE.PlaneGeometry(1.7, 2.5), { textureWidth: k * 1.7, textureHeight: k * 2.5, color: 0xd2d2d2, multisample: DODIR ? 0 : 4 }); zrcalo.position.copy(V(17, .114, 1.62)); zrcalo.rotation.y = Math.PI;
+  const k = DODIR ? 380 : 560; zrcalo = new Reflector(new THREE.PlaneGeometry(2.4, 2.7), { textureWidth: k * 2.4, textureHeight: k * 2.7, color: 0xd2d2d2, multisample: DODIR ? 0 : 4 }); zrcalo.position.copy(V(17, .112, 1.41)); zrcalo.rotation.y = Math.PI; zrcalo.visible = false;
   const izv = zrcalo.onBeforeRender; zrcalo.onBeforeRender = function (...a) { const l = lik[ja3.poza] || lik.vi; if (l) { l.visible = true; l.position.copy(V(ja3.x, ja3.y, 0)); l.rotation.y = ja3.yaw + Math.PI + Math.PI; l.updateMatrixWorld(true); } const t = R.toneMapping; izv.apply(this, a); R.toneMapping = t; if (l) l.visible = false; }; S.grupa.add(zrcalo);
 }
 

@@ -4,6 +4,8 @@ V=os.environ.get('RAD','/tmp/claude-0/s/507041727450/scratchpad/v2');ST=os.path.
 src=open(os.path.dirname(os.path.abspath(__file__))+'/alat.py').read();M=eval('{'+re.search(r'^M=\{(.*?)^\}',src,re.S|re.M)[1]+'}')
 for f in('sobe1','sobe2','sobe3'):
     for k,v in re.findall(r"M\['([^']+)'\]=(dict\([^\n;]*?\))(?=;|\n|$)",open(os.path.dirname(os.path.abspath(__file__))+f'/{f}.py').read()):M[k]=eval(v)
+for f in glob.glob(os.path.dirname(os.path.abspath(__file__))+'/*.py'):
+    for v in re.findall(r'^M\.update\((\{.*\})\)$',open(f).read(),re.M):M.update(eval(v))
 os.makedirs(ST+'/t',exist_ok=True);os.makedirs(ST+'/d',exist_ok=True);N=set()
 for f in sorted(glob.glob(V+'/izv/*.bin.gz')):
     b=gzip.open(f).read();n=struct.unpack('<I',b[:4])[0];N|={d['m'] for d in json.loads(b[4:4+n])['dijelovi']};k=os.path.basename(f)[:-7];o=ST+f'/d/{k}.bin.gz'

@@ -2,7 +2,7 @@
 
 Virtualni muzej u 3D-u: https://mpejk.github.io/muzej-nekulture/
 
-Trinaest prostorija, 76 izložaka, jedan smjer. Predviđen je za jedan školski sat, 45 minuta.
+Stalni postav tuđe nekulture, a na kraju kafić. Trinaest prostorija, 77 izložaka, jedan smjer.
 
 Svako spremanje na granu `main` objavljuje mapu `stranica`.
 
@@ -14,10 +14,11 @@ Svako spremanje na granu `main` objavljuje mapu `stranica`.
 | Sve što se čuje: Nada, prizori, obrazac 5b | `stranica/js/scene.js` |
 | Radnje posjetitelja, fotomjesta, račun, dosje | `stranica/js/dozivljaji.js` |
 | Kretanje, vođenje, sučelje | `stranica/js/muzej.js` |
+| Posjetitelj br. 1: snimke kamera, glasovi, ogledalo | `stranica/js/lice.js` |
 | Učitavanje i prikaz soba | `stranica/js/svijet.js` |
 | Izgled soba | `studio/sobe1.py`, `sobe2.py`, `sobe3.py` |
 | Portreti i slike | `studio/portreti.py` |
-| Natpisi na zidovima | `studio/natpisi.mjs` |
+| Natpisi na zidovima | `studio/natpisi.mjs`, `studio/uzvanici.mjs` |
 | Zvuk i govor | `studio/zvuci.py`, `studio/govor.py` |
 
 Natpis na zidu je slika, a govor je snimka. Kad se promijeni tekst, treba ponovno izraditi i jedno i drugo.
@@ -29,6 +30,8 @@ python materijali.py               # prebaci sobe i teksture u stranica/
 node natpisi.mjs <fontovi> ../stranica/s '<dio imena>'
 python govor.py 0 1 && python zvuci.py g && python zvuci.py spoji
 ```
+
+`studio/provjera_natpisa.py P U ...` provjerava vidi li se svaki natpis cijel s mjesta s kojeg se čita.
 
 Skripte traže radnu mapu s fontovima, modelima i glasovima. Zadaje se varijablom `RAD`.
 
@@ -44,6 +47,8 @@ Obje brojke su procjene. Stvaran kapacitet određuje elaborat zaštite od požar
 ## Zasluge
 
 - 3D modeli, teksture i osvjetljenje: [Poly Haven](https://polyhaven.com) (CC0)
+- Hidrant: Gonçalo Felício, [Poly Haven](https://polyhaven.com) (CC0)
+- Auto: [CarConcept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), Khronos glTF Sample Assets (CC BY 4.0), © 2024 Darmstadt Graphics Group GmbH, autor Eric Chadwick, prilagođen
 - Likovi: [MakeHuman](http://www.makehumancommunity.org) (CC0)
 - Zvučni efekti: [Freesound](https://freesound.org), samo snimke s licencom CC0
 - Govor: sintetizirani glasovi, Supertonic

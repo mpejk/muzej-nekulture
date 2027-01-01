@@ -24,7 +24,7 @@ def spoji(L):
     if len(L)>1:bpy.ops.object.join()
     return bpy.context.view_layer.objects.active
 def ispeci(k,q=1):
-    t0=time.time();S=postavke([16,40,96][q],[3,5,6][q]);lm=[o for o in SVE if o['vrsta']=='lm'];vx=[o for o in SVE if o['vrsta']=='vx'];R=[512,1536,2048][q]
+    t0=time.time();S=postavke([16,40,96][q],[3,5,6][q]);lm=[o for o in SVE if o['vrsta']=='lm'];vx=[o for o in SVE if o['vrsta']=='vx' and not o.get('foto')];slike=[o for o in SVE if o.get('foto')];R=[512,1536,2048][q]
     for o in lm:o.data.uv_layers.new(name='lm')
     for o in lm:o.data.uv_layers.active=o.data.uv_layers['lm']
     L=spoji(lm);L.data.uv_layers.active=L.data.uv_layers['lm'];bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT')
@@ -40,7 +40,11 @@ def ispeci(k,q=1):
     b.target='VERTEX_COLORS';S.cycles.samples=[32,128,300][q];bpy.ops.object.select_all(action='DESELECT')
     for o in vx:
         a=o.data.color_attributes.new('svj','FLOAT_COLOR','POINT');o.data.color_attributes.active_color=a;o.select_set(True)
-    bpy.context.view_layer.objects.active=vx[0];bpy.ops.object.bake(type='DIFFUSE');t2=time.time()
+    bpy.context.view_layer.objects.active=vx[0];bpy.ops.object.bake(type='DIFFUSE')
+    # posjetitelji sa slika stoje na istom mjestu, pa se svaki osvijetli sam
+    for o in slike:
+        a=o.data.color_attributes.new('svj','FLOAT_COLOR','POINT');o.data.color_attributes.active_color=a;bpy.ops.object.select_all(action='DESELECT');o.hide_render=False;o.select_set(True);bl=upali_blic(o);bpy.context.view_layer.objects.active=o;bpy.ops.object.bake(type='DIFFUSE');o.hide_render=True;bl and bpy.data.objects.remove(bl,do_unlink=True)
+    vx=vx+slike;t2=time.time()
     # panorama za odsjaje
     S.cycles.samples=[16,64,128][q];S.cycles.use_denoising=True;c=bpy.data.cameras.new('c');c.type='PANO';c.panorama_type='EQUIRECTANGULAR' if hasattr(c,'panorama_type') else None;co=bpy.data.objects.new('c',c);S.collection.objects.link(co);S.camera=co;x0,y0,x1,y1=SOBE[k[0]]['r'];co.location=PROBA.get(k,((x0+x1)/2,(y0+y1)/2,1.55));co.rotation_euler=(PI/2,0,0)
     S.render.resolution_x=256;S.render.resolution_y=128;S.render.image_settings.file_format='OPEN_EXR';S.render.filepath=f'{V}/izv/{k}_env.exr';os.makedirs(V+'/izv',exist_ok=True);bpy.ops.render.render(write_still=True);e=bpy.data.images.load(S.render.filepath);E=np.empty(256*128*4,np.float32);e.pixels.foreach_get(E);E=E.reshape(128,256,4)[...,:3]
@@ -85,7 +89,7 @@ def izvezi(k,L,vx,em,A,E,proba):
         flip=np.linalg.det(M4[:3,:3])<0
         for j in np.unique(mi):
             m=me.materials[j];nm=m.name.split('.0')[0] if m.name[:2] in('m:','e:','s:') else m.name
-            if o.get('model'):nm=f"p:{o['model']}:{m.name.split('.0')[0]}"
+            if o.get('model') and m.name[:2] not in('m:','e:','s:'):nm=f"p:{o['model']}:{m.name.split('.0')[0]}"
             tl=li.reshape(-1,3)[mi==j]
             if flip:tl=tl[:,::-1]
             tl=tl.ravel();G.setdefault((nm,cv or '',lm),[]).append((W[vi[tl]]-(pv if cv else 0),N[tl],u[tl],(l2[tl] if lm else (c[vi[tl]] if c is not None else None)),None if pv is None else pv.tolist()))
