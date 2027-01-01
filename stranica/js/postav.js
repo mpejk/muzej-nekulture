@@ -33,11 +33,7 @@ export const LEGENDE = [
     izgovor: 'Vičem jer me ne čuje.', stop: [4.7, 7.4, 0, 6, 2.9] },
   { id: 'bez-vlasnika', soba: 'U', naslov: 'Bez vlasnika', tehnika: 'Bronca, sedam odljeva, mjerilo 1 : 1',
     tekst: 'Pas je poznat. Vlasnik nije. Jedan od odljeva nije odljev.',
-    izgovor: 'On to inače nikad ne radi.', stop: [4.6, 6.3, 5.5, 3.9, .1] },
-  { id: 'glas', soba: 'U', naslov: 'Glas', tehnika: 'Zvučnik, čaša, jedan slog',
-    tekst: 'Glas koji u kvartu svi znaju, a nitko ga nije upoznao. Pojačava se kad mu okrenete leđa. Kad ga pogledate, utihne.',
-    izgovor: 'Nemam sitno.', stop: [3.3, 3.1, 1.2, 1.1, 1.3] },
-
+    izgovor: 'Gledajte svoja posla.', stop: [4.6, 6.3, 5.5, 3.9, .1] },
   { id: 'linija', soba: 'T', naslov: 'Nulta linija', tehnika: 'Vagon, svjetleći zaslon, tuđi razgovor',
     tekst: 'Vagon vozi od početka do kraja jednog telefonskog poziva. Zaslon prikazuje ono što bi ionako svi čuli.',
     izgovor: 'Halo, ne čujem te, u tramvaju sam.', stop: [9.9, 3, 19, 3, 1.6] },
@@ -82,7 +78,7 @@ export const LEGENDE = [
 
   { id: 'lapidarij', soba: 'H', sezona: 1, naslov: 'Lapidarij komentara', tehnika: 'Vapnenac, klesano',
     tekst: 'Komentari ispod članaka, uklesani kao rimski natpisi. Za razliku od originala, ovi se ne mogu obrisati.',
-    izgovor: 'Samo iznosim svoje mišljenje.', stop: [9.9, 10.2, 14, 9, 1.3] },
+    izgovor: 'Imam pravo reći što želim.', stop: [9.9, 10.2, 14, 9, 1.3] },
   { id: 'rucnik', soba: 'H', sezona: 2, naslov: 'Ručnik, 6:12', tehnika: 'Dvadeset i tri ručnika, nijedan čovjek',
     tekst: 'Plaža je puna od zore. Prvi kupač dolazi oko deset.',
     izgovor: 'Odmah se vraćam, tu mi je ručnik.', stop: [9.9, 10.2, 14, 9.3, .2] },

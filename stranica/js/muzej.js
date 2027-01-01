@@ -256,7 +256,7 @@ function sezona(n, tiho) { const radi = () => { st.sezona = n; for (const o of p
 function pocniKoncert() { koncert.sv = zvuk.svirajKoncert() || (() => { const p = zvuk.partitura(), t = performance.now() / 1000; return { ...p, sat: () => performance.now() / 1000 - t, glasno() {}, stani() {} }; })(); koncert.i = 0; }
 
 /* ================= OBILAZAK ================= */
-const RUTA = ['svi', 'rjesenje', 'red', 'auto', 'dozivanje', 'bez-vlasnika', 'glas', 'linija', 'mjesto', 'folija', 'vecera', '*', 'postament', 'salter', 'oni', 'kuverta', 'bez-naziva', 'vernisaz', 'drugi', 'ispovijed', 'ogledalo', 'izlaz'];
+const RUTA = ['svi', 'rjesenje', 'red', 'auto', 'dozivanje', 'bez-vlasnika', 'linija', 'mjesto', 'folija', 'vecera', '*', 'postament', 'salter', 'oni', 'kuverta', 'bez-naziva', 'vernisaz', 'drugi', 'ispovijed', 'ogledalo', 'izlaz'];
 const POSEBNO = { ogledalo: [9.35, 15.45, 7.1, 15.4, 1.45], izlaz: [4.9, 17.9, 0, 16.6, 2.3] }; let korak = -1;
 function idi(s, gotovo) { ustani(); const p = put(ja.x, ja.z, s[0], s[1]); if (!p) return; ja.cilj = { s, gotovo }; if (MIRNO) { const e = p[p.length - 1]; prijelaz(() => { ja.x = e[0]; ja.z = e[1]; ja.put = null; const g = smjer(s); ja.yaw = g[0]; ja.pitch = g[1]; gotovo?.(); }); } else { ja.put = p; ja.duljina = p.reduce((a, q, i) => a + Math.hypot(q[0] - (i ? p[i - 1][0] : ja.x), q[1] - (i ? p[i - 1][1] : ja.z)), 0); } }
 function smjer(s) { const ddx = s[2] - ja.x, ddz = s[3] - ja.z; return [Math.atan2(-ddx, -ddz), clamp(Math.atan2(s[4] - ja.oko, Math.hypot(ddx, ddz)), -1.1, 1)]; }
@@ -326,10 +326,10 @@ function dogadaji(dt, T) {
   // ispovijed
   if (slusam.da) { slusam.t += dt; const blizu = s === 'O' && Math.hypot(ja.x - 12.1, ja.z - 18) < 1.5, sek = Math.round((performance.now() - slusam.od) / 1000); zapisi('ispovijed', `Prislonjeno uho na tuđu ispovijed, ${sek} s.`); if (!blizu) { slusam.da = false; $('poruka').classList.add('skriveno'); } else if (slusam.t > 2.9) { slusam.t = 0; slusam.n++; if (slusam.n < ISPOVIJED.length) poruka(ISPOVIJED[slusam.n], 2.8); else slusam.da = false; } }
   // žmigavci
-  if (grupe.U.visible) { const on = T * 1.45 % 1 < .5; if (on !== relej) { relej = on; zmig.forEach(z => z.visible = on); zmig.sfera.color.set(on ? '#ffb04a' : '#5a2a08'); if (on) zmig.sfera.color.multiplyScalar(3); zvuk.u('zmigavac', 'tik', .5); } laT -= dt; if (laT < 0) { laT = 2.3; zvuk.u('glas', 'la', .8); } ivanaT -= dt; if (ivanaT < 0) { ivanaT = 13 + Math.random() * 7; zvuk.u('ivana', 'ivana', .8); } }
+  if (grupe.U.visible) { const on = T * 1.45 % 1 < .5; if (on !== relej) { relej = on; zmig.forEach(z => z.visible = on); zmig.sfera.color.set(on ? '#ffb04a' : '#5a2a08'); if (on) zmig.sfera.color.multiplyScalar(3); zvuk.u('zmigavac', 'tik', .5); } ivanaT -= dt; if (ivanaT < 0) { ivanaT = 13 + Math.random() * 7; zvuk.u('ivana', 'ivana', .8); } }
   if (grupe.T.visible && (ledT += dt) > .04) { led.crtaj(ledT); ledT = 0; }
   // zvuk prostora: glas utihne kad ga se gleda
-  const g = Math.atan2(ja.x - 1.05, ja.z - 1.05); let gd = Math.abs(((g - ja.yaw + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI); zvuk.slusaj(ja.x, 1.6, ja.z, ja.yaw, { zmigavac: s === 'U' ? .55 : s === 'P' ? .25 : 0, glas: s === 'U' ? .95 * clamp((gd - .5) / 1.6, 0, 1) : .12 * ('PT'.includes(s)), ivana: s === 'U' ? .8 : s === 'P' ? .35 : s === 'T' ? .2 : 0, telefon: s === 'T' ? .75 : 0, tram: s === 'T' ? .5 : s === 'U' ? .08 : 0, zid1: s === 'V' ? .5 : 0, zid2: s === 'V' ? .5 : 0, gosti: s === 'W' ? (ja.soba === 'W' ? .05 : 0) : 'VO'.includes(s) ? .7 : 0, kabina: s === 'O' ? (slusam.da ? .9 : .22) : 0 });
+  const g = Math.atan2(ja.x - 1.05, ja.z - 1.05); let gd = Math.abs(((g - ja.yaw + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI); zvuk.slusaj(ja.x, 1.6, ja.z, ja.yaw, { zmigavac: s === 'U' ? .16 * clamp((3.4 - Math.hypot(ja.x - 2.95, ja.z - 9.75)) / 1.4, 0, 1) : 0, glas: 0, ivana: s === 'U' ? .8 : s === 'P' ? .35 : s === 'T' ? .2 : 0, telefon: s === 'T' ? .75 : 0, tram: s === 'T' ? .5 : s === 'U' ? .08 : 0, zid1: s === 'V' ? .5 : 0, zid2: s === 'V' ? .5 : 0, gosti: s === 'W' ? (ja.soba === 'W' ? .05 : 0) : 'VO'.includes(s) ? .7 : 0, kabina: s === 'O' ? (slusam.da ? .9 : .22) : 0 });
 }
 let uiT = 0; function gumbi() {
   if (ja.put || ja.cilj?.s && !ja.cilj.bezPogleda) { $('bt-radnja').hidden = true; $('bt-legenda').hidden = true; return; }
