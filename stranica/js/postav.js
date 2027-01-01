@@ -69,9 +69,9 @@ export const LEGENDE = [
     tekst: 'Isti odljev kao u Ulici. Ondje ga ljudi zaobilaze, ovdje oko njega stoje.',
     izgovor: 'Treba poznavati kontekst.', stop: [18.1, 15.3, 17, 16.5, 1.2] },
 
-  { id: 'ispovijed', soba: 'O', naslov: 'Ispovijed u tijeku', tehnika: 'Kabina, zastor, tuđa tajna',
-    tekst: 'Kabina prima jednu osobu. Zastor ne zadržava zvuk.',
-    izgovor: 'Vrata su bila otvorena.', stop: [12.1, 16.8, 12.1, 19.4, 1.4] },
+  { id: 'kabina', soba: 'O', naslov: 'Zauzeto', tehnika: 'Kabina za presvlačenje, zastor',
+    tekst: 'Unutra je netko već dvadeset minuta. Cipele se ne vide.',
+    izgovor: 'Još samo malo.', stop: [12.1, 16.8, 12.1, 19.4, 1.4] },
   { id: 'drugi', soba: 'O', naslov: 'Galerija drugih', tehnika: 'Četiri portreta, ulje',
     tekst: 'Vozač, vlasnik psa, susjed, službenik. Nitko od portretiranih nije se prepoznao.',
     izgovor: 'To nisam ja.', stop: [11.1, 15.7, 10.9, 13, 1.7] },
@@ -117,5 +117,3 @@ export const GESTE = [
 
 export const LED = 'HALO?  ···  U TRAMVAJU SAM.  ···  NE, NE SMETAŠ.  ···  MA SAMO REČI.  ···  OPERIRALI SU GA, DA.  ···  DA, TAMO.  ···  NE MOGU GLASNIJE, IMA LJUDI.  ···  NE ČUJE NITKO.  ···  ';
 
-export const ISPOVIJED = ['…i onda sam rekao da je to bio pas.', 'A mi nemamo psa.', 'Svi su pogledali pod stol.',
-  'Baka je ustala i otvorila prozor.', 'Nikad više o tome nismo razgovarali.', 'Ali za Božić mi je kupila kost.'];
