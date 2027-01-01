@@ -2,7 +2,7 @@
 export const EN = {
   svi: ['Everyone else', 'Wall text. Author: everyone', 'Ask anyone in this city who behaves like an animal. They will point. The direction changes every time, except that it never points back at whoever is pointing.', 'I don’t mean you.'],
   'kucni-red': ['House rules', 'Ten rules, three read so far', 'The rules have hung at the entrance since the museum opened. One man stopped in front of them. He was waiting for his wife.', 'It doesn’t say so anywhere.'],
-  red: ['The queue', 'Nine figures, plaster, life size', 'Nine people, one ticket desk, no queue. Nobody knows who is last, but everyone knows exactly who was not here before them. Push through. Nobody will move and everybody will sigh.', 'I just have a quick question.'],
+  red: ['The queue', 'Nine figures, plaster, life size', 'Nine people, one ticket desk, no queue. Nobody knows who is last, but everyone knows exactly who was not here before them. Push through.', 'I just have a quick question.'],
   blagajna: ['Ticket desk', 'Counter, glass, number machine', 'Take a number. Yours is 417. Now serving 12. You may wait, or you may do what anyone would do.', 'I’m in a hurry.'],
   garderoba: ['Cloakroom', 'Rack, one coat, somebody else’s umbrella', 'One coat on four hooks. The umbrella hanging here is not the one its owner arrived with. That one was better, and is currently somewhere dry.', 'It looks just like mine.'],
   zvono: ['School period', 'Bell, wall clock, forty-five minutes', 'The bell has just rung. One school period of bad manners lasts forty-five minutes, and you already know the material from home. Leave early and it counts as truancy.', 'I was at the dentist.'],

@@ -46,7 +46,7 @@ export const IZLOSCI = [
     o: 'Pitajte bilo koga u ovom gradu tko se ponaša kao stoka. Pokazat će vam prstom. Smjer se svaki put mijenja, jedino nikad ne pokazuje prema onome tko pokazuje.',
     i: 'Ne mislim na vas.', p: [3.1, 3.3], g: [0, 3.6, 2.0] },
   { id: 'red', s: 'P', n: 'Red', t: 'Devet figura, gips, prirodna veličina',
-    o: 'Devet ljudi, jedna blagajna, nijedan red. Nitko ne zna tko je zadnji, ali svi točno znaju tko nije bio prije njih. Progurajte se. Nitko se neće maknuti, a svi će uzdahnuti.',
+    o: 'Devet ljudi, jedna blagajna, nijedan red. Nitko ne zna tko je zadnji, ali svi točno znaju tko nije bio prije njih. Progurajte se.',
     i: 'Ja samo nešto pitam.', p: [4.1, 2.0], g: [4.6, 4.4, 1.4] },
   { id: 'blagajna', s: 'P', n: 'Blagajna', t: 'Pult, staklo, aparat za brojeve',
     o: 'Uzmite broj. Vaš je 417. Na redu je 12. Možete pričekati, a možete i učiniti ono što bi učinio svatko.',
