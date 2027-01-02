@@ -71,8 +71,11 @@ POZE={
  's_kaze_l':{'spine_02':(.1,-.05,1),'spine_03':(.16,-.1,1),'neck_01':(.2,-.3,1),'head':(.34,-.5,.9),'upperarm_l':(.22,-.4,-1),'lowerarm_l':(.22,-1,.42),'hand_l':(.06,-.8,.6)},
  's_kaze_d':{'spine_02':(-.12,-.05,1),'spine_03':(-.2,-.12,1),'neck_01':(-.22,-.3,1),'head':(-.36,-.5,.9),'upperarm_r':(-.3,-.75,-.7),'lowerarm_r':(-.42,-1,.38),'hand_r':(-.5,-1,.3),'upperarm_l':(.15,-.4,-1),'lowerarm_l':(-.5,-.9,.55),'hand_l':(-.7,-.3,.9)},
  'stap':{'spine_01':(0,-.1,1),'spine_02':(0,-.26,1),'spine_03':(0,-.4,1),'neck_01':(0,-.42,1),'head':(0,-.22,1),'upperarm_r':(-.22,-.3,-1),'lowerarm_r':(-.02,-.8,-.7),'hand_r':(0,-.7,-.7),'upperarm_l':(.16,-.05,-1),'lowerarm_l':(-.25,-.7,-.7),'hand_l':(-.4,-.6,-.5)},
+ 's_nokti':{'spine_01':(0,-.12,1),'spine_02':(0,-.42,1),'spine_03':(.02,-.62,1),'neck_01':(0,-.85,.75),'head':(0,-.75,.7),'thigh_r':(-.62,-1,.16),'calf_r':(1,-.12,.16),'foot_r':(.62,-.42,.66),'upperarm_l':(.42,-.3,-1),'lowerarm_l':(-.42,-1,-.1),'hand_l':(-.55,-.8,-.25),'upperarm_r':(-.42,-.35,-1),'lowerarm_r':(.8,-.72,-.02),'hand_r':(1,-.5,-.15)},
+ 'visi':{'spine_01':(-.1,.05,1),'spine_02':(-.17,0,1),'spine_03':(-.2,-.08,1),'neck_01':(-.05,-.25,1),'head':(-.24,-.28,1),'clavicle_r':(-.8,0,.62),'upperarm_r':(-.1,-.3,1),'lowerarm_r':(.1,-.06,1),'hand_r':(.04,-.3,1),'clavicle_l':(1,.05,-.12),'upperarm_l':(.16,-.02,-1),'lowerarm_l':(.05,-.16,-1),'hand_l':(.02,-.12,-1),'thigh_l':(-.13,-.3,-1),'calf_l':(-.17,.32,-1),'thigh_r':(-.3,-.12,-1),'calf_r':(-.2,.2,-1)},
  's_prekrizi':{'thigh_l':(-.12,-1,.16),'calf_l':(-.3,-.55,-1),'foot_l':(-.2,-1,-.4)},
 }
+POZE['visi_mob']={**zrcali(POZE['visi']),'head':(.05,-.62,.85),'neck_01':(.05,-.4,1),'upperarm_r':(-.18,-.3,-1),'lowerarm_r':(.35,-1,.42),'hand_r':(.2,-.8,.6)}
 SJEDECE=lambda n:n=='sjedi' or n.startswith('s_')
 def spoji(b,rig,dod,ime,tri=9000,voks=.0065):
     voks=.0042 if tri>12000 else voks
@@ -117,5 +120,5 @@ def spoji(b,rig,dod,ime,tri=9000,voks=.0065):
 def figura(ime,poza='stoji',zrc=False,tri=9000,dodatno={},uvij={},prst=25,**k):
     k.setdefault('koza',None);b,rig,d=lik(**k);smj={**(SJEDI if SJEDECE(poza) else STOJI),**POZE[poza]}
     if zrc:smj=zrcali(smj)
-    smj.update(dodatno);usmjeri(rig,smj,uvij);prsti(rig,prst);bpy.context.view_layer.update();kosti={n:rig.pose.bones[n].head.copy() for n in RED};kosti.update({n+'_vrh':rig.pose.bones[n].tail.copy() for n in('hand_l','hand_r','head')})
+    smj.update(dodatno);usmjeri(rig,smj,uvij);[prsti(rig,q,s_) for q,s_ in(zip(prst,'lr') if isinstance(prst,(list,tuple)) else ((prst,'lr'),))];bpy.context.view_layer.update();kosti={n:rig.pose.bones[n].head.copy() for n in RED};kosti.update({n+'_vrh':rig.pose.bones[n].tail.copy() for n in('hand_l','hand_r','head')})
     o=spoji(b,rig,d,ime,tri);o['kosti']={k:list(v) for k,v in kosti.items()};return o

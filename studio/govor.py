@@ -16,7 +16,7 @@ def podaci():
     r=subprocess.run(['node','--input-type=module','-e',"const S=await import('/home/user/muzej-nekulture/stranica/js/scene.js'),P=await import('/home/user/muzej-nekulture/stranica/js/postav.js');console.log(JSON.stringify({...S,IZLOSCI:P.IZLOSCI,GESTE:P.GESTE}))"],capture_output=True,text=True);return json.loads(r.stdout)
 MZ={'m':['M1','M2','M3','M4'],'z':['Z1','Z2','Z3']}
 def glas_izgovora(q):
-    t=q['i'];z=q['id'] in('pljesak','kanape','seljacina','pas','sluzbenica','pusacica','majka','susjedi','ivana','rucak','halo','okvir','mrtva','svedski','hlace','vani','zadruge') ;L=MZ['z' if z else 'm'];return {'ivana':'V','rucak':'B','konobar':'K','rezervirano':'K','cjenik':'K','popis':'Z2','salter':'Z2','pas':'Z3','sluzbenica':'Z2','pusacica':'Z1','majka':'Z2','vozac':'M1','susjed':'M4','strucnjak':'M2','gost':'M3'}.get(q['id']) or L[sum(map(ord,q['id']))%len(L)]
+    t=q['i'];z=q['id'] in('seljacina','pas','sluzbenica','pusacica','majka','susjedi','ivana','rucak','halo','okvir','mrtva','svedski','hlace','vani','zadruge') ;L=MZ['z' if z else 'm'];return {'ivana':'V','rucak':'B','konobar':'K','rezervirano':'K','cjenik':'K','popis':'Z2','salter':'Z2','pas':'Z3','sluzbenica':'Z2','pusacica':'Z1','majka':'Z2','vozac':'M1','susjed':'M4','strucnjak':'M2','gost':'M3'}.get(q['id']) or L[sum(map(ord,q['id']))%len(L)]
 def svi():
     P=podaci();L=[]
     for s in P['SCENE'].values():L+=[(g,t) for g,t,_,*der in s['r'] if g[0]!='[' and not der]

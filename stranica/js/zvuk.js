@@ -30,6 +30,8 @@ export const zvuk = {
   },
   utisaj(v) { nijemo = v; if (ctx) glavni.gain.setTargetAtTime(v ? 0 : 1, ctx.currentTime, .06); },
   pripremi(...L) { if (ctx) for (const k of L) if (POPIS[k] && !POPIS[k].n) snimka(k).catch(() => 0); },
+  /** Duga snimka iz memorije kad se iz sobe izađe (mobiteli) */
+  otpusti(...L) { for (const k of L) kesh.delete(k); },
   trajanje(k) { return POPIS[k]?.d || 0; },
 
   /** Pušta snimku k. o: poz [x,y,z], kanal, g, redak (samo jedna rečenica), titl(redak), dogadaj(redak), kraj() */

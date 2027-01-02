@@ -1,6 +1,6 @@
 # Slaže sve zvukove muzeja u stranica/z. Pokretanje: zvuci.py e|a|k|g|spoji
 from zalat import *
-import re
+import re,subprocess
 def truba(d,f=(415,523),g=.8):
     t=T(d);o=sum(np.tanh(2.2*np.sin(2*np.pi*q*t+.5*np.sin(2*np.pi*q*2*t))) for q in f);return rub(filt(o,250,5200),.012,.07)*g*.4
 def klik(f=2600,d=.03,g=.5):return rub((filt(sum_(d),f*.6,f*1.8)*np.exp(-T(d)*260)+.5*np.sin(2*np.pi*f*.24*T(d))*np.exp(-T(d)*190)),.0005,.004)*g
@@ -24,6 +24,15 @@ def gnjec():
     o=np.zeros(int(.5*SR))
     for i in range(16):d=rng.uniform(.02,.06);t=T(d);f=rng.uniform(160,420);dod(o,rng.uniform(0,.3),np.sin(2*np.pi*(f*t+f*9*t*t))*np.sin(np.pi*t/d),rng.uniform(.2,.6))
     return rub(o+filt(sum_(.5),200,1500)*.22*np.exp(-T(.5)*11),.003,.1)*.6
+def nokat_():
+    """Grickalica za nokte: opruga pa oštar škljoc, a nokat odleti"""
+    o=np.zeros(int(.42*SR));dod(o,.0,klik(1500,.05,.5));dod(o,.11,klik(3900,.03,1.5));dod(o,.112,zvono_(2850,.16,((1,1,1),(1.73,.5,.6),(2.9,.3,.4)),.03),.34);dod(o,.33,klik(5200,.012,.35));return rub(o,.001,.02)
+def cvil():
+    """Gumena igračka: pisak na stisak pa kraći kad se vraća"""
+    o=np.zeros(int(.62*SR))
+    for k,d,F,g in((.0,.25,[760,1500,1380,1120],1.),(.31,.17,[1020,1290,1180,860],.38)):
+        t=T(d);f=np.interp(t/d,[0,.3,.7,1],F)*(1+.018*np.sin(2*np.pi*38*t));p=2*np.pi*np.cumsum(f)/SR;e=np.minimum(1,t/.012)*np.minimum(1,(d-t)/.05);dod(o,k,(np.sin(p)+.5*np.sin(2*p)+.3*np.sin(3*p)+.14*np.sin(5*p))*e+filt(sum_(d),1800,6500)*e*.22,.3*g)
+    return rub(o,.002,.03)
 def korak(i):
     d=.16;t=T(d);p=filt(sum_(d),60,260)*np.exp(-t*42)*1.3+filt(sum_(d),900+i*120,3200)*np.exp(-t*95)*.35;q=np.zeros(int(.24*SR));dod(q,0,p);dod(q,.055+.006*(i%3),filt(sum_(.09),300,2600)*np.exp(-T(.09)*60),.3);return rub(q,.001,.05)*.55
 telefon=lambda:rub(rez(uc('zvo3'),.35,2.1),.01,.1)
@@ -33,7 +42,7 @@ def efekti():
     E={};[E.__setitem__(f'korak#{i}',korak(i)) for i in range(6)];[E.__setitem__(f'papir#{i}',papir(.28+.07*i)) for i in range(3)]
     sta=T(.5);E['klik']=klik();E['prekidac']=np.concatenate([klik(1900,.04),np.zeros(900),klik(1300,.04,.4)]);E['truba#0']=truba(.42);E['truba#1']=np.concatenate([truba(.18),np.zeros(3800),truba(.62)]);E['truba#2']=truba(.8,(370,466))
     t=T(.75);E['interfon']=rub(filt(np.sign(np.sin(2*np.pi*98*t))+.5*np.sign(np.sin(2*np.pi*196.5*t)),180,2600),.01,.05)*.16;E['zmigavac']=np.concatenate([klik(1500,.03,.34),np.zeros(int(.3*SR)),klik(1150,.03,.28)])
-    E['gnjec']=gnjec();E['vrecica#0']=rms(rub(rez(uc('vre3'),.1,1.5)),.1);E['vrecica#1']=rms(rub(rez(uc('vre2'),.1,1.5)),.1);E['srk#0']=rms(rub(rez(uc('srk1'),.1,1.05)),.12);E['srk#1']=rms(rub(rez(uc('srk3'),2.3,4.3)),.12);E['podrig#0']=rms(tiho_rez(uc('pod1')),.14);E['podrig#1']=rms(tiho_rez(uc('pod2')),.14);E['zvac']=rms(rub(rez(uc('zva2'),.3,2.4)),.1);E['busilica']=busilica()
+    E['gnjec']=gnjec();E['cvil']=cvil();E['vrecica#0']=rms(rub(rez(uc('vre3'),.1,1.5)),.1);E['vrecica#1']=rms(rub(rez(uc('vre2'),.1,1.5)),.1);E['srk#0']=rms(rub(rez(uc('srk1'),.1,1.05)),.12);E['srk#1']=rms(rub(rez(uc('srk3'),2.3,4.3)),.12);E['podrig#0']=rms(tiho_rez(uc('pod1')),.14);E['podrig#1']=rms(tiho_rez(uc('pod2')),.14);E['zvac']=rms(rub(rez(uc('zva2'),.3,2.4)),.1);E['busilica']=busilica()
     E['ding']=zvono_(1318,1.1,tau=.35)*.3;o=np.zeros(int(1.25*SR));tt=T(1.1);dod(o,0,filt(sum_(1.1),90,900)*np.sin(np.pi*tt/1.1)**.6,.2);dod(o,1.04,filt(sum_(.16),60,500)*np.exp(-T(.16)*30),.8);E['liftvrata']=rub(o)
     o=np.zeros(int(1.3*SR));dod(o,0,klik(1700,.05,.7));dod(o,.09,klik(2300,.04,.6));dod(o,.17,zvono_(2110,1.,tau=.3),.3);dod(o,.2,zvono_(2640,1.,tau=.28),.25);dod(o,.35,filt(sum_(.3),200,2400)*np.exp(-T(.3)*9),.25);E['kasa']=rub(o);E['zvonce']=zvono_(2350,1.3,tau=.4)*.34
     o=np.zeros(int(1.*SR))
@@ -52,37 +61,18 @@ def efekti():
         if otv:[dod(o,.02+.17*i,rub(np.sign(np.sin(2*np.pi*1950*T(.09)))*.12+np.sin(2*np.pi*1950*T(.09))*.2,.004,.02),.5) for i in range(3)]
         q=.5 if otv else .1;dod(o,q,filt(sum_(.55),1400,7800)*np.exp(-tt*7)*np.minimum(1,tt/.015),.42);tt=T(.95);dod(o,q+.16,filt(sum_(.95),70,520)*np.sin(np.pi*tt/.95)**.5+.25*np.sin(2*np.pi*(88+34*tt)*tt)*np.sin(np.pi*tt/.95),.42);[dod(o,q+.25+i*.085,klik(900+rng.integers(0,500),.03,.3),.25) for i in range(8)]
         dod(o,q+1.06,filt(sum_(.2),55,620)*np.exp(-T(.2)*26),1.1);dod(o,q+1.1,filt(sum_(.3),2200,8000)*np.exp(-T(.3)*16),.2);return rub(o)
+    
+    def kanta_(otv):
+        o=np.zeros(int(.95*SR));tt=T(.34)
+        if otv:dod(o,.0,filt(sum_(.34),500,2600)*np.sin(np.pi*tt/.34)**2*(.55+.45*np.sign(np.sin(2*np.pi*31*tt))),.3)
+        q=.4 if otv else .22;dod(o,q,filt(sum_(.42),60,420)*np.exp(-T(.42)*13),1.0 if otv else 1.7);dod(o,q,filt(sum_(.2),700,3600)*np.exp(-T(.2)*34),.45 if otv else .7);dod(o,q,np.sin(2*np.pi*118*T(.3))*np.exp(-T(.3)*17),.16 if otv else .3);dod(o,q+.11,filt(sum_(.16),300,2200)*np.exp(-T(.16)*36),.25);return rub(o)
+    o=np.zeros(int(.3*SR));dod(o,0,filt(sum_(.14),140,1100)*np.exp(-T(.14)*48),1.);dod(o,.045,filt(sum_(.1),220,1700)*np.exp(-T(.1)*60),.45);E['klapna']=rub(o,.001,.04)*.8
+    E['nokat']=nokat_();o=np.zeros(int(.7*SR));dod(o,0,filt(sum_(.3),60,520)*np.exp(-T(.3)*16),.9);t=T(.34);dod(o,.16,np.sin(2*np.pi*np.cumsum(300+240*np.sin(np.pi*t/.34))/SR)*np.sin(np.pi*t/.34)**2*(.5+.5*np.sign(np.sin(2*np.pi*46*t))),.14);E['sjedalo']=rub(o)
+    E['kantagore']=kanta_(1);E['kantadolje']=kanta_(0)
     E['vratatram']=vrata_(1);E['vratazatvori']=vrata_(0)
     o=np.zeros(int(1.5*SR))
     for i in range(4):d=rng.uniform(.25,.5);tt=T(d);f=rng.uniform(190,420);dod(o,.05+i*.16,np.tanh(2.5*np.sin(2*np.pi*(f*tt+f*.5*tt*tt)+2.4*np.sin(2*np.pi*f*.47*tt)))*np.sin(np.pi*tt/d)**2,.13)
     dod(o,.02,filt(sum_(.4),60,380)*np.exp(-T(.4)*12),.9);dod(o,.2,gnjec(),.5);dod(o,.55,zvono_(311,.9,((1,1,1),(1.52,.7,.8),(2.6,.5,.6),(4.1,.3,.5)),.28),.14);E['kauc']=rub(o)
-    # videi na mobitelu: šest izmišljenih petlji od 2,5 s, kroz mali zvučnik
-    mob=lambda x:np.tanh(filt(x,520,6200)*3.2)*.5;D5=2.5;val=lambda f,t_,o='k':np.sign(np.sin(2*np.pi*f*t_)) if o=='k' else 2*((f*t_)%1)-1
-    def bubanj(bpm,sn=True):
-        o=np.zeros(int(D5*SR));b=60/bpm;q=0.
-        while q<D5-.1:
-            tt=T(.16);dod(o,q,np.sin(2*np.pi*(150*tt-260*tt*tt))*np.exp(-tt*16),1.);sn and dod(o,q+b/2,filt(sum_(.12),900,8000)*np.exp(-T(.12)*28),.8);[dod(o,q+b*k/4,filt(sum_(.04),5000)*np.exp(-T(.04)*90),.4) for k in range(4)];q+=b
-        return o
-    def napjev(nn,d,v='k',g=.3,kl=0):
-        o=np.zeros(int(D5*SR));q=0.;i=0
-        while q<D5-d:
-            s=nn[i%len(nn)];tt=T(d*.92);f=nota(s) if s else 0;s and dod(o,q,rub(val(f*(1+kl*tt)+6*np.sin(2*np.pi*7*tt),tt,v),.004,.02),g);q+=d;i+=1
-        return o
-    def brbljanje(f0,br,g=.5,kraj=1.):
-        o=np.zeros(int(D5*SR));q=.05
-        while q<D5-.2:
-            d=rng.uniform(.06,.13)/br;tt=T(d);f=f0*rng.uniform(.8,1.35);z_=val(f*(1+.15*np.sin(2*np.pi*3*tt)),tt,'p');F1,F2=rng.choice([(750,1250),(450,2100),(350,2500),(480,900)]);dod(o,q,(filt(z_,F1*.8,F1*1.25)+.8*filt(z_,F2*.88,F2*1.14))*np.sin(np.pi*tt/d)**.5,g*3);q+=d+(rng.uniform(.12,.2) if rng.random()<.1 else .012)
-        return o
-    tt=T(D5);smi=np.zeros(int(D5*SR));[dod(smi,1.35+i*.13,filt(val(340-9*i,T(.09),'p'),700,2600)*np.sin(np.pi*T(.09)/.09),1.4) for i in range(8)]
-    E['short0']=mob(bubanj(150)*.7+napjev(['A5','A5','C6','A5','E6','D6','C6','A5'],.1,g=.35))
-    E['short1']=mob(brbljanje(230,1.5,.7)+bubanj(120,False)*.3);o=np.zeros(int(D5*SR));[dod(o,q,zvono_(1568,.6,tau=.2),.8) for q in(.05,.85,1.65)];E['short1']=E['short1']+mob(o)*.5
-    o=np.zeros(int(D5*SR));q=0.
-    while q<D5-.1:dod(o,q,filt(sum_(.05),1500,9000)*np.exp(-T(.05)*70),rng.uniform(.3,1.));q+=rng.uniform(.03,.09)
-    E['short2']=mob(o+napjev(['C5','E5','G5','H5'],.3,'p',.12))
-    o=np.zeros(int(D5*SR));[dod(o,q,filt(val(260*(1+1.1*np.sin(np.pi*T(.42)/.42)),T(.42),'p'),500,2400)*np.sin(np.pi*T(.42)/.42)**.5,1.5) for q in(.1,.62,1.5)];E['short3']=mob(o+smi+bubanj(100,False)*.2)
-    o=np.zeros(int(D5*SR));dod(o,0,napjev(['C4','D#4','F#4','A4','C5','D#5','F#5','A5','C6'],.17,'p',.35));dod(o,1.62,filt(sum_(.7),100,5000)*np.exp(-T(.7)*6),1.3);dod(o,1.62,np.sin(2*np.pi*65*T(.8))*np.exp(-T(.8)*4),1.4);E['short4']=mob(o)
-    E['short5']=mob(brbljanje(330,1.9,.75)+napjev(['D5',None,'D5',None,'F5','E5'],.15,'k',.2)+smi*.5)
-    for i in range(6):E[f'short{i}']=rms(rub(E[f'short{i}'],.004,.02),.13)
     L=[];R=[];t=0.
     for k,x in E.items():L+=[x,np.zeros(int(.12*SR))];R.append([round(t,3),round(t+len(x)/SR,3),k]);t+=len(x)/SR+.12
     zapis('e',{'e':{'d':mp3('e',np.concatenate(L),64),'r':R}});print('efekti',round(t,1),'s')
@@ -149,8 +139,11 @@ def bjeg():
     for i in range(34):dod(o,.05+rng.uniform(0,1.9)**1.05,korak(i%6),rng.uniform(.5,1.2))
     for q in(.2,.55,.9):dod(o,q,uzdah(.6,.3),1.)
     return rms(rub(o,.01,.3),.12)
+def zvizduk():
+    """Zvižduk na prste: naglo gore, zadrži, pa spusti; uz šum zraka"""
+    d=.95;t=T(d);u=t/d;f=np.interp(u,[0,.12,.3,.62,1],[1750,2950,3050,2900,1900])+18*np.sin(2*np.pi*7.5*t);a=np.interp(u,[0,.05,.28,.34,.42,.9,1],[0,1,.9,.15,1,.85,0]);p=2*np.pi*np.cumsum(f)/SR;s=np.sin(p)+.09*np.sin(2*p)+.16*filt(sum_(d),2200,4200);return rms(rub(s*a,.004,.03),.10)
 def oznaka(z):
-    return {'[tihomir]':tihomir,'[pretovar]':pretovar,'[izdah]':izdah,'[trzaj]':trzaj_,'[bjeg]':bjeg,'[lupa]':lambda:rms(lom(),.12),'[hrkanje]':lambda:rms(rub(rez(uc('hrk1'),.1,1.5) if rng.random()<.5 else rez(uc('hrk1'),8.4,9.9),.05,.2),.12),'[busilica]':busilica,'[lift-prdez]':lift_prdez,'[srk]':lambda:rms(rub(rez(uc('srk1'),.1,1.05)),.12),'[zvono-tel]':lambda:rms(telefon(),.09),'[pljesak]':lambda:rms(rub(rez(uc('plj2'),.2,5.6),.2,1.6),.11),'[smijeh]':lambda:sf.read(f'{V2}/zv/smijeh.wav')[0],'[prdez-kasalj]':lambda:(lambda a,b:(lambda o:(dod(o,0,a),dod(o,.62,b),o)[-1])(np.zeros(int(2.3*SR))))(rms(rez(uc('kas4'),.25,1.5),.12),rms(rub(rez(uc('prd4'),.1,1.2),.01,.2),.10)),'[marseljeza]':marseljeza,'[voda]':lambda:rms(rub(rez(uc('vod2'),4.7,8.6),.03,1.),.10)}[z]()
+    return {'[tihomir]':tihomir,'[pretovar]':pretovar,'[izdah]':izdah,'[trzaj]':trzaj_,'[bjeg]':bjeg,'[lupa]':lambda:rms(lom(),.12),'[hrkanje]':lambda:rms(rub(rez(uc('hrk1'),.1,1.5) if rng.random()<.5 else rez(uc('hrk1'),8.4,9.9),.05,.2),.12),'[busilica]':busilica,'[lift-prdez]':lift_prdez,'[nokat]':lambda:np.concatenate([nokat_(),np.zeros(int(.22*SR)),nokat_()])*.8,'[srk]':lambda:rms(rub(rez(uc('srk1'),.1,1.05)),.12),'[zvono-tel]':lambda:rms(telefon(),.09),'[pljesak]':lambda:rms(rub(rez(uc('plj2'),.2,5.6),.2,1.6),.11),'[smijeh]':lambda:sf.read(f'{V2}/zv/smijeh.wav')[0],'[prdez-kasalj]':lambda:(lambda a,b:(lambda o:(dod(o,0,a),dod(o,.62,b),o)[-1])(np.zeros(int(2.3*SR))))(rms(rez(uc('kas4'),.25,1.5),.12),rms(rub(rez(uc('prd4'),.1,1.2),.01,.2),.10)),'[marseljeza]':marseljeza,'[zvizduk]':zvizduk,'[lavez]':lambda:rms(rub(rez(uc('pas1'),2.3,3.9),.01,.2),.12),'[voda]':lambda:rms(rub(rez(uc('vod2'),4.7,8.6),.03,1.),.10)}[z]()
 def recenice(t,x):
     """Vrijeme svake rečenice: razmjerno duljini, pomaknuto na najbližu tišinu"""
     R=[r for r in re.findall(r'[^.!?]+[.!?]+["”]?\s*',t) if r.strip()];J=[]
@@ -205,6 +198,26 @@ def govor():
     niz('g',P['GURANJE'],'P');niz('st',[('B',q[3]) for q in P['GESTE']],'B');niz('t',[(g,t) for g,t,_ in P['TRAM']],'T');O['gu']={'n':1,'r':[[i*4.,i*4.+max(2.2,len(t)/14.5+.8),'X',t] for i,t in enumerate(P['GUMB'])],'d':12.}
     zapis('g',O);print('govor',len(O),round(sum(o['d'] for o in O.values() if 'n' not in o)),'s snimljeno')
 
+def cajke():
+    """Osam refrena s mobitela u tramvaju (vidi cajke.py): izrez od prvog stiha, mali zvučnik koji pomalo krči"""
+    N=7.5;IZ_=[('0-1',4.5),('1-2',3.65),('2-2',3.95),('3-1',4.3),('4-3',4.15),('5-1',6.85),('6-1',3.95),('7-3',3.75)];L=[];R=[]
+    for i,(f,a) in enumerate(IZ_):
+        x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{V2}/cajke/{f}.mp3','-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout,np.float32).astype(float)
+        x=rez(x,a,a+N);x=filt(x,330,7200);x=x/np.sqrt((x**2).mean());x=rms(rub(np.tanh(x*1.5),.015,.06),.2);L+=[x,np.zeros(int(.1*SR))];R.append([round(i*(N+.1),2),round(i*(N+.1)+N,2),'X',''])
+    zapis('c',{'caj':{'d':mp3('caj',np.concatenate(L),80,44100),'r':R}});print('cajke',len(R))
+def hodnik():
+    """Zgrada, tramvaj, predvorje i kafić: dulje petlje, da se ista rečenica iz pozadine ne vraća svakih dvanaest sekundi"""
+    import json as j_;P=j_.load(open(f'{V2}/zv/popis_a.json'));g=np.random.default_rng(31);soba=lambda D,q,hi:np.stack([filt(sum_(D),40,hi)*q for _ in(0,1)])
+    N=72.;D=N+1.5;n=int(D*SR);tt=T(D)[:n];X=soba(D,.014,350)[:,:n]+.012*np.sin(2*np.pi*50*tt)+.006*np.sin(2*np.pi*150*tt);pub=rms(uc('pub1'),.1)
+    # televizor iza vrata: tri kratka, različita komada, među njima tišina
+    for q,a,d,hi,p in((6.,2.,7.,460,.4),(33.,40.,8.,520,.6),(57.,22.,6.,420,.3)):x=rub(filt(rez(pub,a,a+d),130,hi),1.4,1.8)*.5;dod(X[0],q,x,p);dod(X[1],q,x,1-p)
+    for q in(18.,18.55,19.1,19.7,20.2,20.9):x=filt(sum_(.16),45,150)*np.exp(-T(.16)*26);dod(X[0],q,x,.3);dod(X[1],q+.004,x,.22)
+    x=filt(sum_(.5),50,320)*np.exp(-T(.5)*11);dod(X[0],26.5,x,.34);dod(X[1],26.51,x,.5);x=filt(rez(uc('vod2'),4.7,8.6),200,1100);x=rms(rub(x,.4,1.4),.03);dod(X[0],46.,x,.9);dod(X[1],46.,x,.5)
+    P['a/Z']={'d':petlja_mp3('a/Z',X,N,br=48,stereo=True,sr=32000),'r':[]}
+    N=36.;D=N+1.5;n=int(D*SR);tr=rms(uc('tra1')[int(20*SR):][:n+SR],.09);zam=filt(uc('zam1'),90,7000);zam=np.concatenate([rms(zam,.1)]*2);s2=lambda a,b:np.stack([zam[int(a*SR):int(a*SR)+n],zam[int(b*SR):int(b*SR)+n]]);zid=lambda x,hi:np.stack([filt(q,None,hi) for q in x])
+    P['a/T']={'d':petlja_mp3('a/T',np.stack([tr[:n],tr[SR//3:SR//3+n]])+zid(s2(0,30),900)*.22,N,br=56,stereo=True,sr=32000),'r':[]}
+    P['a/P']={'d':petlja_mp3('a/P',zid(s2(4,40),2600)*.5+np.stack([filt(sum_(D+.1),40,420)[:n]*.02 for _ in(0,1)]),N,br=56,stereo=True,sr=32000),'r':[]}
+    zapis('a',P);print('dulje petlje: Z 72 s, T i P 36 s')
 def koncert():
     U=[zlib_ for zlib_ in()];O=np.zeros((2,int(142*SR)));E=[];bio=set();NAZ={'p11':'Red 2, sjedalo 2: kašalj','p00':'Red 1, sjedalo 1: vrećica čipsa','p03':'Red 1, sjedalo 4: hrkanje','p04':'Red 1, sjedalo 5: mobitel','p14':'Red 2, sjedalo 5: podrig','p13':'Red 2, sjedalo 4: prdež'};PAN={'p11':-.55,'p00':-.8,'p03':.2,'p04':.55,'p14':.5,'p13':.15,'p02':-.25,'s':-.1,'b':.35,'v':-.4}
     def st(ko,t,x,g=1.,d=None,j=1):
@@ -251,26 +264,15 @@ def koncert():
     import eleven as G;h=G.reci('Z3','Halo? Ne mogu sad, na koncertu sam!');st('p02',t,h,1.1);E[-1][3]='Halo? Ne mogu sad, na koncertu sam!';t+=len(h)/SR+3.2
     X=jeka(O[:,:int(t*SR)],1.9,.16);X=X[:,:int((t+.4)*SR)];X=np.tanh(X*1.5)/1.5;X[:,-int(1.5*SR):]*=np.linspace(1,0,int(1.5*SR));v=np.abs(X).max();X*=.92/v;E.sort(key=lambda r:r[0]);zapis('k',{'koncert':{'d':mp3('koncert',X,112,44100,True),'r':E}});print('koncert',round(X.shape[1]/SR,1),'s,',len(E),'događaja')
 def sutra():
-    """417 žaruljica: jedan trzaj za posjetiteljevu, pa sve gušće; kad se upale slova, vrati se tema s koncerta, ali u duru i mirno"""
-    import sys as _s;r=np.random.default_rng(417);O=np.zeros((2,int(38*SR)))
-    def st(t,x,g=1.,p=0.):a=(p+1)*np.pi/4;dod(O[0],t,x,g*np.cos(a)*1.3);dod(O[1],t,x,g*np.sin(a)*1.3)
-    zv=lambda f,d=1.6:zvono_(f,d,((1,1,1),(2.0,.35,.5),(3.01,.12,.3)),.55);LJ=['D4','F#4','A4','H4','D5','E5','F#5','A5','H5','D6','E6','F#6','A6']
-    st(.12,trzaj(nota('D4'),2.6,.75),1.1);st(.12,zv(nota('D5'),2.2),.16);st(.95,trzaj(nota('A4'),2.,.7),.5,.3);t=1.5
-    while t<9.0: # prvo jedna po jedna, zatim kiša
-        u=min(1,(t-1.5)/5.2);k=int(r.integers(0,4+int(u*9)));f=nota(LJ[min(k,12)]);p=r.uniform(-.9,.9);st(t,trzaj(f,1.3,.6) if r.random()<.6 else zv(f)*.34,(.34-.16*u)*r.uniform(.6,1.15),p);t+=max(.045,.46*(1-u)**1.5)*r.uniform(.55,1.4)
-    for s,q,g in(('D3',5.2,.2),('A3',5.6,.2),('F#4',6.1,.17),('D4',6.4,.17)):st(q,gudalo(nota(s),4.6,na=1.9,ot=1.2),g,{'D':-.3,'A':.3,'F':-.1}[s[0]])
-    b=.66;t=9.7;H=[('D3','A3','D4','F#4'),('A2','A3','C#4','E4'),('H2','F#3','D4','F#4'),('A2','A3','C#4','E4'),('G2','G3','H3','D4'),('D3','A3','D4','F#4'),('G2','H3','D4','G4'),('A2','A3','C#4','E4'),('D3','A3','D4','F#4')]
-    M=[[('F#5',0,1),('F#5',1,1.5),('G5',2.5,.5)],[('E5',0,1),('E5',1,1.9)],[('D5',0,1),('D5',1,1.5),('E5',2.5,.5)],[('C#5',0,1),('C#5',1,1.9)],[('H4',0,1),('H4',1,1.5),('C#5',2.5,.5)],[('D5',0,1),('F#5',1,1.9)],[('G5',0,1),('F#5',1,1),('E5',2,1)],[('E5',0,1.5),('C#5',1.5,1.4)],[('D5',0,5)]]
-    for i,(h,m) in enumerate(zip(H,M)):
-        kr=i==len(H)-1;[st(t,gudalo(nota(s),b*(7.5 if kr else 3.05),na=.3,ot=2.6 if kr else .3),.2,(-.35,-.1,.15,.35)[j]) for j,s in enumerate(h)];[st(t+q*b,trzaj(nota(h[0] if q==0 else h[1+q]),1.6,.7),.5 if q==0 else .3,-.2+q*.2) for q in((0,1,2) if not kr else (0,))]
-        for s,a_,d in m:st(t+a_*b,gudalo(nota(s),d*b*(1 if not kr else 1.4),na=.14,ot=.3),.3,.05);st(t+a_*b,zv(nota(s)*2),.055,.2)
-        t+=3*b
-    for q,s in((.0,'D5'),(.35,'F#5'),(.7,'A5'),(1.05,'D6'),(1.6,'F#6'),(2.5,'D6'),(3.6,'A6')):st(t-3*b+q*1.1,zv(nota(s),2.4),.09,r.uniform(-.7,.7))
-    t+=4.2*b+1.;X=jeka(O[:,:int(t*SR)],2.2,.24);X=X[:,:int((t+1.2)*SR)];X=np.tanh(X*1.3)/1.3;X[:,-int(2.2*SR):]*=np.linspace(1,0,int(2.2*SR));X*=.62/np.abs(X).max();zapis('l',{'sutra':{'d':mp3('sutra',X,96,44100,True),'r':[]}});print('sutra',round(X.shape[1]/SR,1),'s')
+    """Glazba zadnje sobe: klavir i gudači (glazba.py, inačica 2). Prvih 11 s je tiho, dok se pale žarulje. Tihi se dijelovi malo podignu da se čuju i na mobitelu"""
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{V2}/glazba/2.mp3','-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).T.astype(float)
+    h=SR//10;k=x.shape[1]//h;e=np.sqrt((x[:,:k*h]**2).mean(0).reshape(k,h).mean(1))+1e-5;e=np.convolve(np.pad(e,20,mode='edge'),np.hanning(41)/np.hanning(41).sum(),'valid');g=np.clip((e/.11)**-.42,.8,2.6)
+    X=x*np.interp(np.arange(x.shape[1]),np.arange(len(g))*h,g);tiho=np.nonzero(np.abs(x).max(0)>.004)[0];X=X[:,:min(x.shape[1],tiho[-1]+SR//2)];X=np.tanh(X*1.15)/1.15;X[:,-3*SR:]*=np.cos(np.linspace(0,np.pi/2,3*SR))**2;X[:,:400]*=np.linspace(0,1,400);X*=.8/np.abs(X).max()
+    zapis('l',{'sutra':{'d':mp3('sutra',X,112,44100,True),'r':[]}});print('sutra',round(X.shape[1]/SR,1),'s')
 def spoji():
     P={}
-    for q in'eakgl':
+    for q in'eakglc':
         f=f'{V2}/zv/popis_{q}.json'
         if os.path.exists(f):P.update(json.load(open(f)))
     json.dump(P,open(IZ+'zvuk.json','w'),ensure_ascii=False,separators=(',',':'));v=sum(os.path.getsize(os.path.join(a,f)) for a,_,F in os.walk(IZ) for f in F);print(len(P),'snimaka',round(v/1e6,2),'MB')
-if __name__=='__main__':{'e':efekti,'a':ambijent,'k':koncert,'g':govor,'l':sutra,'spoji':spoji}[sys.argv[1]]()
+if __name__=='__main__':{'e':efekti,'a':ambijent,'k':koncert,'g':govor,'l':sutra,'c':cajke,'h':hodnik,'spoji':spoji}[sys.argv[1]]()

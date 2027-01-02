@@ -16,7 +16,7 @@ export const SVJETLINA = { P: 1.0, U: 2.05, T: 1.0, K: 1.75, Z: 1.15, B: 2.2, S:
 let MAT = { m: {}, p: {} }; const tex = new Map(), uc = new THREE.TextureLoader(); export const cekanje = { ukupno: 0, gotovo: 0 };
 /** svjetleći natpisi koji zadržavaju punu boju: mimo sažimanja tonova, koje neon ispere u pastel */
 export const NEON = { minut: 1, minutsjaj: 1, izlozak1: 1, bolje: 1 };
-const PROZIRNO = /^(kom\/|svi$|neon$|seljacina$|foto$|pukotine$|mrlje$|saht$|minut$|minutsjaj$|bolje$|izlozak1$|otisak$|magla$|papiri[ldp]$|trubaznak$|zv\d)/;
+const PROZIRNO = /^(kom\/|svi$|neon$|seljacina$|foto$|pukotine$|mrlje$|saht$|minut$|minutsjaj$|bolje$|izlozak1$|h\/naslov$|otisak$|magla$|papiri[ldp]$|trubaznak$|zv\d)/;
 function slika(url, { srgb = true, ponavljaj = false, mip = true } = {}) {
   const k = url + srgb + ponavljaj; let t = tex.get(k); if (t) return t; cekanje.ukupno++; t = uc.load(url, () => cekanje.gotovo++, undefined, () => cekanje.gotovo++);
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (ponavljaj) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = anis; if (!mip) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } tex.set(k, t); return t;
@@ -102,8 +102,8 @@ export function ekran(S, cvor, w, h, crtaj, { jak = 1.5, sjaji = true } = {}) { 
 export const lik = {}; export let zrcalo = null; export const ja3 = { x: 17, y: 3, yaw: 0, poza: 'vi' };
 function ogledalo(S) {
   for (const k of ['vi', 'vi2', 'vi3', 'vi4']) { const o = S.cvor[k]; if (o) { o.visible = false; lik[k] = o; } } if (S.cvor.ogledalo) S.cvor.ogledalo.visible = false;
-  const k = DODIR ? 380 : 560; zrcalo = new Reflector(new THREE.PlaneGeometry(2.1, 2.5), { textureWidth: k * 2.1, textureHeight: k * 2.5, color: 0xd2d2d2, multisample: DODIR ? 0 : 4 }); zrcalo.position.copy(V(16.4, 3.118, 1.4)); zrcalo.rotation.y = Math.PI; zrcalo.visible = false;
-  const izv = zrcalo.onBeforeRender; zrcalo.onBeforeRender = function (...a) { const l = lik[ja3.poza] || lik.vi; if (l) { l.visible = true; l.position.copy(V(ja3.x, ja3.y, 0)); l.rotation.y = ja3.yaw + Math.PI + Math.PI; l.updateMatrixWorld(true); } const t = R.toneMapping; izv.apply(this, a); R.toneMapping = t; if (l) l.visible = false; }; S.grupa.add(zrcalo);
+  const k = DODIR ? 380 : 560; zrcalo = new Reflector(new THREE.PlaneGeometry(1.9, 2.2), { textureWidth: k * 1.9, textureHeight: k * 2.2, color: 0xd2d2d2, multisample: DODIR ? 0 : 4 }); zrcalo.position.copy(V(16.4, 3.118, 1.52)); zrcalo.rotation.y = Math.PI; zrcalo.visible = false;
+  const izv = zrcalo.onBeforeRender; zrcalo.onBeforeRender = function (...a) { const l = lik[ja3.poza] || lik.vi; if (l) { l.visible = true; l.position.copy(V(ja3.x, ja3.y, 0)); l.rotation.y = ja3.yaw + Math.PI; l.updateMatrixWorld(true); } const t = R.toneMapping; izv.apply(this, a); R.toneMapping = t; if (l) l.visible = false; }; S.grupa.add(zrcalo);
 }
 
 /* ---------- što se vidi ---------- */

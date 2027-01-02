@@ -5,7 +5,7 @@ import { EN, IZVORI_EN } from './en.js';
 import { PRIJEVOD } from './zid-en.js';
 import { VODIC, SCENE, GURANJE } from './scene.js';
 import { zvuk, POPIS } from './zvuk.js';
-import { RADNJE, POSEBNE, naUlaz, naIzlaz, svaki, FOTO, slikaj, kraj, odGuranja, brava, voznja, kocnica, vrataT, otvoriVrata, vrataC, otvoriC, pripremi as pripremiDozivljaje } from './dozivljaji.js';
+import { RADNJE, POSEBNE, naUlaz, naIzlaz, svaki, FOTO, slikaj, kraj, odGuranja, brava, voznja, kocnica, vrataT, otvoriVrata, vrataC, otvoriC } from './dozivljaji.js';
 
 const TEST = window.__test || {}, spremi = (k, v) => { try { localStorage.setItem('nekultura-' + k, JSON.stringify(v)); } catch { /* bez pamćenja */ } }, procitaj = k => { try { return JSON.parse(localStorage.getItem('nekultura-' + k)); } catch { return null; } };
 export { spremi, procitaj };
@@ -14,9 +14,9 @@ export const ja = { x: 2.1, y: 1.0, yaw: -.35, pitch: .03, oko: 1.62, visina: 1.
 export const izlozak = id => IZLOSCI.find(q => q.id === id), sad = () => performance.now() / 1000, daljina = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), smjer = (g, od = [ja.x, ja.y, ja.oko]) => { const dx = g[0] - od[0], dy = g[1] - od[1]; return [Math.atan2(-dx, dy), stisni(Math.atan2((g[2] ?? od[2]) - od[2], Math.hypot(dx, dy)), -1.2, 1)]; }, kut = a => ((a + Math.PI) % 6.283185 + 6.283185) % 6.283185 - Math.PI;
 
 // Redoslijed obilaska: prati narančastu crtu
-export const RUTA = ['svi', 'kucni-red', 'red', 'garderoba', 'blagajna', 'auto', 'poruka', 'romobil', 'drek', 'ivana', 'opusak', 'nebo', 'glomazni', 'mural', 'ulaz', 'torba', 'stap', 'spava', 'halo', 'ruksak', 'kasni', 'partitura', 'koncert', 'pljesak', 'snima',
-  'hodnik', 'zid', 'lift', 'kaslici', 'nedjelja', 'svedski', 'seljacina', 'mrtva', 'stol', 'rucak', 'obrazac', 'cekaonica', 'veza', 'salter', 'postolje', 'kuverta', 'lapidarij', 'rucnik', 'susjedi', 'fliper', 'izgovori', 'zidgraf', 'tokio', 'nogomet', 'pompeji', 'brada', 'skejt', 'dubrovnik', 'erazmo', 'mozart', 'budicki', 'centimetar', 'kava', 'kotab', 'eanasir', 'vic', 'parking', 'hlace', 'psi', 'franklin', 'zeleno',
-  'popis', 'tekst', 'rijec', 'kanape', 'oni', 'gumb', 'fontana', 'majka', 'vozac', 'okvir', 'pas', 'susjed', 'sluzbenica', 'strucnjak', 'pusacica', 'gost', 'ogledalo', 'sutra', 'sjela', 'cjenik', 'konobar', 'stolovi', 'rezervirano', 'vani', 'zahod', 'zvake', 'zadruge', 'zasebe', 'racun'];
+export const RUTA = ['svi', 'kucni-red', 'red', 'garderoba', 'blagajna', 'auto', 'poruka', 'romobil', 'drek', 'ivana', 'opusak', 'nebo', 'glomazni', 'mural', 'ulaz', 'torba', 'stap', 'nokti', 'halo', 'ruksak', 'kasni', 'partitura', 'koncert', 'snima',
+  'hodnik', 'zid', 'lift', 'kaslici', 'nedjelja', 'svedski', 'seljacina', 'mrtva', 'stol', 'rucak', 'obrazac', 'cekaonica', 'veza', 'salter', 'postolje', 'kuverta', 'lapidarij', 'rucnik', 'susjedi', 'vic', 'eanasir', 'izgovori', 'parking', 'zidgraf', 'pompeji', 'dubrovnik', 'nogomet', 'erazmo', 'kava', 'brada', 'franklin', 'mozart', 'hlace', 'tokio', 'budicki', 'centimetar', 'psi', 'fliper', 'skejt',
+  'popis', 'tekst', 'rijec', 'oni', 'gumb', 'fontana', 'okvir', 'vozac', 'pas', 'susjed', 'sluzbenica', 'gost', 'strucnjak', 'pusacica', 'majka', 'ogledalo', 'sutra', 'sjela', 'cjenik', 'konobar', 'stolovi', 'rezervirano', 'vani', 'zahod', 'zvake', 'zadruge', 'zasebe'];
 
 /* ---------- poruke, titlovi, dosje ---------- */
 let porT; export function poruka(t, s = 3.4) { const p = $('poruka'); p.textContent = t; p.classList.remove('skriveno'); clearTimeout(porT); porT = setTimeout(() => p.classList.add('skriveno'), s * 1000); }
@@ -44,7 +44,7 @@ const KOR = .125, NX = 290, Y0 = -4.5, NY = 214; let mreza = new Uint8Array(NX *
 export function izgradi() {
   tvrdi = [...ZID, ...Object.values(zapreke)]; mekani.length = 0;
   for (const v of VRATA) if (!spremna(v[5]) || !spremna(v[6]) || brava(v, ja.soba)) tvrdi.push({ r: v[0] === 'y' ? [v[2], v[1] - .1, v[3], v[1] + .1] : [v[1] - .1, v[2], v[1] + .1, v[3]], vrata: v });
-  for (const k in sobe) { const S = sobe[k]; if (!S.spremna || (k[0] === 'R' && k !== kljuc('R', st.sezona))) continue; for (const s of S.sudari) { if (s.cvor) { const o = S.cvor[s.cvor]; if (!o || o.userData.maknut) continue; const m = o.userData.mek ||= { S, o, x: s.c[0], y: s.c[1], r: s.c[2], a: 0, b: 0, va: 0, vb: 0, px: o.position.x, pz: o.position.z, ry: o.rotation.y, k: s.cvor }; mekani.push(m); } else tvrdi.push(s); } }
+  for (const k in sobe) { const S = sobe[k]; if (!S.spremna || (k[0] === 'R' && k !== kljuc('R', st.sezona))) continue; for (const s of S.sudari) { if (s.cvor) { const o = S.cvor[s.cvor]; if (!o || o.userData.maknut) continue; const m = o.userData.mek ||= { S, o, x: s.c[0], y: s.c[1], r: s.c[2], a: 0, b: 0, va: 0, vb: 0, px: o.position.x, pz: o.position.z, ry: o.rotation.y, k: s.cvor, visi: o.userData.visi }; mekani.push(m); } else tvrdi.push(s); } }
   mreza.fill(0); cijena.fill(0); const r = .27; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const x = (i + .5) * KOR, y = (j + .5) * KOR + Y0, n = j * NX + i; for (const c of tvrdi) if (c.r ? x > c.r[0] - r && x < c.r[2] + r && y > c.r[1] - r && y < c.r[3] + r : Math.hypot(x - c.c[0], y - c.c[1]) < c.c[2] + r) { mreza[n] = 1; break; } if (!mreza[n]) for (const m of mekani) if (Math.hypot(x - m.x, y - m.y) < m.r + .24) { cijena[n] = 3; break; } }
 }
 const slob = (i, j) => i >= 0 && j >= 0 && i < NX && j < NY && !mreza[j * NX + i];
@@ -136,12 +136,12 @@ function kretanje(dt) {
   else if (ja.put) { let d = (vodi ? 1.15 : 2.1) * koci * dt; while (d > 0 && ja.put.length) { const [a, q] = ja.put[0], r = Math.hypot(a - ja.x, q - ja.y); if (r <= d) { ja.x = a; ja.y = q; d -= r; ja.put.shift(); } else { ja.x += (a - ja.x) / r * d; ja.y += (q - ja.y) / r * d; d = 0; } }
     const smije = performance.now() - ja.gleda > 900, G = ja.cilj?.gledaj; if (ja.put.length) { const [a, q] = ja.put[0], dd = Math.hypot(a - ja.x, q - ja.y), zad = G && ja.put.length === 1 && dd < 1.2; if (smije && (dd > .25 || zad)) okreni(zad ? smjer(G) : [Math.atan2(ja.x - a, q - ja.y), 0], dt * (zad ? 2.6 : 3)); } else ja.put = null; }
   else if (ja.cilj) { const G = ja.cilj.gledaj; if (!G || performance.now() - ja.gleda < 900 || okreni(smjer(G), dt * 4) < .012) { const g = ja.cilj.gotovo; ja.cilj = null; g?.(true); } }
-  const k = Math.hypot(ja.x - x0, ja.y - y0); hodano += k; if (hodano - zadKorak > .74) { zadKorak = hodano; zvuk.e('korak', { g: .34, brzina: .92 + Math.random() * .16 }); korakaj?.(x0, y0); }
+  const k = Math.hypot(ja.x - x0, ja.y - y0); hodano += k; if (hodano - zadKorak > .74) { zadKorak = hodano; zvuk.e('korak', { g: .34, brzina: .92 + Math.random() * .16 }); }
   // mekani ljudi: odmaknu se, zanjišu i vrate
-  kontakt = 0; for (const m of mekani) { const dx = m.x + m.a - ja.x, dy = m.y + m.b - ja.y, d = Math.hypot(dx, dy), R0 = m.r + .24; let fx = -m.a * 26, fy = -m.b * 26; if (d < R0) { kontakt = Math.max(kontakt, 1 - d / R0); const p = (R0 - d) * 210, u = d > .01 ? d : 1; fx += dx / u * p; fy += dy / u * p; if (k > .001 && !m.dodir) { m.dodir = sad(); st.guranja++; odGuranja(m); if (sad() > gurT && !glas.h && POPIS['g']) { gurT = sad() + 2.6; zvuk.sviraj('g', { redak: Math.random() * GURANJE.length | 0, poz: [m.x, m.y, 1.5], titl: titl('glas') }); } } } else if (m.dodir && sad() - m.dodir > 3) m.dodir = 0;
-    if (Math.abs(m.a) + Math.abs(m.b) + Math.abs(m.va) + Math.abs(m.vb) < .0004 && d >= R0) continue; m.va = (m.va + fx * dt) * Math.exp(-dt * 5); m.vb = (m.vb + fy * dt) * Math.exp(-dt * 5); m.a = stisni(m.a + m.va * dt, -.42, .42); m.b = stisni(m.b + m.vb * dt, -.42, .42); m.o.position.x = m.px + m.a; m.o.position.z = m.pz - m.b; m.o.rotation.set(-m.b * .28, m.o.rotation.y, -m.a * .28, 'ZXY'); }
+  kontakt = 0; for (const m of mekani) { const dx = m.x + m.a - ja.x, dy = m.y + m.b - ja.y, d = Math.hypot(dx, dy), R0 = m.r + .24; const kv = m.visi ? 15 : 26, gu = Math.exp(-dt * (m.visi ? 1.5 : 5)); let fx = -m.a * kv, fy = -m.b * kv; if (d < R0) { kontakt = Math.max(kontakt, 1 - d / R0); const p = (R0 - d) * 210, u = d > .01 ? d : 1; fx += dx / u * p; fy += dy / u * p; if (k > .001 && !m.dodir) { m.dodir = sad(); st.guranja++; odGuranja(m); if (sad() > gurT && !glas.h && POPIS['g']) { gurT = sad() + 2.6; zvuk.sviraj('g', { redak: Math.random() * GURANJE.length | 0, poz: [m.x, m.y, 1.5], titl: titl('glas') }); } } } else if (m.dodir && sad() - m.dodir > 3) m.dodir = 0;
+    if (Math.abs(m.a) + Math.abs(m.b) + Math.abs(m.va) + Math.abs(m.vb) < .0004 && d >= R0) continue; m.va = (m.va + fx * dt) * gu; m.vb = (m.vb + fy * dt) * gu; if (m.visi) { m.a = stisni(m.a + m.va * dt, -.15, .15); m.b = stisni(m.b + m.vb * dt, -.4, .4); if (Math.abs(m.b) === .4) m.vb *= -.3; if (Math.abs(m.a) === .15) m.va *= -.3; m.visi.value.set(m.a, -m.b); continue; } m.a = stisni(m.a + m.va * dt, -.42, .42); m.b = stisni(m.b + m.vb * dt, -.42, .42); m.o.position.x = m.px + m.a; m.o.position.z = m.pz - m.b; m.o.rotation.set(-m.b * .28, m.o.rotation.y, -m.a * .28, 'ZXY'); }
 }
-let korakaj = null; export const naKorak = f => korakaj = f;
+
 
 let prosla = null, ulazT = 0; function soba() {
   const s = sobaNa(ja.x, ja.y); if (s === prosla) return; const od = prosla; prosla = ja.soba = s; $('soba').textContent = SOBE[s].ime; vidljivo(s, st.sezona); svjetlina(kljuc(s, st.sezona)); zvuk.ambijent(kljuc(s, st.sezona)); if (od) { naIzlaz(od, s); glas.h?.stani(.5); if (otvoren && izlozak(otvoren).s !== s) zatvori(); } naUlaz(s, od); izgradi();
@@ -153,7 +153,7 @@ function glasovi() { if (ulazT && sad() > ulazT) { ulazT = 0; const k = ja.soba;
 function gumb(e, ime, tipka, f) { if (e.dataset.r !== ime) { e.dataset.r = ime; e.textContent = ime; if (tipka) { const k = document.createElement('kbd'); k.textContent = tipka; e.append(k); } } e.onclick = () => { f(); uiT = 0; pl.focus({ preventScroll: true }); }; e.hidden = false; }
 let uiT = 0; function gumbi() {
   if (ja.put && !st.sjedi) { $('bt-radnja').hidden = $('bt-legenda').hidden = true; return; } const J = [ja.x, ja.y];
-  let r = null, rd = 9; for (const a of RADNJE) { if (a.samoKlik || a.soba !== ja.soba || (a.kad && !a.kad())) continue; const d = a.uvijek ? 0 : daljina(J, (typeof a.poz === 'function' ? a.poz() : a.poz) || izlozak(a.uz).p); const q = izlozak(a.uz), w = a.uvijek ? -9 : d + Math.abs(kut(smjer(q.g)[0] - ja.yaw)) * .7 - (a.uz === otvoren ? 2 : 0); if (d < (a.d || 1.5) && w < rd) { r = a; rd = w; } } if (r) gumb($('bt-radnja'), typeof r.ime === 'function' ? r.ime() : r.ime, 'E', () => r.cin()); else $('bt-radnja').hidden = true;
+  let r = null, rd = 9; for (const a of RADNJE) { if (a.samoKlik || a.soba !== ja.soba || (a.kad && !a.kad())) continue; const d = a.uvijek ? 0 : daljina(J, (typeof a.poz === 'function' ? a.poz() : a.poz) || izlozak(a.uz).p); const q = izlozak(a.uz), w = a.uvijek ? -9 : d + Math.abs(kut(smjer(a.gled || q.g)[0] - ja.yaw)) * .7 - (a.uz === otvoren ? 2 : 0); if (d < (a.d || 1.5) && w < rd) { r = a; rd = w; } } if (r) gumb($('bt-radnja'), typeof r.ime === 'function' ? r.ime() : r.ime, 'E', () => r.cin()); else $('bt-radnja').hidden = true;
   let l = null, ld = 1e9; for (const q of IZLOSCI) { if (q.s !== ja.soba || (q.z && q.z !== st.sezona) || q.id === otvoren) continue; for (const [t, m] of [[q.p, 1.25], [q.g, 2.1]]) { const d = daljina(J, t); if (d > m) continue; const w = d + Math.abs(kut(smjer(q.g)[0] - ja.yaw)) * 1.3; if (w < ld) { ld = w; l = q; } } } if (l) gumb($('bt-legenda'), 'Pročitaj: ' + l.n, 'L', () => { otvori(l.id); korak = RUTA.indexOf(l.id); }); else $('bt-legenda').hidden = true;
   if (st.sjedi?.ustani) gumb($('bt-legenda'), 'Ustani', 'L', ustani);
 }
@@ -171,7 +171,6 @@ Object.assign(window, { muzej: { st, ja, sobe, skoci, dalje, vodenje, sezona, ot
 
 /* ---------- početak ---------- */
 const traka = p => $('traka').firstElementChild.style.width = Math.round(p * 100) + '%';
-pripremiDozivljaje();
 await Promise.all([pripremi(), zvuk.ucitaj().catch(() => 0)]); traka(.08);
 await ucitaj('P', p => traka(.08 + p * .5)); izgradi(); vidljivo('P', 1); svjetlina('P', true); R.compile(kadar, kam); traka(.66); requestAnimationFrame(kadriraj);
 await ucitaj('U', p => traka(.66 + p * .34)); izgradi(); vidljivo('P', 1); traka(1); gotovo = true; $('traka').hidden = true; $('start').hidden = false;

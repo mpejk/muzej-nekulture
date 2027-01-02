@@ -26,7 +26,7 @@ export const KARTICE = [
   ['Stišali su prije nego što sam pokucala.', 'They turned it down before I knocked.'],
 ];
 const RUKE = [['Pat', 1, '#1c3c9c'], ['Kal', .88, '#26241f'], ['Cav', 1.18, '#1d5a3c'], ['Bad', .86, '#26241f'], ['Sha', .84, '#7a2320'], ['Man', .9, '#1c3c9c']];
-const SPONZORI = [['Veza i poznanstvo', 'Friends in High Places'], ['Preko reda d.o.o.', 'Queue Jump Ltd'], ['Znaš ti tko sam ja', 'Do You Know Who I Am'], ['Bratić iz općine', 'A Cousin at City Hall'], ['Besplatno vino', 'Free Wine'], ['Samo nešto pitam', 'Just a Quick Question'], ['Može bez računa', 'Cash, No Receipt']];
+const SPONZORI = [['Veza i poznanstvo', 'Friends in High Places'], ['Preko reda d.o.o.', 'Queue Jump Ltd'], ['Znaš ti tko sam ja', 'Do You Know Who I Am'], ['Bratić iz općine', 'A Cousin at City Hall'], ['Besplatno vino', 'Free Wine'], ['Samo nešto pitam', 'Just a Quick Question'], ['Evo me za 5 minuta', 'Be There in 5 Minutes']];
 export function sutra(d) {
   KARTICE.forEach(([h, e], i) => { const [f, k, b] = RUKE[i % 6], px = (h.length < 30 ? 50 : h.length < 46 ? 44 : 38) * k; d('l/' + i, .22, .15, 440, `<div class="abs c" style="inset:30px 22px 14px;text-wrap:balance;color:${b}"><div style="font:${f === 'Cav' ? 700 : 400} ${px}px/1.1 ${f}">${h}</div><div lang="en" style="font:${f === 'Cav' ? 700 : 400} ${px * .62}px/1.15 ${f};opacity:.72;margin-top:12px">${e}</div></div><div class="abs" style="left:212px;top:10px;width:16px;height:16px;border-radius:50%;background:#6b4a2c"></div>`, `background:${['#fbf3dc', '#f7ead0', '#fdf7e8', '#f3e6cc'][i % 4]}`); });
   // zora: od crvenkastog obzora do dubokog plavog stropa, s rijetkim dugim oblacima; rubovi se spajaju

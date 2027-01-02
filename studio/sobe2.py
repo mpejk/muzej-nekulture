@@ -17,6 +17,29 @@ def podebljaj(o,k=.08):
         e=n.copy();e.z*=.5;v.co+=e*k*w
         if v.co.z>z0.z and n.y<0 and v.co.z<P('spine_03').z:v.co.y-=.06*math.sin(PI*min(1,max(0,(v.co.z-z0.z)/(P('spine_03').z-z0.z))))*max(0,-n.y)
     me.update()
+def nokti_(x=15.7,y=19.52):
+    """Putnik u tramvaju reže nokte na nogama: bos, gležanj na koljenu; cipele i čarape uz sjedalo, odrezani nokti po podu"""
+    o=osoba(1,dob=.5,tez=.66,odj=['male_casualsuit03']);K=figura(x,y,180,0,'s_nokti',prst=42,**o)
+    if not K:return
+    c=(K['hand_r_vrh']+K['hand_r'])/2;n=(K['foot_r_vrh']-K['foot_r']).normalized() if 'foot_r_vrh' in K else Vector((-.5,.5,.6)).normalized();c=c*.35+(K['hand_r_vrh'])*.65
+    d=Vector((-.75,.35,.35)).normalized();u=Vector((0,0,1))
+    for s in(-1,1):cijev('celik',[c-d*.03,c+u*.007*s,c+d*.035+u*.006*s,c+d*.045],.0042,8,glat=3)
+    # cipele: odrezane s istog takvog lika
+    n0=len(SVE);P=figura(0,0,0,0,'stoji',**osoba(0,odj=['female_elegantsuit01','shoes04']))
+    if P:
+        o=SVE.pop();me=o.data;bm=bmesh.new();bm.from_mesh(me);g=bm.verts[:]+bm.edges[:]+bm.faces[:];r=bmesh.ops.bisect_plane(bm,geom=g,plane_co=(0,0,.085),plane_no=(0,0,1),clear_outer=True);bm.to_mesh(me);bm.free();me.update()
+        m2=me.copy();kos=[]
+        for strana,dx,dy,rz in((-1,-.34,.30,196),(1,-.17,.42,150)):
+            bm=bmesh.new();bm.from_mesh(me);bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.x*strana<0],context='VERTS');sx=sum(v.co.x for v in bm.verts)/len(bm.verts);sy=sum(v.co.y for v in bm.verts)/len(bm.verts);z0=min(v.co.z for v in bm.verts)
+            for v in bm.verts:v.co.x-=sx;v.co.y-=sy;v.co.z-=z0
+            q=bpy.data.meshes.new('cipela');bm.to_mesh(q);bm.free();q.materials.clear();q.materials.append(materijal('bronca' if False else 'orah'))
+            for f in q.polygons:f.use_smooth=True
+            dodaj(q,materijal('orah'),'vx','cipela',T=TR(x+dx,y+dy,0,rz));tkz=TR(x+dx,y+dy,0,rz)
+            cijev('trambijelo',[tkz@Vector(p) for p in((0,.05,.07),(.01,.03,.105),(.045,-.02,.1),(.06,-.05,.06),(.065,-.06,.015))],lambda t:.026-.008*t,8,glat=4)
+    R=random.Random(7)
+    for i in range(11):
+        a,b=(x+R.uniform(-.3,.42),y+R.uniform(.45,1.05));w=R.uniform(0,6.28);r=.0085 if i else .013
+        cijev('porculan',[(a+math.cos(w+t)*r,b+math.sin(w+t)*r*.8,.006) for t in(-1.1,-.55,0,.55,1.1)],lambda t,r=r:.0008+r*.28*math.sin(math.pi*min(1,max(0,t))),5)
 def tramvaj():
     ljuska('T','guma','trambijelo','trambijelo',letvica='tramsivo');znak('K',19.9,20.45,2.5,270)
     traka([(9,20.45),(20,20.45)]);x0,x1=9.1,19.9
@@ -43,9 +66,17 @@ def tramvaj():
     sudar(12.46,21.1,14.14,21.9);sudar(16.16,21.2,17.14,21.9)
     for x in(11.0,15.7,16.66,18.44):sjedalo(x,19.45,180)
     sudar(10.76,19.1,11.24,19.72);sudar(15.46,19.1,16.9,19.72);sudar(18.2,19.1,18.68,19.72)
-    # čuvari vrata
-    L=[(9.56,20.82,-4,'rukohvat',1),(9.62,20.16,38,'mobitel',0),(10.12,20.5,-10,'rukohvat',3)] # nagurani odmah iza vrata, licem prema ulici
-    for j,(x,y,r,p,i) in enumerate(L):K=figura(x,y,r+180 if False else 270-r+90-90,0,p,cvor=f't{j}',**osoba(i));sudar(x,y,.2,cvor=f't{j}');(K and p=='mobitel' and mobitel(K,cvor=f't{j}s',s=1.35))
+    # čuvari vrata: poprečna šipka od stupa do stupa, a na njoj tri čovjeka napola vise, licem prema ulici
+    XB,ZB=10.0,2.02;cijev('zuto',[(XB,19.85,ZB),(XB,21.15,ZB)],.017,10)
+    def visi(j,y,r,p,ruka,**o):
+        K=figura(0,0,r,0,p,**o)
+        if not K:return
+        SVE.pop();g=(K[ruka]+K[ruka+'_vrh'])/2;s=ZB/g.z;print('visi',j,'šaka',round(g.z,2),'mjera',round(s,3));K=figura(XB-g.x*s+.012,y-g.y*s,r,0,p,cvor=f't{j}',s=s,**o);q=K['pelvis'];sudar(round(q.x,2),round(q.y,2),.2,cvor=f't{j}');return K
+    visi(0,20.93,-86,'visi','hand_r',**osoba(5,prst=[22,82],odj=['male_casualsuit02','shoes01']));K=visi(1,20.1,-98,'visi_mob','hand_l',**osoba(0,prst=[82,25],odj=['female_elegantsuit01','shoes02']));K and mobitel(K,cvor='t1s',s=1.35)
+    visi(2,20.52,-84,'visi','hand_l',zrc=True,**osoba(3,prst=[82,22],odj=['male_casualsuit03','shoes04']))
+    # izlazna klizna vrata prema dvorani
+    import sobe1 as _s1;_s1.krila(19.83,19.7,21.2,'izj','izs',-1)
+    for a in(2.3,-.004):kutija0('tramsivo' if a>0 else 'zeljezo',19.79,19.1,a,19.9,21.9,a+(.07 if a>0 else .012),rub=.004)
     # gospođa na dva mjesta i balavac koji se raskrečio
     K=figura(12.92,21.46,0,0,'s_siroko',spol=0,dob=.7,tez=1.0,vis=.45,kosa='bob02',odj=['female_casualsuit02','shoes04']);K and podebljaj(SVE[-1],.1);figura(13.74,21.5,0,0,'s_raskrec',spol=1,dob=.34,tez=.42,vis=.5,kosa='short03',odj=['male_casualsuit03','shoes01'])
     o=kutija('bordo',12.92,21.0,.76,.3,.15,.19,rub=.045,vrsta='vx');cijev('bordo',[(12.83,21.0,.85),(12.84,20.99,.94),(13.0,20.99,.94),(13.01,21.0,.85)],.009,8,glat=4)
@@ -54,7 +85,7 @@ def tramvaj():
     K=figura(15.78,21.12,98,0,'stap',spol=0,dob=.98,tez=.52,vis=.28,kosa='bob02',odj=['female_elegantsuit01','shoes03']);sudar(15.78,21.12,.22)
     if K:
         h=(K['hand_r']+K['hand_r_vrh'])/2;q=Vector((h.x+.05,h.y-.02,0));cijev('orah',[q,h+Vector((.01,0,.02))],.011,10);cijev('orah',[h+Vector((.01,0,.02)),h+Vector((.02,0,.06)),h+Vector((-.03,0,.075)),h+Vector((-.085,0,.06))],.012,10,glat=4);okretno('guma',[(0,0),(.017,0),(.014,.035),(0,.035)],q.x,q.y,0,12)
-    K=figura(15.7,19.52,180,.0,'s_spava',**osoba(1,dob=.5,tez=.62));figura(16.66,19.52,180,0,'s_prekrizi',cvor='ruk0',**osoba(8,dob=.55));figura(18.44,19.52,180,0,'sjedi',cvor='ruk1',**osoba(9,dob=.75,tez=.75));K=figura(11.0,19.52,180,0,'s_mobitel',**osoba(2,dob=.45));K and mobitel(K,cvor='shorts2',s=1.35)
+    nokti_();figura(16.66,19.52,180,0,'s_prekrizi',cvor='ruk0',**osoba(8,dob=.55));figura(18.44,19.52,180,0,'sjedi',cvor='ruk1',**osoba(9,dob=.75,tez=.75));K=figura(11.0,19.52,180,0,'s_mobitel',**osoba(2,dob=.45));K and mobitel(K,cvor='shorts2',s=1.35)
     K=figura(18.05,21.45,-20,0,'telefonira',spol=0,dob=.66,tez=.8,kosa='bob01',odj=['female_casualsuit02','shoes04'],cvor='halo');sudar(18.05,21.45,.22);K and mobitel(K,gleda=K['head']+Vector((0,0,.1)),sv=False)
     n0=len(SVE);o=osoba(3,dob=.42,tez=.5,odj=['male_casualsuit03','shoes04']);K=figura(0,0,0,.03,'stup',cvor='ruksak',**o)
     if K:
@@ -65,7 +96,7 @@ def tramvaj():
         print('ruksak: od stupa do ruba',round(b.y+P.y+.41-RUK[1],2),'visina',round(b.z,2),'ruka',round(h.z,2))
     okretno('zeljezo',[(0,.026),(.6,.026),(.63,0)],RUK[0],RUK[1],0,48,cvor='ruksak',pivot=(RUK[0],RUK[1],0));sudar(RUK[0],RUK[1],.42)
     figura(14.9,20.05,150,0,'rukohvat',cvor='t5',**osoba(5));sudar(14.9,20.05,.2,cvor='t5')
-    for a in((11.3,21.9,0,'ulaz'),(14.5,21.9,0,'torba'),(15.25,21.9,0,'stap'),(14.6,19.1,180,'spava'),(19.0,21.9,0,'halo'),(18.1,19.1,180,'ruksak')):natpis(a[3],a[0],a[1]-(.03 if a[2]==0 else -.03),1.5,a[2],.4)
+    for a in((11.3,21.9,0,'ulaz'),(14.5,21.9,0,'torba'),(15.25,21.9,0,'stap'),(14.6,19.1,180,'nokti'),(19.0,21.9,0,'halo'),(18.1,19.1,180,'ruksak')):natpis(a[3],a[0],a[1]-(.03 if a[2]==0 else -.03),1.5,a[2],.4)
 def stolica(x,y,rz,boja='bars'):
     T=TR(x,y,0,rz);n0=len(SVE);kutija(boja,0,0,.43,.48,.46,.12,rub=.035);kutija(boja,0,.25,.78,.5,.09,.66,rub=.04,rx=-10)
     for s in(-.27,.27):kutija('orah',s,.02,.63,.055,.44,.045,rub=.015);kutija('zeljezo',s,.06,.3,.04,.3,.6,rub=.008)
@@ -80,6 +111,31 @@ def violoncelo(T):
     for o in SVE[n0:]:o.matrix_world=T@o.matrix_world
 M['orahsjaj']=dict(b='#7a3517',h=.18)
 SJEDALA=[]
+def grickalice_(x,y):
+    """Ispod i oko slobodnog sjedala u zadnjem redu: zgužvana vrećica, čips, štapići, kikiriki i prolivena čaša"""
+    R=random.Random(23);P=lambda a,b:(x+R.gauss(0,a),y+.12+R.gauss(0,b))
+    def cips_(a,b,z=.004,s=1):
+        n=10;w=R.uniform(0,6.28);r=R.uniform(.019,.03)*s;v=[(a,b,z+.004)];k=R.uniform(.5,.9);naz=R.random()<.45;q_=R.uniform(0,6.28)
+        for i in range(n):
+            t=w+2*math.pi*i/n;rr=r*(1+R.uniform(-.1,.1))*(.45 if naz and math.cos(t-q_)>.35 else 1);c,d=math.cos(t)*rr,math.sin(t)*rr*.8;v.append((a+c,b+d,z+.002+k*abs(c*math.cos(w)+d*math.sin(w))**2/r*.55))
+        f=[(0,1+i,1+(i+1)%n) for i in range(n)];me=bpy.data.meshes.new('cips');me.from_pydata(v,[],f+[t[::-1] for t in f]);me.update();boxuv(me,1);dodaj(me,materijal('cips'),'vx','cips')
+    for i in range(46):cips_(*P(.27,.3),s=R.choice((.45,.7,1,1.1)))
+    for i in range(7):cips_(x+R.uniform(-.16,.16),y+R.uniform(-.16,.1),.452)
+    for i in range(16):
+        a,b=P(.3,.33);w=R.uniform(0,6.28);l=R.uniform(.02,.055);cijev('orah',[(a,b,.005),(a+math.cos(w)*l,b+math.sin(w)*l,.005)],.0036,6)
+    for i in range(20):a,b=P(.24,.3);kutija('kikiriki',a,b,.006,.013,.009,.011,R.uniform(0,180),rub=.004,vrsta='vx')
+    # otvorena vrećica leži na boku, čips iz nje curi
+    n0=len(SVE);o=kutija('crveno',0,0,.035,.19,.27,.07,rub=.03,vrsta='vx');bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=3,use_grid_fill=True)
+    for v in bm.verts:
+        u=abs(v.co.y)/.135;v.co.z*=1-.72*u**3;v.co+=Vector((R.gauss(0,.005),R.gauss(0,.005),R.gauss(0,.006)*(1-u*.5)))
+    bm.to_mesh(o.data);bm.free();kutija('zuto',0,-.01,.072,.13,.1,.004,rub=.001,vrsta='vx')
+    for o in SVE[n0:]:o.matrix_world=TR(x-.2,y+.42,0,38)@o.matrix_world
+    # papirnata čaša na boku i lokva
+    n0=len(SVE);okretno('papir',[(.026,0),(.036,.1),(.0375,.1),(.0275,-.001),(0,-.001)],0,0,0,24,vrsta='vx')
+    for o in SVE[n0:]:o.matrix_world=Matrix.Translation((x+.3,y+.5,.036))@Matrix.Rotation(math.radians(64),4,'Z')@Matrix.Rotation(math.radians(84),4,'X')@o.matrix_world
+    v=[(x+.34,y+.36,.0016)]+[(x+.34+math.cos(t*.3927)*(.1+.035*math.sin(t*2.3+1)),y+.36+math.sin(t*.3927)*(.075+.025*math.cos(t*1.7)),.0014) for t in range(16)];me=bpy.data.meshes.new('lokva');me.from_pydata(v,[],[(0,1+i,1+(i+1)%16) for i in range(16)]);me.update();boxuv(me,1)
+    for f in me.polygons:f.use_smooth=True
+    dodaj(me,materijal('sok'),'vx','lokva')
 def koncert():
     ljuska('K','parket','bordo','crno',zidovi={'S':'tamnozeleno'},letvica='orah');znak('Z',30.9,20.6,2.62,270)
     traka([(20,20.45),(21.4,20.45),(21.7,19.9),(21.7,18.4),(21.7,20.3),(25.5,20.75),(29.9,20.7),(31,20.6)])
@@ -101,7 +157,7 @@ def koncert():
     # publika: gleda prema jugu
     I=0;P_=[('s_jede',0),('sjedi',1),('s_telefonira',2),('s_spava',3),('s_mobitel',4),('sjedi',5),
         ('s_prica',6),('s_kasalj',7),None,('s_prdi',9),('s_noge',10),('sjedi',12),
-        ('sjedi',13),('s_prekrizi',14),('s_prekrizi',17),('s_mobitel',16),None,('sjedi',18)]
+        ('sjedi',13),None,('s_prekrizi',17),None,None,('s_mobitel',16)] # u zadnjem redu tri su mjesta slobodna
     for red in range(3):
         y=16.95+red*1.12
         for j in range(6):
@@ -113,12 +169,13 @@ def koncert():
                 if K and q[0]=='s_telefonira':mobitel(K,gleda=K['head']+Vector((0,0,.1)),sv=False)
                 if K and q[0]=='s_jede':kutija('crveno',(K['hand_l_vrh'].x+x)/2,K['hand_l_vrh'].y-.02,K['hand_l_vrh'].z+.06,.17,.07,.24,rub=.025,vrsta='vx',rx=10)
         for a,b in((22.65,24.95),(25.8,28.1)):sudar(a,y-.55,b,y+.36)
+    grickalice_(26.94,19.19)
     # kasni
     K=figura(24.15,18.62,80,0,'bokovi',**osoba(8,dob=.5,tez=.72),cvor='kasni');figura(28.15,16.95,0,0,'sjedi',**osoba(21)) if False else None
     K=figura(24.9,17.86,0,0,'snima_gore',spol=0,dob=.42,tez=.5,vis=.58,kosa='long01',odj=['female_casualsuit01','shoes02'],cvor='snima');sudar(24.9,17.86,.2)
     if K:
         c=(K['hand_r_vrh']+K['hand_l_vrh']+K['hand_r']+K['hand_l'])/4+Vector((0,-.03,.05));K['m']=K['m_vrh']=c;mobitel(K,ruka='m',gleda=(25.15,19.9,1.55),cvor='mobS',jak=6,s=2.1,lez=True);print('snima: razmak šaka',round((K['hand_r']-K['hand_l']).length,2),'visina',round(c.z,2))
-    natpis('kasni',22.25,19.35,rz=40,stalak=True);sudar(22.25,19.35,.13);natpis('snima',26.35,19.85,rz=165,stalak=True);sudar(26.35,19.85,.13);natpis('pljesak',28.75,16.7,rz=110,stalak=True);sudar(28.75,16.7,.13);natpis('koncert',24.6,20.35,rz=0,stalak=True) if False else None
+    natpis('kasni',22.25,19.35,rz=40,stalak=True);sudar(22.25,19.35,.13);natpis('snima',26.35,19.85,rz=165,stalak=True);sudar(26.35,19.85,.13);natpis('koncert',24.6,20.35,rz=0,stalak=True) if False else None
     natpis('koncert',20.1,19.36,1.5,90,.46)
     zidna('partitura',20.1,17.1,1.75,1.0,1.35,90,deb=.05,okvir='zlato',nu=4,nv=5);[kutija('zlato',20.14,17.1+s*.56,1.75,.09,.1,1.55,rub=.03) for s in(-1,1)];[kutija('zlato',20.14,17.1,1.75+s*.73,.09,1.2,.1,rub=.03) for s in(-1,1)];natpis('partitura',20.146,16.05,1.42,90,.42)
     # svjetla
@@ -165,7 +222,7 @@ def zgrada():
         figura(x,y,r,.01,p,cvor=f'li{i}',**o);sudar(x,y,.16,cvor=f'li{i}');p2 and figura(x,y,r,10.01,p2,cvor=f'li{i}b',**o)
     figura(33.42,16.75,62,0,'stoji',cvor='ceka',**osoba(10))
     # ogledalo koje se zamagli: netko je prije vas prstom pisao po njemu
-    kutija0('zrcalolift',X1-.045,16.72,1.18,X1-.03,18.08,2.2,rub=.002);ploha(None,(X1-.048,18.08,1.18),(0,-1.36,0),(0,0,1.02),'vx',4,3,slika='magla',cvor='magla',pivot=(X1-.048,17.4,1.69));zidna('nosivost',34.9,16.52,1.72,.26,.17,180,deb=.006,nu=2,nv=1)
+    kutija0('zrcalolift',X1-.045,16.72,1.18,X1-.03,18.08,2.2,rub=.002);ploha(None,(X1-.048,18.08,1.18),(0,-1.36,0),(0,0,1.02),'vx',4,3,slika='magla',cvor='magla',pivot=(X1-.048,17.4,1.69));zidna('nosivost',34.9,16.52,1.72,.26,.17,180,deb=.006,nu=2,nv=1);zidna('liftploca',34.262,16.69,1.25,.2,.46,90,deb=.012,nu=2,nv=3)
     for a in[(X0,Y0-.1,X1,Y0+.02),(X0,Y1-.02,X1,Y1+.1),(X0,Y0,X0+.1,Y0+.42),(X0,Y1-.42,X0+.1,Y1)]:sudar(*a)
     zidna('kat',34.14,17.4,2.55,.5,.24,270,deb=.03,nu=2,nv=1,cvor='kat');natpis('lift',34.15,16.15+.0,1.42,270,.3) if False else natpis('lift',34.05,16.0,rz=270,stalak=True);sudar(34.05,16.0,.13);okretno('celik',[(0,0),(.03,0),(.025,.015),(0,.016)],34.14,16.72,1.1,16,ry=-90)
     # hodnik
@@ -198,6 +255,32 @@ def pecivo(x,y,z,rz=0):
     for q in(0,PI/2):c_,s_=math.cos(a+q),math.sin(a+q);cijev('filtar',[(x-c_*.027,y-s_*.027,z+.0425),(x,y,z+.0475),(x+c_*.027,y+s_*.027,z+.0425)],.0028,5,glat=4)
 def kobasica(x,y,z,rz):
     a=D(rz);c_,s_=math.cos(a),math.sin(a);cijev('kobasica',[(x-c_*.065,y-s_*.065,z+.006),(x,y,z),(x+c_*.065,y+s_*.065,z+.006)],.0115,8,glat=4)
+def kuverta_(x,y,z,w=.36,h=.245):
+    """Plava kuverta stoji na mjedenom stalku, preklopom prema posjetitelju (istok), malo nagnuta unatrag i trbušasta: nešto je unutra"""
+    pv=(x,y,z);M_=Matrix.Translation((x+.02,y,z+.022))@Matrix.Rotation(D(90),4,'Z')@Matrix.Rotation(D(-13),4,'X');n0=len(SVE);N=10
+    for strana in(1,-1):
+        ploha(None,(-.5*w,0,0),(w,0,0),(0,0,h),'vx',N,N,slika='plavakuverta',cvor='kuverta',pivot=pv) if strana>0 else ploha('plavaku',(.5*w,.0015,0),(-w,0,0),(0,0,h),'vx',N,N,cvor='kuverta',pivot=pv)
+        o=SVE[-1]
+        for q in o.data.vertices:u=q.co.x/w+.5;t=q.co.z/h;q.co.y=-strana*(.0015+.0125*max(0,math.sin(PI*min(1,max(0,u)))*math.sin(PI*min(1,max(0,t))))**.6)
+        o.data.update()
+        for q in o.data.polygons:q.use_smooth=True
+    for o in SVE[n0:]:o.matrix_world=M_@o.matrix_world
+    # stalak: greda s utorom i dva naslona
+    kutija('mesing',x+.005,y,z+.008,.1,.3,.016,rub=.003,vrsta='vx');kutija('mesing',x+.052,y,z+.022,.008,.3,.02,rub=.002,vrsta='vx')
+    for s in(-.09,.09):cijev('mesing',[(x-.03,y+s,z+.012),(x-.035,y+s,z+.1),(x-.045,y+s,z+.19)],.0045,8)
+def poklopac_(i,x,y,s,w=.3,h=.2,nag=22):
+    """Nagnuta drvena pločica s poklopcem na šarkama; (x,y) je sredina gornjeg, daljeg ruba. Na poklopcu je običaj, ispod njega odgovor"""
+    n=f'k{i}';zh=.779+h*math.sin(D(nag));P=Vector((x,y,zh));M_=Matrix.Translation(P)@Matrix.Rotation(0 if s>0 else PI,4,'Z')@Matrix.Rotation(D(nag),4,'X');n0=len(SVE);k=dict(vrsta='vx')
+    kutija('orah',0,-h/2,-.006,w+.024,h+.024,.012,rub=.003,**k);ploha(None,(-w/2,-h,.0008),(w,0,0),(0,h,0),'vx',3,3,slika=f'g/{i}b')
+    c=dict(cvor=n,pivot=tuple(P));kutija('orah',0,-h/2,.0065,w,h,.007,rub=.002,**k,**c);ploha(None,(-w/2+.004,-h+.004,.0106),(w-.008,0,0),(0,h-.008,0),'vx',3,3,slika=f'g/{i}a',cvor=n,pivot=tuple(P))
+    kutija('mesing',0,-h-.006,.0065,.06,.022,.004,rub=.0015,**k,**c)
+    for a in(-.1,.1):cijev('mesing',[(a-.022,.003,.006),(a+.022,.003,.006)],.0045,8)
+    for o in SVE[n0:]:o.matrix_world=M_@o.matrix_world
+    # klin ispod pločice
+    c_,s_=math.cos(D(nag)),math.sin(D(nag));A=[(.01*c_,zh-.011+.01*s_),(-h*c_,zh-.011-h*s_)];v=[]
+    for dx in(-w/2,w/2):
+        for(b,z_) in((A[0][0],.766),(A[0][0],A[0][1]),(A[1][0],max(.767,A[1][1])),(A[1][0],.766)):v.append((x+dx*s,y+b*s,z_))
+    me=bpy.data.meshes.new('klin');me.from_pydata(v,[],[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3)]);me.update();bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(me);bm.free();boxuv(me,1);dodaj(me,materijal('orah'),'vx','klin')
 def blagovaonica():
     ljuska('B','parket','tamnozeleno',letvica='orah',zidovi={'W':'bordo'});znak('S',34.8,7.1,2.62,180)
     traka([(32.3,13),(31.9,12.3),(30.9,11.6),(30.3,9.6),(31.2,8.3),(33.4,8.1),(34.8,7.8),(34.8,7)])
@@ -210,7 +293,7 @@ def blagovaonica():
     for i,(x,y,r) in enumerate(P_):
         s=1 if r==0 else -1;okretno('porculan',[(0,.004),(.07,.004),(.115,.018),(.118,.02),(.11,.016),(.07,.005),(0,.005)],x,y,.769,28);z=.775
         for dx,d in((-.155,'n'),(.15,'v'),(.175,'z')):kutija('celik',x+dx*s,y,.772,.014,.17,.004,r,rub=.001,vrsta='vx')
-        okretno('caša',[(0,0),(.03,0),(.03,.004),(.004,.01),(.004,.07),(.03,.1),(.034,.15),(.031,.19),(.029,.19),(.032,.15),(.028,.103),(0,.085)],x+.16*s,y+.16*s,.767,18)
+        okretno('caša',[(0,0),(.03,0),(.03,.004),(.004,.01),(.004,.07),(.03,.1),(.034,.15),(.031,.19),(.029,.19),(.032,.15),(.028,.103),(0,.085)],x+.225*s,y+.15*s,.767,18)
         # jelo
         if i==0:okretno('porculan',[(0,0),(.04,0),(.085,.055),(.08,.055),(.0,.03)],x,y,z,24);okretno('juha',[(0,.046),(.073,.047)],x,y,z,20);[cijev('papir',[(x-.05+.02*q,y-.03+.01*q,z+.05),(x-.02+.012*q,y+.02*math.sin(q),z+.06),(x+.03,y+.03-.014*q,z+.05)],.0035,5,glat=5) for q in range(6)]
         elif i==1:model('tea_set_01',x,y,z,20,1,samo=['cup_small_01'],tri=1500,sredi=True)
@@ -218,14 +301,11 @@ def blagovaonica():
         elif i==3:okretno('filtar',[(0,.03),(.02,.022),(.028,0)],x+.05,y+.03,z,12)
         elif i==4:pecivo(x-.14*s,y-.17*s,.768)
         elif i==5:[okretno('mesing',[(0,0),(.012,0),(.012,.0025),(0,.0025)],x+a,y+b,z+.001*q,14) for q,(a,b) in enumerate(((0,0),(.03,.01),(-.02,.03)))]
-        elif i==6:okretno('hrast',[(0,0),(.1,0),(.105,.012),(.095,.014),(0,.01)],x,y,z,26);okretno('crveno',[(0,.0165),(.088,.0155)],x,y,z,22);[okretno('juha',[(0,.022),(.016,.019),(.019,.014)],x+a,y+b,z,9) for a,b in((.04,.02),(-.03,.05),(-.05,-.03),(.02,-.05))];okretno('crveno',[(0,0),(.022,0),(.024,.09),(.008,.12),(.006,.15),(0,.15)],x+.02,y-.18*s*-1+.0,.768,14)
+        elif i==6:okretno('hrast',[(0,0),(.1,0),(.105,.012),(.095,.014),(0,.01)],x,y,z,26);okretno('crveno',[(0,.0165),(.088,.0155)],x,y,z,22);[okretno('juha',[(0,.022),(.016,.019),(.019,.014)],x+a,y+b,z,9) for a,b in((.04,.02),(-.03,.05),(-.05,-.03),(.02,-.05))];okretno('crveno',[(0,0),(.022,0),(.024,.09),(.008,.12),(.006,.15),(0,.15)],x-.225*s,y+.1*s,.768,14)
         elif i==7:model('tea_set_01',x,y,z,80,1,samo=['cup_small_02'],tri=1500,sredi=True);okretno('papir',[(0,.066),(.03,.064),(.036,.058)],x,y,z,14)
         elif i==8:model('strawberry_chocolate_cake',x,y,z,0,.62,tri=3500)
         elif i==9:model('carrot_cake' if False else 'food_apple_01',x-.02,y+.02,z,0,.8,tri=900);kutija('plasticna',x-.2*s,y-.02,.773,.075,.155,.008,r+8,rub=.002,vrsta='vx');svijetli('#cfe3ff',1.6,(x-.2*s-.03,y-.09,.7785),(.06,.008,0),(-.0,.13,0))
-        # kartica stoji okomito u drvenom držaču. Poleđina je pokrivena dok se kartica ne okrene, pa se ni s druge strane stola ne vidi što piše
-        w,h=.33,.22;n=f'k{i}';p=Vector((x,y+.245*s,.785));u=Vector((s,0,0));nn=Vector((0,-s,0));o_=Vector((0,0,h));pv=(p.x,p.y,p.z+h/2);q=p-u*w/2;kutija('orah',p.x,p.y,.776,.2,.05,.022,0,rub=.004,vrsta='vx')
-        kutija('papir',p.x,p.y,p.z+h/2,w,.003,h,0,rub=0,vrsta='vx',cvor=n,pivot=pv);ploha(None,q+nn*.0025,u*w,o_,'vx',2,2,slika=f'g/{i}a',cvor=n,pivot=pv)
-        for sl,e_ in((f'g/{i}b',.0025),('g/pol',.0035)):ploha(None,q+u*w-nn*e_,-u*w,o_,'vx',2,2,slika=sl,cvor=n,pivot=pv)
+        poklopac_(i,x,y+.345*s,s)
         JELA.append((x,y,r))
     for x in(32.1,33.5):okretno('caša',[(0,0),(.034,0),(.037,.004),(.041,.15),(.038,.15),(.034,.01),(0,.01)],x,10.2,.767,24);okretno('juha',[(0,.011),(.0335,.011),(.0365,.112),(0,.112)],x,10.2,.767,24);okretno('papir',[(0,.112),(.0368,.112),(.0375,.132),(.02,.139),(0,.14)],x,10.2,.767,24) # pivo
     model('wine_bottles_01',32.8,10.2,.767,0,1,samo=['burgundy'],tri=2000,sredi=True);model('tea_set_01',32.45,10.22,.767,30,1.2,samo=['teapot'],tri=3000,sredi=True)
@@ -269,7 +349,7 @@ def ured():
     model('potted_plant_04',33.3,1.0,1.1,0,1.3,tri=2500);kutija('papir',31.3,1.0,1.115,.22,.3,.03,12,vrsta='vx');natpis('salter',34.2,.75+.35,rz=150 if False else 180,stalak=True) if False else natpis('salter',30.62,1.55,rz=205,stalak=True);sudar(30.62,1.55,.13)
     # čekaonica
     # broj visi ravno ispred onih koji čekaju, a oni sjede uza zid i gledaju u njega
-    kutija('plasticna',34.85,.06,2.35,.95,.08,.5);svijetli('#ff3a20',1,(35.27,.105,2.14),(-.84,0,0),(0,0,.42),cvor='zaslon417')
+    kutija('plasticna',34.85,.125,2.35,.95,.07,.5);svijetli('#ff3a20',1,(35.27,.166,2.14),(-.84,0,0),(0,0,.42),cvor='zaslon417')
     for xx in(31.35,32.05,32.75,33.45):
         T=TR(xx,6.6,0,0);n0=len(SVE);kutija('plavo',0,0,.45,.46,.44,.04,rub=.018);kutija('plavo',0,.22,.75,.46,.04,.4,rub=.018,rx=-9);cijev('celik',[(-.2,-.15,0),(-.2,-.15,.43),(-.2,.2,.43),(-.2,.24,0)],.012,8);cijev('celik',[(.2,-.15,0),(.2,-.15,.43),(.2,.2,.43),(.2,.24,0)],.012,8)
         for o in SVE[n0:]:o.matrix_world=T@o.matrix_world
@@ -290,7 +370,7 @@ def ured():
     cijev('crveno',[(35.72,2.16,1.63),(35.7,2.2,1.67),(35.7,2.4,1.67),(35.72,2.44,1.63)],.02,12,cvor='slusalica',pivot=(35.71,2.3,1.65),glat=3);[okretno('crveno',[(0,-.03),(.036,-.03),(.04,0),(.02,.03),(0,.03)],35.72,yy,1.62,16,cvor='slusalica',pivot=(35.71,2.3,1.65)) for yy in(2.16,2.44)];cijev('crveno',[(35.74,2.42,1.32),(35.72,2.5,1.1),(35.72,2.52,.95),(35.73,2.45,1.05),(35.74,2.38,1.3)],.006,6,glat=6)
     natpis('veza',35.9,1.45,1.42,270,.42)
     # kuverta: natpis je na prednjoj strani postamenta, pred onim tko priđe
-    kx,ky=28.45,3.4;kutija('crno',kx,ky,.5,.5,.5,1.0,rub=.01);kutija('crno',kx,ky,1.02,.54,.54,.05,rub=.006);sudar(28,3.1,29.02,3.7);kutija('plavaku',kx,ky,1.14,.13,.24,.014,14,rub=.004,vrsta='vx',ry=-24,cvor='kuverta',pivot=(kx,ky,1.14));kutija('mesing',kx,ky,1.08,.05,.06,.07,rub=.01)
+    kx,ky=28.45,3.4;kutija('crno',kx,ky,.5,.5,.5,1.0,rub=.01);kutija('crno',kx,ky,1.02,.54,.54,.05,rub=.006);sudar(28,3.1,29.02,3.7);kuverta_(kx,ky,1.047)
     for a,b in((-.25,-.25),(.25,-.25),(-.25,.25),(.25,.25)):kutija('staklorub',kx+a,ky+b,1.26,.008,.008,.44,rub=0,vrsta='vx')
     kutija('staklo',kx,ky,1.26,.5,.5,.44,rub=0,vrsta='vx');natpis('kuverta',28.87,ky,rz=90,w=.44,stalak=.9);kutija('crno',28.74,ky,.86,.1,.1,.1,rub=.004)
     # postolje

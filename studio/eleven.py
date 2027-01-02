@@ -10,7 +10,10 @@ GLASOVI={'N':'olecVpv03asgm9w2Vs6l',  # vodič: Luka, muški glas
  'M1':'kpx2bGcCm6NK1UJ5jxMH','M2':'pTD8166KADi6ZFJ5FEXi','M3':'peXmQaCErbfrWCM5FqjH','M4':'TRnNlYQWHAJwo9K75wNE','K':'FEuh1dGiuX8Don6bZygL','S':'WxQSzlR1UORgKEiMk1n4','V2':'ocaele7kOTNS1wQzhbSM'}
 # kako se nešto kaže: [oznaka] ide samo glumcu, na zaslonu ostaje izvorni tekst
 # Engleske oznake izvedbe udvostručuju krive hrvatske naglaske (izmjereno 9 % prema 5 %), pa ih rabe samo šapat i smijeh.
-GLUMA={'Ajme, vidi ovo! Umirem!':'[laughing] Ajme, vidi ovo! Umirem!'}
+GLUMA={'Ajme, vidi ovo! Umirem!':'[laughing] Ajme, vidi ovo! Umirem!','Konobar!':'[shouting] KONOBAR!','Ej! Konobaaar! Ima li koga?!':'[shouting] Ej! KONOBAAAR! Ima li koga?!'}
+# Riječi koje model bez znaka naglaska izgovara krivo (izmjereno: „dijete” kao „dete”, „gumb” nesigurno)
+IZGOVOR={'dijete':'dijéte','gumb':'gùmb'}
+def glumi(t):return GLUMA.get(t) or re.sub(r'\b(dijete|gumb)(?=(?:|i|a|u|ima|e)\b)',lambda m:(lambda q:q[0].upper()+q[1:] if m[0][0].isupper() else q)(IZGOVOR[m[0].lower()]),t,flags=re.I)
 def zovi(put,tijelo,pokusaj=0):
     r=urllib.request.Request(API+put,json.dumps(tijelo).encode(),{'Content-Type':'application/json'})
     try:return json.load(urllib.request.urlopen(r,timeout=180))
@@ -22,7 +25,7 @@ def zvuk_(b64):
     p=subprocess.run(['ffmpeg','-v','error','-i','-','-f','f32le','-ac','1','-ar',str(SR),'-'],input=base64.b64decode(b64),capture_output=True,check=True);return np.frombuffer(p.stdout,np.float32).copy()
 def snimi(R,zrno=7,stab=.5):
     """R: [(glas, tekst)] -> cijela snimka i [početak, kraj] svake replike u sekundama"""
-    ul=[{'text':GLUMA.get(t,t),'voice_id':GLASOVI[g]} for g,t in R];k=hashlib.md5(json.dumps([ul,zrno,stab]).encode()).hexdigest()[:16];p=f'{D}/{k}.npz'
+    ul=[{'text':glumi(t),'voice_id':GLASOVI[g]} for g,t in R];k=hashlib.md5(json.dumps([ul,zrno,stab]).encode()).hexdigest()[:16];p=f'{D}/{k}.npz'
     if not os.path.exists(p):
         o=zovi('text-to-dialogue/with-timestamps?output_format=mp3_44100_128',{'inputs':ul,'model_id':'eleven_v3','language_code':'hr','settings':{'stability':stab},'seed':zrno});x=zvuk_(o['audio_base64']);L=[None]*len(R)
         for q in o['voice_segments']:
@@ -43,7 +46,7 @@ def oznaci(t,krive,Z):
     return re.sub('[A-Za-zČĆĐŠŽčćđšž]+',f,t)
 def zrno_(R,z,krive=()):
     """Jedna snimka razgovora; vraća ključ. Od druge snimke nadalje krive riječi dobivaju znak naglaska"""
-    U=[(g,(VODI if g=='N' else '')+oznaci(GLUMA.get(t,t),krive,ZNAK2 if z%2 else ZNAK)) for g,t in R];st=0. if R[0][0]=='N' else STAB;snimi(U,zrno=z,stab=st);ul=[{'text':t,'voice_id':GLASOVI[g]} for g,t in U];k=hashlib.md5(json.dumps([ul,z,st]).encode()).hexdigest()[:16];return k
+    U=[(g,(VODI if g=='N' else '')+oznaci(glumi(t),krive,ZNAK2 if z%2 else ZNAK)) for g,t in R];st=0. if R[0][0]=='N' else STAB;snimi(U,zrno=z,stab=st);ul=[{'text':t,'voice_id':GLASOVI[g]} for g,t in U];k=hashlib.md5(json.dumps([ul,z,st]).encode()).hexdigest()[:16];return k
 def ocijeni(L):
     """L: [(ključ, [tekst replike])] -> ocjene naglasaka, u tri usporedna procesa; ocijenjeno se pamti"""
     O=cit(OCJ);N=[{'id':k,'npz':f'{D}/{k}.npz','r':r} for k,r in L if k not in O]
@@ -87,7 +90,7 @@ def replika(R,i,I,brzina=BRZINA):
     q=I[hashlib.md5(json.dumps([R,i],ensure_ascii=False).encode()).hexdigest()[:16]];x=np.load(f"{D}/{q['k']}.npz")['x'].astype(np.float32)/32767;e,n=okvir_(x);e=np.convolve(e,np.ones(3)/3,'same');g=.035*np.percentile(e,97);a,b=int(q['a']*100),min(int(q['b']*100),len(e)-1);lo=int(max(q['od']+.06,q['a']-.35)*100) if i else 0;hi=int(min(q['do']-.06,q['b']+.6,len(e)/100)*100)
     while a>lo and (e[a]>g or a>q['a']*100-3):a-=1
     while b<hi-1 and (e[b]>g or b<q['b']*100+4):b+=1
-    y=stisni(x[a*n:(b+2)*n]);s=slogova(R[i][1]);v=s/max(len(y)/SR-.1,.1);k=float(np.clip(brzina/v,1,1.2)) if s>3 else 1.
+    y=stisni(x[a*n:(b+2)*n]);s=slogova(R[i][1]);v=s/max(len(y)/SR-.1,.1);k=float(np.clip(q.get('brz',brzina)/v,1,1.2)) if s>3 else 1.
     if k>1.03:y=ubrzaj(y,k)
     m=np.abs(y)>.02*max(np.abs(y).max(),.02);r=np.sqrt(np.mean(y[m]**2)) if m.any() else .1;y=np.tanh(y*np.clip(.14/max(r,1e-3),.5,2.6)*1.1)/1.1;h=min(250,len(y)//4);y[:h]*=np.linspace(0,1,h);h=min(2200,len(y)//3);y[-h:]*=np.linspace(1,0,h);return y
 def razgovor(R):
@@ -122,7 +125,7 @@ if __name__=='__main__':
     for q in U:
         if q['id'] in P['SCENE']:R=prizor(P,q['id']);PO+=[R] if q['id']!='ivana' else []
         PO+=[[('N',P['OBJASNJENJA'][q['id']])],[(glas_izgovora(q),q['i'])]]
-    PO+=[[('N',t)] for s,t in P['VODIC'].items() if not so or s in so];ima=lambda k:not so or k in so;PO+=[[(g,t)] for g,t in P['GURANJE'] if ima('P')]+[[('B',q[3])] for q in P['GESTE'] if ima('B')]+[[(g,t)] for g,t,_ in P['TRAM'] if ima('T')]+([[('N',P['KRAJ_OBILASKA'])]] if ima('C') else []);z=sum(len(GLUMA.get(t,t)) for R in PO for _,t in R);print(len(PO),'snimaka,',z,'znakova',flush=True)
+    PO+=[[('N',t)] for s,t in P['VODIC'].items() if not so or s in so];ima=lambda k:not so or k in so;PO+=[[(g,t)] for g,t in P['GURANJE'] if ima('P')]+[[('B',q[3])] for q in P['GESTE'] if ima('B')]+[[(g,t)] for g,t,_ in P['TRAM'] if ima('T')]+([[('N',P['KRAJ_OBILASKA'])]] if ima('C') else []);z=sum(len(glumi(t)) for R in PO for _,t in R);print(len(PO),'snimaka,',z,'znakova',flush=True)
     I=izaberi(PO);kr=[(q['g'],q['t'],q['e'],round(q['p'],2)) for R in PO for i in range(len(R)) for q in [I.get(hashlib.md5(json.dumps([R,i],ensure_ascii=False).encode()).hexdigest()[:16])] if q and q['c']>0]
     for q in kr:print('  ostalo:',*q)
     with ThreadPoolExecutor(4) as E:L=list(E.map(razgovor,PO))

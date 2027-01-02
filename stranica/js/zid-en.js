@@ -1,6 +1,6 @@
 // Engleski dio svega što visi na zidovima, osim natpisa uz izloške (oni su u en.js). Redoslijed prati postav.js.
 export const SOBE_EN = { P: 'Entrance hall', U: 'The street', T: 'The tram', K: 'Concert hall', Z: 'Apartment building', B: 'Dining room', S: 'The office', R: 'Changing exhibition', H: 'History room', V: 'Exhibition opening', G: 'Gallery of others', O: 'Exhibit no. 1', L: 'It will get better', C: 'Café and gift shop', W: 'Toilets' };
-export const KUCNI_RED_EN = ['Do not touch.', 'Not even a little.', 'We saw that.', 'Do not shout into your phone. They can hear you without it.', 'Clean up after your dog. The bags are free.', 'Do not stick gum under the table. There is no room left.',
+export const KUCNI_RED_EN = ['Do not touch.', 'Not even a little.', 'We saw that.', 'Do not shout into your phone. They can hear you without it.', 'Do not stand in the doorway. Others want to get in.', 'Do not stick gum under the table. There is no room left.',
   'Do not bring food. The café has the same, only dearer.', 'No photographs, except when the guard is not looking.', 'Do not ask the guard. The guard does not get it either.', 'The exit is at the end. No, there is no shortcut.'];
 export const CIJENE_EN = ['Adults', 'Children', 'Pensioners', 'Do you know who I am', 'I just have a question'];
 export const SEZONE_EN = { 1: 'Comments in stone', 2: 'Towel, 6:12', 3: 'Dear neighbours' };

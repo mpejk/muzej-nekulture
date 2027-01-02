@@ -2,7 +2,7 @@
 
 Virtualni muzej u 3D-u: https://mpejk.github.io/muzej-nekulture/
 
-Stalni postav tuđe nekulture. Na kraju su soba s ogledalom i soba „Bit će bolje“, a iza nje kafić, suvenirnica i zahod čiji su zidovi knjiga dojmova. Petnaest prostorija, 95 izložaka, jedan smjer. Iz kafića se izlazi u predvorje, tamo gdje je sve počelo.
+Stalni postav tuđe nekulture. Na kraju su soba s ogledalom i soba „Bit će bolje“, a iza nje kafić, suvenirnica i zahod čiji su zidovi knjiga dojmova. Petnaest prostorija, 90 izložaka, jedan smjer. Iz kafića se izlazi u predvorje, tamo gdje je sve počelo.
 
 Svako spremanje na granu `main` objavljuje mapu `stranica`.
 
@@ -23,6 +23,8 @@ Svako spremanje na granu `main` objavljuje mapu `stranica`.
 | Natpisi na zidovima | `studio/natpisi.mjs` i datoteke koje uvozi (`povijest.mjs`, `suvenirnica.mjs`, `uzvanici.mjs`…) |
 | Ulica iza tramvajskih prozora: lijevo nekultura, desno kultura | `studio/fasade.py`, `studio/fasade.mjs`, `studio/grad.mjs` |
 | Zvuk i govor | `studio/zvuci.py`, `studio/eleven.py` |
+| Cajke u tramvaju i glazba zadnje sobe | `studio/cajke.py`, `studio/glazba.py` |
+| Mozartove note | `studio/mozart.svg` |
 | Hrvatski naglasci: mjerenje i rječnik | `studio/naglasak.py`, `studio/naglasci.json` |
 
 Natpis na zidu je slika, a govor je snimka. Kad se promijeni tekst, treba ponovno izraditi i jedno i drugo.
@@ -55,6 +57,7 @@ Obje brojke su procjene. Stvaran kapacitet određuje elaborat zaštite od požar
 - Auto: [CarConcept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), Khronos glTF Sample Assets (CC BY 4.0), © 2024 Darmstadt Graphics Group GmbH, autor Eric Chadwick, prilagođen
 - Likovi: [MakeHuman](http://www.makehumancommunity.org) (CC0)
 - Zvučni efekti: [Freesound](https://freesound.org), samo snimke s licencom CC0
-- Govor: sintetizirani glasovi, [ElevenLabs](https://elevenlabs.io)
+- Govor, cajke u tramvaju i glazba zadnje sobe: sintetizirani, [ElevenLabs](https://elevenlabs.io)
+- Note Mozartova kanona K. 231: prijepis s izdanja Breitkopf & Härtel iz 1877. (javno dobro)
 - Prikaz: [three.js](https://threejs.org) (MIT)
 - Fontovi: Marcellus, Hanken Grotesk, Caveat (SIL OFL)

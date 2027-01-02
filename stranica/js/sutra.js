@@ -24,9 +24,14 @@ kadSpremna('L', S => {
 
 /* ---------- lančić ---------- */
 let val = -1e3; export const valTece = () => sad() - val < KRAJ;
-export function povuci() { if (valTece()) return; glas.v?.stani(); zvuk.e('prekidac', { poz: [17, 1.15, 1.2] }); zvuk.sviraj('sutra', { kanal: 'efekt' }); zapisi('sutra'); val = sad() - (MIRNO ? KRAJ : 0); }
+let glz = null, stanka = 0, tise = false, spremna = false;
+function sviraj() { glz?.stani(.15); tise = false; glz = zvuk.sviraj('sutra', { kanal: 'efekt', kraj() { glz = null; stanka = sad() + 3; } }); }
+/** Glazba kreće od ulaska, stiša se dok netko govori i polako nestane kad se izađe */
+function glazba() { if (ja.soba !== 'L') { if (ja.soba === 'O' && !spremna) { spremna = true; zvuk.pripremi('sutra'); } if (glz) { glz.stani(2.2); glz = null; zvuk.otpusti('sutra'); spremna = false; } stanka = 0; return; } if (!glz && sad() > stanka) sviraj(); const g = !!(glas.h || glas.v); if (glz?.g && g !== tise) { tise = g; glz.glasnoca(g ? .38 : 1, .35); } }
+export function povuci() { if (valTece()) return; glas.v?.stani(); zvuk.e('prekidac', { poz: [17, 1.15, 1.2] }); sviraj(); zapisi('sutra'); val = sad() - (MIRNO ? KRAJ : 0); }
 /** svaki kadar */
 export function sutraKadar(dt) {
+  glazba();
   // uspravan ekran: pogled se raširi da oba retka slova stanu
   if (innerWidth < innerHeight) { const c = ja.soba === 'L' ? 97 : 74; sire += (c - sire) * Math.min(1, dt * 1.6); if (Math.abs(kam.fov - sire) > .05) { kam.fov = sire; kam.updateProjectionMatrix(); } }
   const S = sobe.L; if (!S?.spremna) return; const t = sad() - val; u.sad.value = sad() % 1000; u.t.value = Math.min(t, 1e3);

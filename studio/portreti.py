@@ -84,7 +84,7 @@ def iz(**k):
     return r
 def vozac(u):
     b,r,d,J=osoba({'upperarm_r':(-.34,-.62,-.9),'lowerarm_r':(.18,-.95,.42),'hand_r':(.3,-.6,.6),'upperarm_l':(.34,-.62,-.9),'lowerarm_l':(-.18,-.95,.42),'hand_l':(-.3,-.6,.6),'uv_p':60,'head':(.06,-.1,1)},'#23130f','#2a211c',spol=1,dob=.7,tez=.8,mis=.55,koza='middleage_caucasian_male',kosa='short04',obrve='eyebrow008',odj=['male_elegantsuit01'],crte={'nose/nose-volume-incr':.8,'nose/nose-hump-incr':.5},izraz=iz(eyebrows_down=1,mouth_compression=.8,nose_elevation=.5,eye_slit=.3))
-    c=J['head']+Vector((0,-.05,.1));ovratnik(J['neck_01']+Vector((0,-.025,.035)));w=(J['hand_l']+J['hand_r'])/2+Vector((0,-.07,-.012));ex=Vector((1,0,0));ey=Vector((0,.42,.9)).normalized();R=(J['hand_l']-J['hand_r']).length/2+.015;kz=mat('#17110d',.35);prsten(w,R,.017,kz,ex,ey);n=ex.cross(ey);kugla(w+n*.01,.052,kz,(1,.45,1));[cijev([w,w+(ex*math.cos(a)+ey*math.sin(a))*R],.011,ZL()) for a in(-math.pi/2,.25,math.pi-.25)]
+    c=J['head']+Vector((0,-.05,.1));ovratnik(J['neck_01']+Vector((0,-.025,.035)));S_=[sum((J[f'{q}_0{k}_{r_}'] for q in('index','middle','ring') for k in(1,2,3)),Vector())/9 for r_ in 'lr'];S_=[q+Vector((0,.012,0)) for q in S_];w=(S_[0]+S_[1])/2;R=(S_[0]-S_[1]).length/2;ex=(S_[0]-S_[1]).normalized();ey=Vector((0,.42,.9)).normalized();kz=mat('#17110d',.35);prsten(w,R,.0135,kz,ex,ey);n=ex.cross(ey);kugla(w+n*.01,.05,kz,(1,.45,1));[cijev([w,w+(ex*math.cos(a)+ey*math.sin(a))*R],.0095,ZL()) for a in(-math.pi/2,-.62,math.pi+.62)]
     pozadina(c,'#120c08','#3b2414');svjetla(c);slikaj('vozac',c,1.6,.3,.1,(0,0,-.17),u)
 def pas(u):
     b,r,d,J=osoba({'upperarm_r':(-.25,-.35,-1),'lowerarm_r':(.55,-.9,.05),'hand_r':(.7,-.6,-.1),'upperarm_l':(.2,-.3,-1),'lowerarm_l':(-.55,-.9,-.1),'hand_l':(-.6,-.6,-.25),'head':(-.12,-.05,1)},'#4a1318','#c9a25a',spol=0,dob=.6,tez=.62,koza='middleage_caucasian_female',kosa='ponytail01',obrve='eyebrow010',odj=['female_elegantsuit01'],izraz=iz(mouth_corner_puller=1,eyebrows_up=.7,mouth_parling=.5,eye_slit=.3))
@@ -97,16 +97,19 @@ def pas(u):
     cijev([J['hand_r_vrh'],J['hand_r_vrh']+Vector((.06,-.06,-.1)),p+Vector((-.06,-.03,-.085))],.006,mat('#b01d18',.5),8,False,6);prsten(p+Vector((0,.0,-.095)),.088,.008,mat('#b01d18',.5),ey=Vector((0,.95,.3)))
     pozadina(c,'#141410','#3a3a24');svjetla(c);slikaj('pas',c,1.6,.22,.05,(.035,0,-.165),u)
 def susjed(u):
-    b,r,d,J=osoba({'upperarm_l':(.3,-.5,-1),'lowerarm_l':(-.55,-.8,.75),'hand_l':(-.5,-.4,.8),'head':(-.18,-.08,1)},'#3a3428','#b9b2a6',spol=1,dob=.97,tez=.42,koza='old_caucasian_male',kosa='short04',obrve='eyebrow006',odj=['male_casualsuit04'],crte={'nose/nose-scale-vert-incr':.7,'nose/nose-point-down':.6},izraz=iz(eye_slit=.7,eyebrows_extern_up=.8,mouth_pursing=.5))
-    c=J['head']+Vector((0,-.05,.08));z=mat('#1d4031',.8,sub=.8);vs=[];n=70;m=24
-    for j in range(m+1):
-        for i in range(n+1):x=i/n;h=j/m;raz=.05*math.exp(-((h-.56)/.12)**2);vs.append((c.x-.75+x*(.75-.025-raz*1.2),c.y-.24+.030*math.sin(x*64+.5*math.sin(h*5))*(1-.3*x),c.z-.8+h*1.5))
-    ob(vs,[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(m) for i in range(n)],z);cijev([(c.x-.8,c.y-.24,c.z+.27),(c.x+.9,c.y-.24,c.z+.27)],.012,ZL());vs=[]
-    for j in range(m+1):
-        for i in range(n+1):x=i/n;h=j/m;vs.append((c.x+.215+x*.6,c.y-.24+.030*math.sin(x*50+1+.4*math.sin(h*6)),c.z-.8+h*1.5))
-    ob(vs,[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(m) for i in range(n)],z)
-    H=J['hand_l_vrh'];bi=mat('#16120e',.35);[cijev([(H.x+s*.035+.01,H.y-.005,H.z+.02),(H.x+s*.035+.01,H.y-.13,H.z+.03)],lambda t:.022+.011*t,bi,20) for s in(-1,1)];[kugla((H.x+s*.035+.01,H.y-.131,H.z+.03),.028,mat('#31506a',.05,.6),(1,.15,1)) for s in(-1,1)];cijev([(H.x-.02,H.y-.05,H.z+.03),(H.x+.04,H.y-.05,H.z+.03)],.01,ZL())
-    pozadina(c,'#1a140d','#4a3822');svjetla(c,60);l=bpy.data.lights.new('f','AREA');l.energy=34;l.size=.3;l.color=(1,.88,.7);o=bpy.data.objects.new('f',l);bpy.context.scene.collection.objects.link(o);o.location=(c.x+.5,c.y-1.5,c.z+.45);o.rotation_euler=(c-o.location).to_track_quat('-Z','Y').to_euler();slikaj('susjed',c,1.35,.2,.02,(.05,0,-.085),u)
+    """Viri kroz procijep između dviju navučenih zavjesa; prstima drži rub"""
+    b,r,d,J=osoba({'upperarm_l':(.18,-.42,-1),'lowerarm_l':(-.12,-.42,1),'hand_l':(-.25,-.55,.9),'uv_l':38,'head':(-.1,-.1,1)},'#3a3428','#b9b2a6',spol=1,dob=.97,tez=.42,koza='old_caucasian_male',kosa='short04',obrve='eyebrow006',odj=['male_casualsuit04'],crte={'nose/nose-scale-vert-incr':.7,'nose/nose-point-down':.6},izraz=iz(eye_slit=.15,eyebrows_up=.6,mouth_pursing=.7))
+    c=J['head']+Vector((0,-.05,.08));H=(J['index_02_l']+J['ring_02_l'])/2;print('šaka',tuple(round(q,3) for q in H-c));z=mat('#1d4031',.8,sub=.8);n,m=90,40;Y=c.y-.215
+    for s_ in(-1,1):
+        vs=[]
+        for j in range(m+1):
+            for i in range(n+1):
+                x=i/n;h=j/m;v=-.85+h*1.6;otv=.006+.036*math.exp(-((v-.01)/.15)**2)+.05*max(0,v-.3);e=(1-x)**3;vs.append((c.x+.016+s_*(otv+x*.72),Y-.022*e+.026*math.sin(x*58+s_+.6*math.sin(h*5))*(1-.75*e)+.006*math.sin(h*17+s_)*e,c.z+v))
+        ob(vs,[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(m) for i in range(n)],z)
+    ko=mat('#b98363',.55,sub=.2)
+    for i,(dz,l_) in enumerate(((-.108,.038),(-.1265,.043),(-.145,.041),(-.162,.033))):
+        x0=c.x+.016+.006+.036*math.exp(-((dz-.01)/.15)**2);q=[(x0-.012,Y+.03,c.z+dz),(x0-.014,Y-.022,c.z+dz+.002),(x0+.012,Y-.041,c.z+dz+.001),(x0+l_,Y-.036,c.z+dz-.006)];cijev(q,lambda t:.0088-.0018*t+.0007*math.exp(-((t-.62)/.07)**2),ko,14,False,8);kugla(q[-1],.007,ko);kugla((x0+l_-.003,Y-.0418,c.z+dz-.005),.0042,mat('#d9b39a',.3),(1.15,.4,.9))
+    pozadina(c,'#1a140d','#4a3822');svjetla(c,60);l=bpy.data.lights.new('f','AREA');l.energy=26;l.size=.2;l.color=(1,.88,.7);o=bpy.data.objects.new('f',l);bpy.context.scene.collection.objects.link(o);o.location=(c.x+.06,c.y-1.7,c.z+.25);o.rotation_euler=(c-o.location).to_track_quat('-Z','Y').to_euler();slikaj('susjed',c,1.15,.03,.02,(.0,0,-.07),u)
 def sluzbenica(u):
     b,r,d,J=osoba({'upperarm_r':(-.3,-.55,-.8),'lowerarm_r':(.25,-.75,.85),'hand_r':(.1,-.5,.9),'upperarm_l':(.2,-.3,-1),'lowerarm_l':(-.6,-.9,.1),'hand_l':(-.6,-.5,.0),'uv_p':55,'head':(.08,.06,1)},'#20303c','#6b2a1c',spol=0,dob=.78,tez=.68,koza='middleage_caucasian_female',kosa='ponytail01',obrve='eyebrow003',odj=['female_elegantsuit01'],crte={'nose/nose-hump-incr':.5},izraz=iz(eye_slit=.9,eyebrows_up=.9,mouth_corner_puller=0,mouth_depression=.8,mouth_compression=.5))
     c=J['head']+Vector((0,-.05,.08));ovratnik(J['neck_01']+Vector((0,-.02,.02)),.06,.125,20,.022);o=J['head']+Vector((0,-.1,.05));[prsten(o+Vector((s*.034,-.012,0)),.026,.0024,ZL(),ey=Vector((0,-.12,.82)),nr=8) for s in(-1,1)];cijev([o+Vector((-.009,-.014,.004)),o+Vector((0,-.018,.009)),o+Vector((.009,-.014,.004))],.002,ZL(),8,False,5);[cijev([o+Vector((s*.06,-.012,.003)),o+Vector((s*.076,.03,.008)),o+Vector((s*.08,.09,.0))],.002,ZL(),8,False,5) for s in(-1,1)]
