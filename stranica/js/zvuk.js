@@ -7,6 +7,14 @@ const RAZINA = { vodic: 1, glas: 1, efekt: .9, amb: .55 };
 // Zapis s oznakom n nema snimku (glas još nije snimljen): titlovi teku po satu, ništa se ne učitava
 const sat0 = () => performance.now() / 1000;
 
+/* iPhone i iPad: bez ovoga tihi način (prekidač sa strane) utiša sve što ide kroz Web Audio. Tiha snimka u petlji i vrsta „playback“ prebacuju zvuk na medijski kanal. */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); let tihi = null;
+function medijski() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* stariji Safari */ } if (!IOS) return; if (!tihi) { tihi = new Audio('z/tiho.mp3'); tihi.loop = true; tihi.setAttribute('playsinline', ''); } tihi.play().catch(() => 0); }
+/* Zvuk se zna zaustaviti (poziv, druga aplikacija, zaključan zaslon): svaki dodir ga vraća */
+const probudi = () => { if (!ctx || document.hidden) return; if (ctx.state !== 'running') ctx.resume().catch(() => 0); if (tihi?.paused) tihi.play().catch(() => 0); };
+for (const d of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(d, probudi, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { tihi?.pause(); ctx.suspend().catch(() => 0); } else probudi(); });
+const budan = () => ctx.state === 'running' ? 0 : Promise.race([ctx.resume().catch(() => 0), new Promise(r => setTimeout(r, 1500))]);
 async function snimka(k) { if (kesh.has(k)) return kesh.get(k); const p = (async () => { const r = await fetch('z/' + k + '.mp3'); if (!r.ok) throw new Error(k); return ctx.decodeAudioData(await r.arrayBuffer()); })(); kesh.set(k, p); p.catch(() => kesh.delete(k)); return p; }
 function mjesto([x, y, z = 1.5], ref = 1.7, roll = 1.15) { const p = ctx.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = roll; p.positionX.value = x; p.positionY.value = z; p.positionZ.value = -y; return p; }
 
@@ -14,7 +22,7 @@ export const zvuk = {
   get radi() { return !!ctx && ctx.state === 'running'; }, get nijemo() { return nijemo; },
   async ucitaj() { POPIS = await (await fetch('z/zvuk.json')).json(); },
   async pokreni() {
-    if (ctx) return ctx.resume(); ctx = new (window.AudioContext || window.webkitAudioContext)(); glavni = ctx.createGain(); glavni.gain.value = nijemo ? 0 : 1; const k = ctx.createDynamicsCompressor(); k.threshold.value = -10; k.ratio.value = 5; glavni.connect(k).connect(ctx.destination);
+    medijski(); if (ctx) return ctx.resume(); ctx = new (window.AudioContext || window.webkitAudioContext)(); glavni = ctx.createGain(); glavni.gain.value = nijemo ? 0 : 1; const k = ctx.createDynamicsCompressor(); k.threshold.value = -10; k.ratio.value = 5; glavni.connect(k).connect(ctx.destination);
     for (const b in RAZINA) { bus[b] = ctx.createGain(); bus[b].gain.value = RAZINA[b]; bus[b].connect(glavni); }
     const sr = ctx.sampleRate, ir = ctx.createBuffer(2, sr * 2.2, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < d.length; i++) { const t = i / d.length; l += ((Math.random() * 2 - 1) - l) * (.55 - .42 * t); d[i] = l * (1 - t) ** 3.4; } }
     const j = ctx.createConvolver(); j.buffer = ir; jekaS = ctx.createGain(); jekaS.gain.value = .1; jekaS.connect(j).connect(glavni); bus.glas.connect(jekaS); bus.efekt.connect(jekaS);
@@ -29,7 +37,7 @@ export const zvuk = {
     const P = POPIS[k] || { d: 2, r: [] }, R = o.redak === undefined ? null : P.r[o.redak], od = R ? R[0] : 0, d = R ? R[1] - R[0] : P.d, h = { k, d, o, t0: null, i: -1, gotov: false, cekam: sat0() }; zivi.add(h);
     h.sat = () => h.t0 === null ? -1 : h.now() - h.t0; h.now = sat0;
     const kreni = b => { if (h.gotov) return; if (b && ctx.state === 'running') { h.now = () => ctx.currentTime; const s = ctx.createBufferSource(); s.buffer = b; if (o.brzina) s.playbackRate.value = o.brzina; const g = h.g = ctx.createGain(); g.gain.value = o.g ?? 1; let q = s.connect(g); if (o.poz) q = q.connect(h.p = mjesto(o.poz, o.ref, o.roll)); q.connect(bus[o.kanal || 'glas']); s.start(ctx.currentTime + .02, od, d + (R ? .05 : .5)); h.s = s; } h.t0 = h.now() + .02; };
-    if (ctx && ctx.state === 'running' && POPIS[k] && !POPIS[k].n) snimka(k).then(kreni, () => kreni(null)); else kreni(null);
+    if (ctx && POPIS[k] && !POPIS[k].n) Promise.all([snimka(k), budan()]).then(([b]) => kreni(b), () => kreni(null)); else kreni(null);
     h.stani = (u = .18) => { if (h.gotov) return; h.gotov = true; zivi.delete(h); if (h.g) { h.g.gain.setTargetAtTime(0, ctx.currentTime, u / 3); const s = h.s; setTimeout(() => { try { s.stop(); } catch { /* već stoji */ } }, u * 1000 + 60); } o.titl?.(null); o.prekid?.(); };
     h.glasnoca = (v, u = .3) => h.g?.gain.setTargetAtTime(v, ctx.currentTime, u); return h;
   },
