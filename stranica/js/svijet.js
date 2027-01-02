@@ -11,7 +11,7 @@ R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1;
 export const kadar = new THREE.Scene(); kadar.background = new THREE.Color('#050507');
 export const kam = new THREE.PerspectiveCamera(62, 1, .05, 170); kam.rotation.order = 'YXZ';
 const anis = Math.min(DODIR ? 4 : 8, R.capabilities.getMaxAnisotropy()), lin = h => new THREE.Color(h);
-export const SVJETLINA = { P: 1.0, U: 2.05, T: 1.0, K: 1.75, Z: 1.15, B: 2.2, S: 1.25, R1: 2.0, R2: .95, R3: 1.15, H: 2.1, V: .8, G: 2.3, O: 2.3, L: .85, C: 1.35, W: 1.3, X: 1.35 };
+export const SVJETLINA = { P: 1.0, U: 2.05, T: 1.0, K: 1.75, Z: 1.15, B: 2.2, S: 1.25, R1: 2.0, R2: .95, R3: 1.15, H: 2.1, V: .98, G: 2.3, O: 2.3, L: .85, C: 1.35, W: 1.3, X: 1.35 };
 
 let MAT = { m: {}, p: {} }; const tex = new Map(), uc = new THREE.TextureLoader(); export const cekanje = { ukupno: 0, gotovo: 0 };
 /** svjetleći natpisi koji zadržavaju punu boju: mimo sažimanja tonova, koje neon ispere u pastel */

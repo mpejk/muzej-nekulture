@@ -32,7 +32,7 @@ export const VRATA = [
 
 // Odakle je činjenica, ispisuje se ispod opisa
 export const IZVORI = {
-  tekst: 'tportal, Index.hr, Telegram, N1 i HRT (rujan i listopad 2026.), Tate, The Guardian, CNN, Diario AS, Philosophy and Literature.',
+  tekst: 'Parkett 48 (1996.), Süddeutsche Zeitung (31. 5. 2012., prema ORF-u), October (2016.), Kulturpunkt (11. 2. 2015.), HDLU (2013., 2022.), The Guardian (31. 8. 2009.), Il Mattino (2021.), Vizkultura (28. 4. 2015.). Strane rečenice preveo je muzej.',
   zid: 'katalog Ytong (HR, 2023.), ploča Y P 5/20, debljina 50 mm',
   vic: 'Zbirka sumerskih poslovica; popis najstarijih viceva, Sveučilište u Wolverhamptonu, 2008.',
   pompeji: 'Corpus Inscriptionum Latinarum IV, 4957.',
@@ -284,7 +284,7 @@ export const IZLOSCI = [
     i: 'Samo je malo kapnulo.', p: [12.4, 14.6], g: [13.2, 13.2, 1.0] },
   { id: 'tekst', s: 'V', n: 'Objašnjenja', t: '',
     o: 'Sve je stvarno objavljeno.',
-    i: 'To se ne može objasniti laiku.', p: [17.6, 16.6], g: [20, 16.6, 1.6] },
+    i: 'To se ne može objasniti laiku.', p: [18.5, 15.5], g: [19.95, 15.55, 1.8] },
   { id: 'gumb', s: 'V', n: 'Ne dirati', t: '',
     o: 'Gumb ne radi ništa.',
     i: 'Samo sam htio vidjeti radi li.', p: [10.6, 16.4], g: [9, 16.4, 1.3] },
@@ -424,22 +424,19 @@ export const RAZGOVORI = {
   lift: [['M', 'Mmm.'], ['Ž', 'Netko će izaći na prvom, je li?']],
 };
 
-// Sve je stvarno rečeno ili napisano. [izjava, na engleskom, o čemu je riječ, isto na engleskom, tko, gdje i kada]
-export const KUSTOS = [
-  ['U pobjedničkom radu to je ostvareno nizom elemenata koji stvaraju kohezivnu i povezanu strukturu.', 'In the winning entry this is achieved through a series of elements that create a cohesive and connected structure.', 'četiri tribine koje nisu spojene', 'four stands that are not connected', 'Toma Plejić, predsjednik ocjenjivačkog suda, o novom stadionu Maksimir', 'tportal, 25. 9. 2026.'],
-  ['Ako nekom moram objašnjavati zašto je to lijepo, s njim nemam što razgovarati o oblikovanju.', 'If I have to explain to someone why it is beautiful, I have nothing to discuss with them about design.', 'izgledu novog stadiona Maksimir', 'the look of the new Maksimir stadium', 'nagrađivani hrvatski arhitekt', 'Telegram, 26. 9. 2026.'],
-  ['Vakuum nije ništa drugo nego prostor pun energije. Čak i ako ga ispraznimo i ne ostane ništa, po Heisenbergovu načelu neodređenosti to ništa ima težinu.', 'The vacuum is nothing more than a space full of energy, and even if we empty it and there is nothing left, according to the Heisenberg uncertainty principle, that nothing has a weight.', 'nevidljivoj skulpturi. Prodana je za 15.000 €, a kupac je dobio potvrdu', 'an invisible sculpture. It sold for €15,000, and the buyer got a certificate', 'Salvatore Garau, autor', 'Diario AS, 2021.'],
-  ['Mi smo sad sveli ovu diskusiju na neke trivijalne momente: sviđa, ne sviđa, osjećaj, prvi osjećaj, ljubav na prvi pogled i tako dalje.', 'We have now reduced this discussion to some trivial moments: like it, don’t like it, a feeling, a first feeling, love at first sight and so on.', 'pitanju sviđa li se ljudima stadion koji plaćaju', 'whether people like the stadium they are paying for', 'Toma Plejić, predsjednik ocjenjivačkog suda, o novom stadionu Maksimir', 'N1, 30. 9. 2026.'],
-  ['Simbol globalne trgovine, dvosmislica, ali i klasično sredstvo humora.', 'A symbol of global trade, a double entendre, as well as a classic device for humor.', 'banani zalijepljenoj trakom na zid. Cijena: 120.000 dolara', 'a banana taped to a wall. Price: $120,000', 'Emmanuel Perrotin, galerist', 'CNN, 2019.'],
-  ['Ljudi još to nisu uspjeli razumjeti.', 'People have not yet managed to understand it.', 'strahu navijača da će na stadionu kisnuti', 'fans worrying they will get rained on at the stadium', 'Toma Plejić, predsjednik ocjenjivačkog suda, o novom stadionu Maksimir', 'HRT, 3. 10. 2026.'],
-  ['U svijetu u kojem živimo 98 posto svega što se danas gradi i projektira čisto je sranje.', 'In this world we are living in, 98% of everything that is built and designed today is pure shit.', 'zgradama svih ostalih. Prije toga je novinaru pokazao srednji prst', 'everybody else’s buildings. Just before this he gave a journalist the finger', 'Frank Gehry, arhitekt', 'The Guardian, 24. 10. 2014.'],
-  ['Jasno je da u prvom trenutku izaziva šok, pogotovo kod ljudi, trudim se ovo ne govoriti iz elitističke pozicije, koji nisu u svijetu arhitekture.', 'Clearly it comes as a shock at first, especially to people who, and I am trying not to say this from an elitist position, are not in the world of architecture.', 'svima koji nisu arhitekti', 'everyone who is not an architect', 'Andrija Rusan, arhitekt', 'Telegram, 26. 9. 2026.'],
-  ['Pokušaj da se izazove kratki spoj u vizualno preopterećenoj, izborom zasićenoj kulturi u kojoj živimo.', 'An attempt to short-circuit the visually overloaded, choice saturated culture in which we live.', 'listu papira A4, zgužvanom u kuglu', 'a sheet of A4 paper crumpled into a ball', 'iz teksta galerije Tate o radovima Martina Creeda', 'Tate, katalog Turner Prize, 2001.'],
-  ['Znači, nema viškova, nema dodataka, nego čista esencija.', 'So there is no excess, there are no extras, just pure essence.', 'stadionu bez uglova', 'a stadium without corners', 'Toma Plejić, predsjednik ocjenjivačkog suda, o novom stadionu Maksimir', 'Index.hr, 25. 9. 2026.'],
-  ['Stvarnost funkcionira kao moje polje djelovanja.', 'Reality functions as my field of action.', 'svemu', 'everything', 'Tania Bruguera, umjetnica', 'prema: The Guardian, 27. 1. 2013.'],
-  ['Ovo je specijalno zanimljivo, ovo što rade društvene mreže i umjetna inteligencija, tako da svatko kuha svoju vrstu stadiona u svojoj kuhinji. To je lakrdija.', 'This is especially interesting, what social networks and artificial intelligence are doing, so that everyone is cooking their own kind of stadium in their own kitchen. It’s a farce.', 'građanima koji su nacrtali kako bi to oni', 'citizens who drew their own versions', 'Toma Plejić, predsjednik ocjenjivačkog suda, o novom stadionu Maksimir', 'N1, 30. 9. 2026.'],
-  ['Pomak od strukturalističkog objašnjenja, u kojem se kapital shvaća kao nešto što društvene odnose strukturira na razmjerno homologne načine, prema viđenju hegemonije u kojem su odnosi moći podložni ponavljanju, konvergenciji i reartikulaciji, unio je u promišljanje strukture pitanje vremenitosti i obilježio prijelaz s oblika altiserovske teorije koji strukturne totalitete uzima kao teorijske objekte na onaj u kojem uvidi u kontingentnu mogućnost strukture otvaraju obnovljeno poimanje hegemonije kao vezane uz kontingentna mjesta i strategije reartikulacije moći.', '', 'To je jedna rečenica', 'One sentence. It won first prize in the Bad Writing Contest', 'Judith Butler, teorija. Prva nagrada na natječaju za najgoru rečenicu', 'Philosophy and Literature, 1998.'],
-  ['Duboko smo uvjereni da je ovo genijalno rješenje, remek-djelo i da je planetarno referentno i relevantno.', 'We are deeply convinced that this is a brilliant solution, a masterpiece, and that it is a planetary reference and relevant.', 'radu koji su sami izabrali', 'an entry they picked themselves', 'Toma Plejić, predsjednik ocjenjivačkog suda, o novom stadionu Maksimir', 'Index.hr, 25. 9. 2026.'],
+// Uokvirene rečenice na otvorenju; svaka je objavljena. (…) znači da je dio izostavljen.
+// [oblik: u uspravno, p položeno; hrvatski; engleski; tko; gdje i kada; o čemu; o čemu na engleskom]
+export const OKVIRI = [
+  ['u', 'Poklopci jogurta bili su istodobno izložba i njezina odsutnost.', 'The yogurt caps were at the same time the show and its absence.', 'Francesco Bonami', 'Parkett, 1996.', 'o četiri poklopca jogurta', 'on four yogurt lids'],
+  ['u', 'Kulturna proizvodnja biljke rajčice jest rajčica.', 'The cultural production of the tomato plant is the tomato.', 'Carolyn Christov-Bakargiev', 'Süddeutsche Zeitung, 2012.', 'o rajčici', 'on a tomato'],
+  ['u', 'Komad užeta, postavši djelo od užeta, stječe neku vrstu autonomije i cjelovitosti (…)', 'The piece of rope, having become a rope piece, attains a kind of autonomy and wholeness (…)', 'Bill Brown', 'October, 2016.', 'o komadiću užeta', 'on a bit of rope'],
+  ['u', 'Arterioskleroza društvenog tkiva preslikana je u betonske odljeve luftića, koluta i inih pomagala za plažu (…)', 'The arteriosclerosis of the social tissue is mapped onto concrete casts of airbeds, swim rings and other beach aids (…)', 'Bernard Koludrović', 'Kulturpunkt, 2015.', 'o betonskom kolutu za plivanje', 'on a concrete swim ring'],
+  ['p', 'Sam krug je kriva crta, koja u svojoj plastičnosti i privlačnosti omogućuje strukturu kružnog diskursa (…) s drugim medijima.', 'The circle itself is a curved line which, in its plasticity and attractiveness, enables the structure of a circular discourse (…) with other media.', 'Božo Raič', 'HDLU, 2013.', 'o krugu', 'on a circle'],
+  ['p', 'Promatrano u cjelini, stvaralaštvo toga autora moglo bi se, zapravo, okarakterizirati heterogeno koherentnim.', 'Viewed as a whole, this artist’s work could, in fact, be characterised as heterogeneously coherent.', 'Vanja Babić', 'HDLU, 2022.', 'o reljefima od lima', 'on sheet metal reliefs'],
+  ['p', 'Publika ne razlikuje dobro od lošeg.', 'The public doesn’t know good from bad.', 'Brian Sewell', 'The Guardian, 2009.', 'o publici', 'on the public'],
+  ['p', 'Kritičarem se rađa, umjetnikom se postaje, publikom se umire (od estetskih probavnih smetnji).', 'One is born a critic, one becomes an artist, one dies as the public (of aesthetic indigestion).', 'Achille Bonito Oliva', 'Il Mattino, 2021.', 'o publici', 'on the public'],
+  ['p', '(…) vizualno neobrazovani i općekulturno nemušti klijenti, nestručna javnost (…). Elitistički stav? Svakako.', '(…) visually uneducated and culturally inarticulate clients, the non-expert public (…). An elitist attitude? Certainly.', 'Dominko Blažević', 'Vizkultura, 2015.', 'o publici', 'on the public'],
+  ['u', 'Ono što na svijetu čuje najviše gluposti možda je slika u muzeju.', 'The thing that hears the most nonsense in the world is perhaps a painting in a museum.', 'Edmond i Jules de Goncourt', 'Idées et sensations, 1866.', 'o slici u muzeju', 'on a painting in a museum'],
 ];
 
 export const CJENIK = [['Kava', '2,20 €'], ['Kava s osmijehom', 'nema'], ['Čaj', 'ajde'], ['Čaša vode', 'uz uzdah'], ['Mlijeko sa strane', '0,50 €'], ['Stav', 'gratis'], ['WC', 'samo za goste'], ['Ključ od WC-a', 'kod kolege']];

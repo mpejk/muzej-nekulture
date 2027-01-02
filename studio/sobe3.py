@@ -68,6 +68,13 @@ M['crvenitepih']=dict(b='#8e1a14',h=.96);M['ogledalo']=dict(b='#e8ecec',h=.03,m=
 def casa(K,cvor=None,piv=None,mat='vino'):
     c=(K['hand_r']+K['hand_r_vrh'])/2+Vector((0,0,.02));okretno('caša',[(0,-.1),(.032,-.1),(.032,-.096),(.004,-.088),(.004,-.01),(.033,.03),(.038,.075),(.033,.12),(.031,.12),(.035,.075),(.03,.034),(0,.006)],c.x,c.y,c.z,18,cvor=cvor,pivot=piv);okretno(mat,[(0,.012),(.029,.036),(.0335,.062),(0,.063)],c.x,c.y,c.z,16,cvor=cvor,pivot=piv)
 GRUPE=[]
+def uokviri(ime,x,y,z,w,h,rz,snaga=130):
+    """Slika u debelom zlatnom okviru s reflektorom"""
+    a=D(rz);n=Vector((math.sin(a),-math.cos(a),0));u=Vector((math.cos(a),math.sin(a),0));o=Vector((x,y,z));zidna(ime,x,y,z,w,h,rz,deb=.03,okvir='zlato',nu=5,nv=5)
+    for q,(b,l) in enumerate(((.07,.07),(.04,.1),(.03,.055))):
+        d_=w/2+b/2+[0,.07,.11][q];e_=h/2+b/2+[0,.07,.11][q]
+        for s in(-1,1):c=o+u*s*d_+n*l/2;kutija('zlato',c.x,c.y,c.z,b,l,2*e_+b,rz,rub=.012);c=o+Vector((0,0,s*e_))+n*l/2;kutija('zlato',c.x,c.y,c.z,2*d_-b,l,b,rz,rub=.012)
+    p=o+n*1.9;snop((p.x,p.y,3.95),(x,y,z-.1),snaga,46,'n')
 def volan(x,y):
     """Tri desetinke: sjedalo, volan s trubom, semafor i štoperica na zidu. Gleda prema zapadu"""
     kutija('crno',x+.02,y,.06,1.5,1.0,.12,rub=.012)
@@ -103,7 +110,7 @@ def otvorenje():
     cijev('bijelo',[tuple(T@Vector(p)) for p in((.1,-.448,.016),(.22,-.5,.03),(.33,-.3,.03),(.335,.1,.01),(.3,.46,.006))],.0022,5,glat=6)
     ploha(None,c_-u_*.31-v_*.462+w_*.0015,u_*.62,v_*.9,'vx',4,5,slika='popis');sudar(16.8,13.3,17.4,13.85);natpis('popis',17.88,13.5,rz=180,stalak=True);sudar(17.88,13.5,.13);figura(16.3,13.55,150,0,'prekrizene',spol=0,dob=.45,tez=.42,vis=.65,kosa='bob02',odj=['female_elegantsuit01','shoes03']);sudar(16.3,13.55,.2)
     # zatvoreni krugovi: središta u kutovima, figure gledaju u sredinu
-    for g_,(cx,cy,n,r0,rr) in enumerate([(12.55,16.6,4,20,.52),(14.05,18.05,4,75,.52),(18.95,17.95,3,10,.47)]):
+    for g_,(cx,cy,n,r0,rr) in enumerate([(12.55,16.6,4,20,.52),(14.05,18.05,4,75,.52)]):
         for j in range(n):
             a=2*PI*j/n+D(r0);x,y=cx+rr*math.cos(a),cy+rr*math.sin(a);rz=math.degrees(math.atan2(cx-x,-(cy-y)));i=g_*4+j;nm=f'o{g_}{j}';p=('casa','casa','casa','prekrizene')[j%4];K=figura(x,y,rz,0,p,cvor=nm,**osoba(i*5+2+g_,odj=(['male_elegantsuit01','shoes02'] if (i*5+2+g_)%2 else ['female_elegantsuit01','shoes03'])));sudar(x,y,.24,cvor=nm)
             if K and p=='casa':casa(K,nm,(x,y,0))
@@ -118,7 +125,7 @@ def otvorenje():
     kutija('bijelo',16.6,18.1,.5,.55,.55,1.0,rub=.006);sudar(16.3,17.8,16.9,18.4);okretno('porculan',[(0,.004),(.07,.004),(.12,.018),(.116,.02),(.07,.008),(0,.008)],16.6,18.1,1.0,28);okretno('hrast',[(0,0),(.035,0),(.036,.012),(0,.014)],16.6,18.1,1.008,16,cvor='kanape',pivot=(16.6,18.1,1));okretno('platnoroza',[(0,.014),(.03,.014),(.028,.024),(0,.026)],16.6,18.1,1.008,14,cvor='kanape',pivot=(16.6,18.1,1));okretno('zeleno',[(0,.026),(.011,.028),(.012,.04),(0,.048)],16.6,18.1,1.008,12,cvor='kanape',pivot=(16.6,18.1,1));cijev('hrast',[(16.6,18.1,1.02),(16.6,18.1,1.11)],.0015,5,cvor='kanape',pivot=(16.6,18.1,1))
     kutija('staklo',16.6,18.1,1.17,.4,.4,.34,rub=0,vrsta='vx');[kutija('staklorub',16.6+a*.2,18.1+b*.2,1.17,.007,.007,.34,rub=0,vrsta='vx') for a in(-1,1) for b in(-1,1)]
     for i,(x,y) in enumerate([(15.75,18.35),(16.2,18.72)] if False else [(15.72,18.2),(17.45,18.35)]):a=math.degrees(math.atan2(16.6-x,-(18.1-y)));figura(x,y,a,0,'naslon' if i==0 else 'prekrizene',cvor=f'kn{i}',**osoba(9+i*3,odj=['male_elegantsuit01' if (9+i*3)%2 else 'female_elegantsuit01','shoes02']));sudar(x,y,.22,cvor=f'kn{i}')
-    zidna('apstrakt',16.6,18.9,2.15,1.9,1.4,0,deb=.05,okvir='hrast',nu=6,nv=5);natpis('kanape',15.45,17.1,rz=-10,stalak=True);sudar(15.45,17.1,.13)
+    uokviri('kr/4',16.6,18.9,2.3,1.7,1.1,0);natpis('kanape',15.45,17.1,rz=-10,stalak=True);sudar(15.45,17.1,.13)
     # fontana
     kutija('bijelo',13.2,13.5,.42,.75,.7,.84,rub=.008);sudar(12.8,13.1,13.6,13.9);vs=[]
     o=okretno('porculan',[(0,0),(.1,.0),(.17,.03),(.215,.1),(.235,.2),(.23,.28),(.2,.34),(.185,.345),(.195,.28),(.2,.2),(.18,.11),(.12,.05),(0,.035)],13.2,13.55,.85,32);o.data.transform(Matrix.Diagonal((1,.82,1,1)));kutija('porculan',13.2,13.33,1.14,.44,.07,.42,rub=.03,vrsta='vx');okretno('celik',[(0,0),(.02,0),(.02,.06),(0,.06)],13.2,13.36,1.35,12);zidna('rmutt',13.2,13.705,.98,.14,.05,180,deb=0,nu=2,nv=1) if False else None
@@ -127,8 +134,22 @@ def otvorenje():
     K=figura(15.3,13.5,180,0,'mobitel',spol=1,dob=.55,tez=.6,kosa='short04',odj=['male_elegantsuit01','shoes02'],cvor='govornik');sudar(15.3,13.5,.24);K and mobitel(K,papir=True)
     okretno('zeljezo',[(0,0),(.15,0),(.15,.014),(.014,.03),(.011,1.42),(0,1.42)],15.3,14.02,0,24);cijev('zeljezo',[(15.3,14.02,1.41),(15.3,13.9,1.5)],.008,8);okretno('plasticna',[(0,-.07),(.016,-.07),(.02,.03),(.027,.05),(.029,.075),(.02,.1),(0,.108)],15.3,13.88,1.51,18,rx=62);sudar(15.3,14.02,.15)
     natpis('rijec',15.98,14.35,rz=170,stalak=True);sudar(15.98,14.35,.13)
-    # generator
-    kutija('plasticna',19.86,16.0,1.85,.08,1.5,.95,rub=.01);svijetli('#ffffff',1,(19.815,16.7,1.42),(0,-1.4,0),(0,0,.86),cvor='zaslonkustos');kutija('bijelo',19.5,16.0,.5,.4,.4,1.0,rub=.006);sudar(19.25,15.75,19.8,16.25);okretno('narancasto',[(0,0),(.055,0),(.05,.03),(0,.035)],19.5,16.0,1.0,20);natpis('tekst',19.9,14.85,1.42,270,.42)
+    # rečenice kritičara u okvirima. Istočni zid: okvir, a ispod njega ono o čemu se piše
+    natpis('tekst',19.9,13.42,1.42,270,.42)
+    for i,y in enumerate((14.45,15.9,17.35)):uokviri(f'kr/{i}',19.9,y,1.95,.98,1.2,270)
+    for k in range(4):y=14.45+(k-1.5)*.2;okretno('papir',[(0,.004),(.04,.004),(.043,.006),(.043,.011),(0,.012)],19.9,y,1.0,24,ry=-90);okretno('plavo',[(.04,.0),(.0475,.0),(.0485,.012),(.0455,.016),(.042,.013)],19.9,y,1.0,28,ry=-90)
+    kutija('bijelo',19.78,15.9,.94,.24,.24,.03,rub=.004);o=okretno('crveno',[(0,0),(.022,.002),(.042,.016),(.05,.038),(.046,.06),(.028,.076),(.012,.074),(0,.07)],19.78,15.9,.955,26)
+    for k in range(5):a=2*PI*k/5+.3;cijev('zeleno',[(19.78,15.9,1.03),(19.78+.018*math.cos(a),15.9+.018*math.sin(a),1.034),(19.78+.034*math.cos(a),15.9+.034*math.sin(a),1.024)],.0032,6,glat=3)
+    cijev('zeleno',[(19.78,15.9,1.028),(19.783,15.902,1.052)],.0028,6)
+    for f_ in(0,2.094,4.189):cijev('platno',[(19.884+.008*math.cos(f_+t*1.9),17.35+.008*math.sin(f_+t*1.9),.91+.0125*t) for t in range(0,15)],.0078,7,glat=3)
+    okretno('celik',[(0,0),(.006,0),(.006,.004),(0,.005)],19.873,17.35,1.06,10,ry=-90)
+    # sjeverni zid: betonski kolut o kuki, a iznad gostiju dva velika okvira
+    uokviri('kr/3',18.9,18.9,1.95,.98,1.2,0);cijev('beton',[(18.9+.235*math.cos(2*PI*k/28),18.81,.72+.235*math.sin(2*PI*k/28)) for k in range(29)],.078,14);cijev('celik',[(18.9,18.9,.895),(18.9,18.79,.89),(18.9,18.77,.915)],.007,8)
+    uokviri('kr/5',13.85,18.9,2.35,1.7,1.1,0)
+    # južni zid: o publici, visoko iznad nje
+    for i,x in((6,12.55),(7,14.8),(8,17.0)):uokviri(f'kr/{i}',x,13.1,2.92,1.7,1.1,180,150)
+    uokviri('kr/9',9.1,14.15,1.95,.98,1.2,90)
+    figura(18.72,17.72,68,0,'prekrizene',cvor='gl0',**osoba(22,odj=['female_elegantsuit01','shoes03']));sudar(18.72,17.72,.22,cvor='gl0')
     # gumb
     kutija('bijelo',9.22,16.2,.65,.24,.5,1.3,rub=.008);sudar(9.1,15.9,9.4,16.5);okretno('mesing',[(0,0),(.085,0),(.085,.02),(0,.02)],9.34,16.2,1.1,24,ry=90);okretno('crveno',[(0,0),(.06,0),(.055,.035),(.035,.05),(0,.055)],9.36,16.2,1.1,24,ry=90,cvor='gumb',pivot=(9.36,16.2,1.1));zidna('nedirati',9.1,16.2,1.85,.9,.56,90,deb=.02,okvir='crveno',nu=3,nv=2);natpis('gumb',9.1,15.2,1.42,90,.4)
     for x in(11,13.6,16.2,18.6):snop((x,15.4,3.8),(x-.3,17.6,.9),130,52,'n');

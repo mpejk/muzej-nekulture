@@ -98,7 +98,7 @@ export const EN = {
 };
 
 export const IZVORI_EN = {
-  tekst: 'tportal, Index.hr, Telegram, N1 and HRT (September and October 2026), Tate, The Guardian, CNN, Diario AS, Philosophy and Literature.',
+  tekst: 'Parkett 48 (1996), Süddeutsche Zeitung (31 May 2012, via ORF), October (2016), Kulturpunkt (11 Feb 2015), HDLU (2013, 2022), The Guardian (31 Aug 2009), Il Mattino (2021), Vizkultura (28 Apr 2015). Translations by the museum.',
   zid: 'Ytong catalogue (Croatia, 2023), panel Y P 5/20, 50 mm thick',
   vic: 'Sumerian proverb collection; survey of the oldest jokes, University of Wolverhampton, 2008.',
   pompeji: 'Corpus Inscriptionum Latinarum IV, 4957.',

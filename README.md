@@ -22,7 +22,6 @@ Svako spremanje na granu `main` objavljuje mapu `stranica`.
 | Natpisi na zidovima | `studio/natpisi.mjs` i datoteke koje uvozi (`povijest.mjs`, `suvenirnica.mjs`, `uzvanici.mjs`…) |
 | Ulica iza tramvajskih prozora: lijevo nekultura, desno kultura | `studio/fasade.py`, `studio/fasade.mjs`, `studio/grad.mjs` |
 | Zvuk i govor | `studio/zvuci.py`, `studio/eleven.py` |
-| Deranje s balkona | `studio/ivana.py` |
 
 Natpis na zidu je slika, a govor je snimka. Kad se promijeni tekst, treba ponovno izraditi i jedno i drugo.
 
@@ -31,7 +30,6 @@ cd studio
 bash sve.sh B                      # ponovno izračuna svjetlo jedne sobe (Blender kao Python modul)
 python materijali.py               # prebaci sobe i teksture u stranica/
 node natpisi.mjs <fontovi> ../stranica/s '<dio imena>'
-python ivana.py bez                 # samo ako se mijenja dozivanje Ivane
 python eleven.py && python zvuci.py g && python zvuci.py spoji
 ```
 
