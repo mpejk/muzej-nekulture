@@ -5,17 +5,31 @@ from oidn import ocisti
 import sobe1
 try:import sobe2
 except ImportError:sobe2=None
-try:import sobe3
-except ImportError:sobe3=None
-IME={'P':'predvorje','U':'ulica','T':'tramvaj','K':'koncert','Z':'zgrada','B':'blagovaonica','S':'ured','R1':'lapidarij','R2':'rucnik','R3':'susjedi','H':'povijest','V':'otvorenje','G':'galerija','O':'ogledalo','C':'kafic'}
+import sobe3,sobe4
+IME={'P':'predvorje','U':'ulica','T':'tramvaj','K':'koncert','Z':'zgrada','B':'blagovaonica','S':'ured','R1':'lapidarij','R2':'rucnik','R3':'susjedi','H':'povijest','V':'otvorenje','G':'galerija','O':'ogledalo','L':'sutra','C':'kafic','W':'zahod','X':'vani'}
 def sagradi(k):
-    ociti();f=next(getattr(m,IME[k]) for m in(sobe1,sobe2,sobe3) if m and hasattr(m,IME[k]));f()
+    ociti();f=next(getattr(m,IME[k]) for m in(sobe1,sobe2,sobe3,sobe4) if m and hasattr(m,IME[k]))
+    if k[0]!='R':f()
+    else: # promjenjivi postav pisan je za y 0..7, a stoji četiri metra južnije
+        s0,v0=SOBE['R']['r'],[list(v) for v in VRATA];SOBE['R']['r']=[s0[0],s0[1]+4,s0[2],s0[3]+4]
+        for v in VRATA:
+            if v[0]=='y':v[1]+=4
+            else:v[2]+=4;v[3]+=4
+        f();SOBE['R']['r']=s0;VRATA[:]=v0
+        bpy.context.view_layer.update() # bez ovoga su matrice svjetala još jedinične, pa bi sva otišla u ishodište
+        for o in bpy.data.objects:
+            o.matrix_world=Matrix.Translation((0,-4,0))@o.matrix_world
+            if o.get('pivot'):p=list(o['pivot']);p[1]-=4;o['pivot']=p
+            if o.get('blic'):b=list(o['blic']);b[1]-=4;b[4]-=4;o['blic']=b
+        for q in SUD:
+            if 'r' in q:q['r'][1]-=4;q['r'][3]-=4
+            else:q['c'][1]-=4
     for o in bpy.data.objects:
         if o.type=='MESH' and o.data.materials and o.data.materials[0].name.startswith('m:staklo') and not o.data.materials[0].name.startswith('m:staklorub'):o.visible_shadow=o.visible_diffuse=o.visible_glossy=False;o['staklo']=1
 def postavke(s,d=4,den=False):
     S=bpy.context.scene;S.render.engine='CYCLES';S.cycles.device='CPU';S.cycles.samples=s;S.cycles.use_adaptive_sampling=False;S.cycles.max_bounces=d;S.cycles.diffuse_bounces=d;S.cycles.glossy_bounces=2;S.cycles.caustics_reflective=False;S.cycles.caustics_refractive=False;S.cycles.sample_clamp_indirect=6;S.cycles.use_denoising=den
     if not S.world:S.world=bpy.data.worlds.new('w')
-    S.world.use_nodes=True;S.world.node_tree.nodes['Background'].inputs[0].default_value=(0,0,0,1);return S
+    S.world.use_nodes=True;b_=S.world.node_tree.nodes['Background'];b_.inputs[0].default_value=(*NEBO[0],1) if NEBO else (0,0,0,1);b_.inputs[1].default_value=NEBO[1] if NEBO else 1;return S
 def spoji(L):
     """Spaja objekte u jedan; zadržava slojeve"""
     bpy.ops.object.select_all(action='DESELECT')
@@ -49,7 +63,7 @@ def ispeci(k,q=1):
     S.cycles.samples=[16,64,128][q];S.cycles.use_denoising=True;c=bpy.data.cameras.new('c');c.type='PANO';c.panorama_type='EQUIRECTANGULAR' if hasattr(c,'panorama_type') else None;co=bpy.data.objects.new('c',c);S.collection.objects.link(co);S.camera=co;x0,y0,x1,y1=SOBE[k[0]]['r'];co.location=PROBA.get(k,((x0+x1)/2,(y0+y1)/2,1.55));co.rotation_euler=(PI/2,0,0)
     S.render.resolution_x=256;S.render.resolution_y=128;S.render.image_settings.file_format='OPEN_EXR';S.render.filepath=f'{V}/izv/{k}_env.exr';os.makedirs(V+'/izv',exist_ok=True);bpy.ops.render.render(write_still=True);e=bpy.data.images.load(S.render.filepath);E=np.empty(256*128*4,np.float32);e.pixels.foreach_get(E);E=E.reshape(128,256,4)[...,:3]
     print(f'{k}: lm {t1-t0:.0f} s, vrhovi {t2-t1:.0f} s, panorama {time.time()-t2:.0f} s');izvezi(k,L,vx,[o for o in SVE if o['vrsta']=='em'] if False else EM(),A,E,tuple(co.location));bpy.data.objects.remove(co,do_unlink=True)
-PROBA={}
+PROBA={'X':(11,-9,2.2),'C':(11.2,1.2,1.55),'H':(23.2,7.6,1.55)}
 def EM():return [o for o in bpy.data.objects if o.get('vrsta')=='em']
 def zagladi(me,c,n=2):
     e=np.array([x.vertices[:] for x in me.edges]);d=np.bincount(e.ravel(),minlength=len(c)).astype(np.float32)[:,None]

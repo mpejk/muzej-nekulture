@@ -102,7 +102,7 @@ def ambijent():
         f=rng.uniform(2600,5200);c=rng.integers(0,2);z=zvono_(f,.3,((1,1,1),(1.62,.6,.7),(2.7,.3,.4)),.05);q=rng.uniform(.1,N);dod(X[c],q,z,rng.uniform(.015,.06));dod(X[1-c],q+.004,z,.014)
     sp('B',X+zid(s2(zam),1700)*.30);tik=np.zeros(n)
     for i in range(int(D)):dod(tik,i+.2,klik(1900 if i%2 else 2300,.03,.11))
-    neon=.010*np.sign(np.sin(2*np.pi*100*tt))+.004*np.sin(2*np.pi*400*tt);sp('S',zid(np.stack([neon,neon]),1800)+soba(.012)+np.stack([tik*.6,tik]));sp('H',soba(.02,260));sp('G',soba(.016,240)+np.stack([tik*.5,tik*.3]));sp('O',soba(.014,200)+.004*np.sin(2*np.pi*58.3*tt)*(1+.5*np.sin(2*np.pi*tt/N)))
+    neon=.010*np.sign(np.sin(2*np.pi*100*tt))+.004*np.sin(2*np.pi*400*tt);sp('S',zid(np.stack([neon,neon]),1800)+soba(.012)+np.stack([tik*.6,tik]));sp('H',soba(.02,260));sp('L',soba(.010,210));sp('G',soba(.016,240)+np.stack([tik*.5,tik*.3]));sp('O',soba(.014,200)+.004*np.sin(2*np.pi*58.3*tt)*(1+.5*np.sin(2*np.pi*tt/N)))
     v=np.zeros(n)
     for f,g in((110,.5),(165.2,.3),(220.7,.22),(277.9,.12)):v+=g*np.sin(2*np.pi*f*tt+np.sin(2*np.pi*tt/N*2+f))*(1+.5*np.sin(2*np.pi*tt/N*(1+int(f)%3)+f))
     sp('V',np.stack([v,np.roll(v,900)])*.022+soba(.010,300));vj=np.stack([filt(sum_(D),60,500)*(1+.7*np.sin(2*np.pi*tt/N*(2+c)+c)) for c in(0,1)]);sp('R1',vj*.03)
@@ -111,6 +111,11 @@ def ambijent():
     sp('R2',val+np.stack([gal,gal*.5]));vio=np.zeros(n);q=.3
     for i,s in enumerate(['G3','A3','H3','C4','D4','E4','F4','G4','F4','E4','F#4','D4','C4','H3','A#3','G3']):d=rng.uniform(.5,.72);dod(vio,q,gudalo(nota(s)*2**(rng.normal(0,.35)/12),d+.08,.011,.05,.06,5.),.6);q+=d+(.35 if i in(7,10) else 0)
     sp('R3',np.stack([filt(vio,200,1300)*.35,filt(vio,200,900)*.2])+soba(.010));sp('C',zid(s2(zam),3200)*.55+X*.5,1.);sp('gosti',s2(rms(filt(uc('zam1')[int(30*SR):][:int(20*SR)],150,8000),.1))*.9)
+    # zahod: kaplja, ventilator i vodokotlić koji se nikad ne umiri
+    vent=filt(sum_(D),90,420)*.035+.008*np.sin(2*np.pi*49.9*tt)+.005*np.sin(2*np.pi*124.*tt);kap=np.zeros(n)
+    for q in(.9,3.1,5.2,7.6,9.5,11.9,14.1,16.3):
+        if q<D-.5:d=.09;t=T(d);dod(kap,q,np.sin(2*np.pi*np.cumsum(620+2600*t/d)/SR)*np.exp(-t*46),.16);dod(kap,q+.07,np.sin(2*np.pi*np.cumsum(900+1900*t/d)/SR)*np.exp(-t*60),.05)
+    voda=filt(sum_(D),900,5200)*.006;sp('W',zid(np.stack([vent+voda+kap,vent+voda*.8+np.roll(kap,160)*.8]),5200))
     # glazba u liftu
     bp=.5;M=np.zeros(n+SR);N2=24*bp;ak=[('F3','A3','C4','E4'),('D3','F3','A3','C4'),('G3','A#3','D4','F4'),('C3','E3','G3','A#3')]
     ep=lambda f,d:sum(a*np.sin(2*np.pi*f*h*T(d))*np.exp(-T(d)*(2.2+h*1.4)) for h,a in((1,1),(2,.35),(3,.12),(7,.04)))
@@ -119,7 +124,7 @@ def ambijent():
     for i,(q,s,d) in enumerate([(0,'C5',1),(1.,'A4',.5),(1.5,'E5',1.5),(4,'D5',1),(5,'C5',.5),(5.5,'A4',1.5),(8,'A#4',1),(9,'D5',.5),(9.5,'F5',1.5),(12,'E5',1),(13,'D5',.5),(13.5,'A#4',1.5),(16,'C5',1),(17,'A4',.5),(17.5,'E5',1.5),(20,'D5',1),(21,'F5',.5),(21.5,'E5',2)]):dod(M,q*bp,rub(np.sin(2*np.pi*nota(s)*T(d*bp+.15)+.3*np.sin(2*np.pi*5*T(d*bp+.15)))*np.exp(-T(d*bp+.15)*1.6),.02,.1),.11)
     y=filt(M[:n],200,3600);P['a/lift']={'d':petlja_mp3('a/lift',np.stack([y,np.roll(y,300)])*.55,N2,pret=.02,stereo=True),'r':[]};zapis('a',P);print('ambijent',len(P))
 
-TITL=[('Mulen ruž','Moulin Rouge'),('Le petoman','Le Pétomane'),('Miksimus in lekto. Fateor, pekavimus, hospes. Si dices kvare? Nula matela fuit.','Miximus in lecto. Fateor, peccavimus, hospes. Si dices: quare? Nulla matella fuit.'),('pet a','5a'),('Pet a','5a'),('pet be','5b'),('Četiristo sedamnaest','417'),('četiristo sedamnaest','417'),('Dvije tisuće devetnaeste','2019.'),('He, mo, ro, idi','He-mo-ro-idi')]
+TITL=[('Mulen ruž','Moulin Rouge'),('Miksimus in lekto. Fateor, pekavimus, hospes. Si dices kvare? Nula matela fuit.','Miximus in lecto. Fateor, peccavimus, hospes. Si dices: quare? Nulla matella fuit.'),('pet a','5a'),('Pet a','5a'),('pet be','5b'),('Četiristo sedamnaest','417'),('četiristo sedamnaest','417'),('Dvije tisuće devetnaeste','2019.'),('He, mo, ro, idi','He-mo-ro-idi')]
 def t_(s):
     for a,b in TITL:s=s.replace(a+'.',b+('' if b[-1]=='.' else '.')).replace(a,b)
     return s
@@ -145,8 +150,6 @@ def bjeg():
     for q in(.2,.55,.9):dod(o,q,uzdah(.6,.3),1.)
     return rms(rub(o,.01,.3),.12)
 def oznaka(z):
-    global _IV
-    if z in('[ivana1]','[ivana2]'):return sf.read(f'{V2}/zv/{z[1:-1]}.wav')[0]
     return {'[tihomir]':tihomir,'[pretovar]':pretovar,'[izdah]':izdah,'[trzaj]':trzaj_,'[bjeg]':bjeg,'[lupa]':lambda:rms(lom(),.12),'[hrkanje]':lambda:rms(rub(rez(uc('hrk1'),.1,1.5) if rng.random()<.5 else rez(uc('hrk1'),8.4,9.9),.05,.2),.12),'[busilica]':busilica,'[lift-prdez]':lift_prdez,'[srk]':lambda:rms(rub(rez(uc('srk1'),.1,1.05)),.12),'[zvono-tel]':lambda:rms(telefon(),.09),'[pljesak]':lambda:rms(rub(rez(uc('plj2'),.2,5.6),.2,1.6),.11),'[smijeh]':lambda:sf.read(f'{V2}/zv/smijeh.wav')[0],'[prdez-kasalj]':lambda:(lambda a,b:(lambda o:(dod(o,0,a),dod(o,.62,b),o)[-1])(np.zeros(int(2.3*SR))))(rms(rez(uc('kas4'),.25,1.5),.12),rms(rub(rez(uc('prd4'),.1,1.2),.01,.2),.10)),'[marseljeza]':marseljeza,'[voda]':lambda:rms(rub(rez(uc('vod2'),4.7,8.6),.03,1.),.10)}[z]()
 def recenice(t,x):
     """Vrijeme svake rečenice: razmjerno duljini, pomaknuto na najbližu tišinu"""
@@ -176,9 +179,9 @@ def govor():
     for k,t in P['NADA'].items():pisi('n/'+k,[t])
     for id,s in P['SCENE'].items():
         L=[];R=[];t=.1;L.append(np.zeros(int(.1*SR)))
-        for g,tx,st in s['r']:
-            x=oznaka(g) if g[0]=='[' else cit(g,tx)
-            if g[0]!='[' and len(x)>9*SR:
+        for g,tx,st,*der in s['r']:
+            x=sf.read(f'{V2}/zv/{der[0]}.wav')[0] if der else oznaka(g) if g[0]=='[' else cit(g,tx)
+            if g[0]!='[' and not der and len(x)>9*SR:
                 R+=[[round(t+a,2),round(t+b,2),g,t_(q)] for a,b,q in recenice(tx,x)]
             else:R.append([round(t,2),round(t+len(x)/SR,2),g,t_(tx)])
             L+=[x,np.zeros(int(max(.05,st)*SR))];t+=len(x)/SR+max(.05,st)
@@ -256,10 +259,27 @@ def zbor():
         if r.random()<.16+.2*u:g*=1.5 # netko je bliže
         dod(O[0],t,x,g*np.cos(a)*1.3);dod(O[1],t,x,g*np.sin(a)*1.3);t+=max(.085,.62*(1-u)**1.5)*r.uniform(.6,1.4);i+=1
     X=jeka(O,1.1,.14);n0=int(KR*SR);X=X[:,:n0];X=X*np.linspace(.8,1.25,n0);X=np.tanh(X*1.5)/1.5;X[:,-int(.012*SR):]*=np.linspace(1,0,int(.012*SR));X*=.92/np.abs(X).max();n=int((KR+9)*SR);Y=np.zeros((2,n));Y[:,:n0]=X;R.append([KR,KR+.2,'rez','']);print('zbor',i+5,'glasova',round(n/SR,1),'s');zapis('z',{'zbor':{'d':mp3('zbor',Y,96,44100,True),'r':R}})
+def sutra():
+    """417 žaruljica: jedan trzaj za posjetiteljevu, pa sve gušće; kad se upale slova, vrati se tema s koncerta, ali u duru i mirno"""
+    import sys as _s;r=np.random.default_rng(417);O=np.zeros((2,int(38*SR)))
+    def st(t,x,g=1.,p=0.):a=(p+1)*np.pi/4;dod(O[0],t,x,g*np.cos(a)*1.3);dod(O[1],t,x,g*np.sin(a)*1.3)
+    zv=lambda f,d=1.6:zvono_(f,d,((1,1,1),(2.0,.35,.5),(3.01,.12,.3)),.55);LJ=['D4','F#4','A4','H4','D5','E5','F#5','A5','H5','D6','E6','F#6','A6']
+    st(.12,trzaj(nota('D4'),2.6,.75),1.1);st(.12,zv(nota('D5'),2.2),.16);st(.95,trzaj(nota('A4'),2.,.7),.5,.3);t=1.5
+    while t<9.0: # prvo jedna po jedna, zatim kiša
+        u=min(1,(t-1.5)/5.2);k=int(r.integers(0,4+int(u*9)));f=nota(LJ[min(k,12)]);p=r.uniform(-.9,.9);st(t,trzaj(f,1.3,.6) if r.random()<.6 else zv(f)*.34,(.34-.16*u)*r.uniform(.6,1.15),p);t+=max(.045,.46*(1-u)**1.5)*r.uniform(.55,1.4)
+    for s,q,g in(('D3',5.2,.2),('A3',5.6,.2),('F#4',6.1,.17),('D4',6.4,.17)):st(q,gudalo(nota(s),4.6,na=1.9,ot=1.2),g,{'D':-.3,'A':.3,'F':-.1}[s[0]])
+    b=.66;t=9.7;H=[('D3','A3','D4','F#4'),('A2','A3','C#4','E4'),('H2','F#3','D4','F#4'),('A2','A3','C#4','E4'),('G2','G3','H3','D4'),('D3','A3','D4','F#4'),('G2','H3','D4','G4'),('A2','A3','C#4','E4'),('D3','A3','D4','F#4')]
+    M=[[('F#5',0,1),('F#5',1,1.5),('G5',2.5,.5)],[('E5',0,1),('E5',1,1.9)],[('D5',0,1),('D5',1,1.5),('E5',2.5,.5)],[('C#5',0,1),('C#5',1,1.9)],[('H4',0,1),('H4',1,1.5),('C#5',2.5,.5)],[('D5',0,1),('F#5',1,1.9)],[('G5',0,1),('F#5',1,1),('E5',2,1)],[('E5',0,1.5),('C#5',1.5,1.4)],[('D5',0,5)]]
+    for i,(h,m) in enumerate(zip(H,M)):
+        kr=i==len(H)-1;[st(t,gudalo(nota(s),b*(7.5 if kr else 3.05),na=.3,ot=2.6 if kr else .3),.2,(-.35,-.1,.15,.35)[j]) for j,s in enumerate(h)];[st(t+q*b,trzaj(nota(h[0] if q==0 else h[1+q]),1.6,.7),.5 if q==0 else .3,-.2+q*.2) for q in((0,1,2) if not kr else (0,))]
+        for s,a_,d in m:st(t+a_*b,gudalo(nota(s),d*b*(1 if not kr else 1.4),na=.14,ot=.3),.3,.05);st(t+a_*b,zv(nota(s)*2),.055,.2)
+        t+=3*b
+    for q,s in((.0,'D5'),(.35,'F#5'),(.7,'A5'),(1.05,'D6'),(1.6,'F#6'),(2.5,'D6'),(3.6,'A6')):st(t-3*b+q*1.1,zv(nota(s),2.4),.09,r.uniform(-.7,.7))
+    t+=4.2*b+1.;X=jeka(O[:,:int(t*SR)],2.2,.24);X=X[:,:int((t+1.2)*SR)];X=np.tanh(X*1.3)/1.3;X[:,-int(2.2*SR):]*=np.linspace(1,0,int(2.2*SR));X*=.62/np.abs(X).max();zapis('l',{'sutra':{'d':mp3('sutra',X,96,44100,True),'r':[]}});print('sutra',round(X.shape[1]/SR,1),'s')
 def spoji():
     P={}
-    for q in'eakgz':
+    for q in'eakgzl':
         f=f'{V2}/zv/popis_{q}.json'
         if os.path.exists(f):P.update(json.load(open(f)))
     json.dump(P,open(IZ+'zvuk.json','w'),ensure_ascii=False,separators=(',',':'));v=sum(os.path.getsize(os.path.join(a,f)) for a,_,F in os.walk(IZ) for f in F);print(len(P),'snimaka',round(v/1e6,2),'MB')
-if __name__=='__main__':{'e':efekti,'a':ambijent,'k':koncert,'g':govor,'z':zbor,'spoji':spoji}[sys.argv[1]]()
+if __name__=='__main__':{'e':efekti,'a':ambijent,'k':koncert,'g':govor,'z':zbor,'l':sutra,'spoji':spoji}[sys.argv[1]]()

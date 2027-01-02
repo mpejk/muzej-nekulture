@@ -1,12 +1,13 @@
 // Posjetitelj br. 1: nadzorne kamere, zbor izgovora i zrcalo s ekranom iza stakla.
-// U pravom muzeju: prazna crna soba s teškom zavjesom na ulazu, poluprozirno ogledalo u ravnini zida s ekranom iza, zvučnici skriveni u zidovima i jedan reflektor na prigušivaču. Snimke se brišu na izlazu.
+// U pravom muzeju: prazna crna soba s teškom zavjesom na ulazu, poluprozirno ogledalo na dva krila u ravnini zida, s ekranom iza, zvučnici skriveni u zidovima i jedan reflektor na prigušivaču. Snimke se brišu na izlazu.
 // Ovdje: snimke nastaju iz samog prizora, ostaju u memoriji stranice i nestaju kad se ona zatvori.
 import { THREE, R, kadar, V, sobe, kljuc, lik, ja3, zrcalo, vidljivo, kadSpremna, SVJETLINA, predmet, stisni } from './svijet.js';
-import { SOBE } from './postav.js';
+import { SOBE, RED } from './postav.js';
 import { st, ja, scena, glas, sad, vrijeme } from './muzej.js';
+import { vrataO, otvoriO } from './sutra.js';
 
 // Kamere po prostorijama [x, y, z]; slika se s one koja posjetitelja vidi, a nije mu preblizu
-const KAMERE = { P: [[.35, .4, 3.3], [7.6, 6.6, 3.3]], U: [[.4, 21.5, 3.6], [8.6, 7.5, 3.6], [.4, 7.5, 3.6], [8.6, 21.5, 3.6]], T: [[19.6, 21.6, 2.65], [9.4, 21.6, 2.65]], K: [[20.5, 21.5, 3.6], [30.5, 21.5, 3.6]], Z: [[35.6, 13.4, 3.2], [31.4, 21.6, 3.2], [35.6, 21.6, 3.2]], B: [[35.6, 12.6, 3.0], [28.4, 7.4, 3.0]], S: [[28.4, .4, 3.0], [35.6, .4, 3.0], [35.6, 6.6, 3.0]], R: [[19.4, 6.6, 3.3], [27.6, .4, 3.3]], H: [[27.6, 12.6, 3.2], [18.4, 7.4, 3.2]], V: [[19.6, 18.6, 3.3], [9.4, 13.4, 3.3], [9.4, 18.6, 3.3]], G: [[9.4, 12.6, 3.3], [17.6, 7.4, 3.3]], C: [[14.6, 6.6, 3.1], [8.4, .4, 3.1]] };
+const KAMERE = { P: [[.35, .4, 3.3], [7.6, 6.6, 3.3]], U: [[.4, 21.5, 3.6], [8.6, 7.5, 3.6], [.4, 7.5, 3.6], [8.6, 21.5, 3.6]], T: [[19.6, 21.6, 2.65], [9.4, 21.6, 2.65]], K: [[20.5, 21.5, 3.6], [30.5, 21.5, 3.6]], Z: [[35.6, 13.4, 3.2], [31.4, 21.6, 3.2], [35.6, 21.6, 3.2]], B: [[35.6, 12.6, 3.0], [28.4, 7.4, 3.0]], S: [[28.4, .4, 3.0], [35.6, .4, 3.0], [35.6, 6.6, 3.0]], R: [[19.4, 2.6, 3.3], [27.6, -3.6, 3.3]], H: [[27.6, 12.6, 3.2], [18.4, 7.4, 3.2], [27.6, 3.4, 3.2], [19.4, 3.4, 3.2]], V: [[19.6, 18.6, 3.3], [9.4, 13.4, 3.3], [9.4, 18.6, 3.3]], G: [[9.4, 12.6, 3.3], [17.6, 7.4, 3.3]], C: [[14.6, 6.6, 3.1], [8.4, -3.6, 3.3], [8.4, 6.6, 3.1]], W: [[18.6, -3.7, 2.6], [15.3, -3.7, 2.6]] };
 // Što se vidi na snimci. Redoslijed je ujedno i prednost: prvih pet ide u zrcalo.
 const DJELA = {
   mjesto: ['Sjedili ste. Gospođa sa štapom je stajala.', 'You sat. The lady with the stick stood.'],
@@ -64,7 +65,7 @@ function snimi(q) {
   for (let i = 0; i < a.length; i += 4) { const y = (i >> 2) / W | 0, X = (i >> 2) % W, v = ((X / W - .5) ** 2 + (y / H - .5) ** 2) * .9; let m = (a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) * g; m = 255 * (1 - Math.exp(-m / 150)) * 1.16; m = (m - 118) * 1.12 + 118 + (Math.random() - .5) * 22; m *= (y % 3 ? 1 : .86) * (1 - v); a[i] = m * .94; a[i + 1] = m * 1.0; a[i + 2] = m * .97; } x.putImageData(im, 0, 0);
   const pg = z => { const t = V(q.x, q.y, z).project(ka); return [(t.x * .5 + .5) * W, (.5 - t.y * .5) * H]; }, [cx, vrh] = pg(1.86), [, dno] = pg(-.04), sir = Math.max(40, (dno - vrh) * .3); x.strokeStyle = '#ff3d14'; x.lineWidth = 3; const r = 16;
   for (const [X, Y, p, o] of [[cx - sir, vrh, 1, 1], [cx + sir, vrh, -1, 1], [cx - sir, Math.min(dno, H - 6), 1, -1], [cx + sir, Math.min(dno, H - 6), -1, -1]]) { x.beginPath(); x.moveTo(X + p * r, Y); x.lineTo(X, Y); x.lineTo(X, Y + o * r); x.stroke(); }
-  x.font = '600 17px ui-monospace, Menlo, Consolas, monospace'; x.fillStyle = '#000a'; x.fillRect(0, 0, W, 25); x.fillStyle = '#fff'; x.fillText(`KAM ${String('PUTKZBSRHVGOC'.indexOf(q.s) + 1).padStart(2, '0')}`, 10, 18); x.textAlign = 'right'; x.fillText(q.kad, W - 10, 18); q.c = c; snimke.set(q.id, q); return q;
+  x.font = '600 17px ui-monospace, Menlo, Consolas, monospace'; x.fillStyle = '#000a'; x.fillRect(0, 0, W, 25); x.fillStyle = '#fff'; x.fillText(`KAM ${String(RED.indexOf(q.s) + 1).padStart(2, '0')}`, 10, 18); x.textAlign = 'right'; x.fillText(q.kad, W - 10, 18); q.c = c; snimke.set(q.id, q); return q;
 }
 
 /* ---------- zid koji je cijelo vrijeme bio ogledalo ---------- */
@@ -75,7 +76,7 @@ kadSpremna('O', S => {
   // reflektor osvjetljava samo lice: sve izvan kruga ostaje crno kao zid
   mrak = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.7), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Vector2() }, r: { value: 0 }, j: { value: 0 } }, vertexShader: 'varying vec2 p;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xy;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'varying vec2 p;uniform vec2 c;uniform float r,j;void main(){vec2 d=(p-c)*vec2(1.12,p.y<c.y?.72:1.);gl_FragColor=vec4(0.,0.,0.,1.-j*(1.-smoothstep(r*.35,r,length(d))));}' }));
   mrak.onBeforeRender = (_, __, k) => mrak.material.uniforms.c.value.set((ja3.x + k.position.x) / 2, (1.6 + k.position.y) / 2);
-  for (const [o, y, n] of [[mrak, .116, 5], [staklo, .12, 6]]) { o.position.copy(V(17, y, 1.41)); o.rotation.y = Math.PI; o.renderOrder = n; o.visible = false; S.grupa.add(o); }
+  for (const [o, y, n] of [[mrak, 3.116, 5], [staklo, 3.12, 6]]) { o.position.copy(V(17, y, 1.41)); o.rotation.y = Math.PI; o.renderOrder = n; o.visible = false; S.grupa.add(o); }
 });
 const sred = (x, t, y, f, w = 1300) => { let a = f; do { x.font = x.font.replace(/[\d.]+px/, a + 'px'); a -= 2; } while (x.measureText(t).width > w && a > 20); x.fillText(t, 1.2 * PX, y); };
 function crtaj(t) {
@@ -85,22 +86,25 @@ function crtaj(t) {
   else if (B) { const g = new Date().getFullYear(); if (innerWidth < innerHeight) x.translate(0, -70); x.globalAlpha = B; x.font = '400 92px Marcellus'; sred(x, 'Nekulturan čovjek', 1268, 92, 1060); x.font = '500 40px "Hanken Grotesk"'; sred(x, `Zagreb, ${g}. Koža, kosti i izgovor.`, 1330, 40, 1060); x.globalAlpha = B * .7; x.font = '500 32px "Hanken Grotesk"'; sred(x, `Uncultured human being. Zagreb, ${g}. Skin, bones and an excuse.`, 1380, 32, 1060); }
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; T_.needsUpdate = true;
 }
-const dalj = () => Math.hypot(ja.x - 17, ja.y - 2.9);
+const dalj = () => Math.hypot(ja.x - 17, ja.y - 5.75);
 export const zborTece = () => !!tok && !tok.gotov;
 export function pustiZbor() { const S = sobe.O; if (!S?.spremna || zborTece()) return; glas.v?.stani(); st.zbor = true; otkriveno = false; L = popis(); for (const q of L) q.c ||= snimke.get(q.id)?.c; zadnji = ''; const moj = tok = { gotov: false }, gotovo = () => { moj.gotov = true; }; moj.h = scena('ogledalo', { snimka: 'zbor', poz: undefined, kanal: 'glas', kraj: gotovo, prekid: gotovo }); }
-let prvo = true, ceka = 0, svj = .5;
+let prvo = true, ceka = 0, svj = .5, ceka2 = 0;
 /** svaki kadar, prije crtanja */
 export function liceKadar(dt) {
   if (prvo) { prvo = false; st.naZapis = biljezi; }
   const S = sobe.O; if (!S?.spremna || !staklo) return;
   // snimke nastaju jedna po jedna dok se gledaju portreti (ili čim se uđe ovamo)
   if ((ja.soba === 'G' || ja.soba === 'O') && (ceka -= dt) < 0) { const q = popis().find(q => !snimke.has(q.id) && sobe[q.k]?.spremna); if (q) { try { snimi(q) || snimke.set(q.id, q); } catch (e) { console.warn('snimka', q.id, e); snimke.set(q.id, q); } ceka = ja.soba === 'O' ? .05 : 1.1; const i = L.find(z => z.id === q.id); if (i) { i.c = q.c; zadnji = ''; } } else ceka = 2; }
-  if (ja.soba !== 'O') { if (zborTece()) { tok.h.stani(.4); otkriveno = true; } staklo.visible = mrak.visible = zrcalo.visible = false; svj = S.uSoba.value = .5; for (const k in lik) if (lik[k].userData.sj) lik[k].userData.sj.value = 1; return; }
+  if (ja.soba !== 'O') { ceka2 = 0; if (zborTece()) { tok.h.stani(.4); otkriveno = true; } staklo.visible = mrak.visible = zrcalo.visible = false; svj = S.uSoba.value = .5; for (const k in lik) if (lik[k].userData.sj) lik[k].userData.sj.value = 1; return; }
   if (!st.zbor && !glas.h && (dalj() < 1.5 || (!glas.v && dalj() < 3.2))) pustiZbor();
   let c = .5, p = otkriveno ? 1 : 0;
   if (zborTece()) { const t = Math.max(0, tok.h.sat()); crtaj(t); c = t < KR ? .5 - .44 * stisni(t / 5, 0, 1) : .05; if (t < KR) tok.h.glasnoca(stisni(1.35 - dalj() * .18, .45, 1.15), .25); p = stisni((t - OTKRIJ) / 6, 0, 1); if (t > KR + 8.6) otkriveno = true; }
   else if (otkriveno) { c = .42; if (tok) crtaj(1e3); }
-  svj += (c - svj) * Math.min(1, dt * (zborTece() ? 3 : 1)); S.uSoba.value = svj; const g = p * p * (3 - 2 * p), U = mrak.material.uniforms; zrcalo.visible = mrak.visible = p > 0; U.j.value = stisni(p * 2.2, 0, 1); U.r.value = .2 + g * .95;
+  // tko je pročitao što je, vidi i ono iza sebe: odraz izblijedi, a ogledalo se otvori
+  if (otkriveno && !vrataO.cilj && !document.querySelector('.prozor:not([hidden])') && (ceka2 += dt) > 9) otvoriO();
+  if (vrataO.cilj) { p *= 1 - vrataO.blijedi; c = .5 - .25 * vrataO.blijedi; staklo.material.color.setScalar(.4 * (1 - vrataO.blijedi)); } else staklo.material.color.setScalar(.4);
+  svj += (c - svj) * Math.min(1, dt * (zborTece() ? 3 : 1)); S.uSoba.value = svj; const g = p * p * (3 - 2 * p), U = mrak.material.uniforms; zrcalo.visible = mrak.visible = p > 0; if (vrataO.blijedi === 1) staklo.visible = false; U.j.value = stisni(p * 2.2, 0, 1); U.r.value = .2 + g * .95;
   for (const k in lik) if (lik[k].userData.sj) lik[k].userData.sj.value = 1.9 / Math.max(.04, svj);
 }
 /* ---------- kupole kamera u kutovima ---------- */

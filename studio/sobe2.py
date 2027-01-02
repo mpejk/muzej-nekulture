@@ -242,7 +242,7 @@ def blagovaonica():
     for i in range(3):okretno('porculan',[(0,.0),(.12,0),(.16,.02),(.155,.024),(.11,.006),(0,.006)],28.5,10.75,.9+i*.012,26)
     okretno('celik',[(0,0),(.16,0),(.17,.1),(.0,.1)],28.5,11.95,.9,26);okretno('celik',[(.165,.1),(.15,.17),(.08,.22),(0,.235)],28.5,11.95,.9,26);natpis('svedski',28.1,9.62,1.42,90,.38);model('boombox',28.45,9.1,0,0,1) if False else None
     for y,w in((8.3,.9),):zidna('tanjur_plakat',28.1,y,1.7,.9,1.2,90,deb=.03,okvir='zlato',nu=3,nv=4)
-    natpis('mrtva',28.1,9.05,1.42,90,.36);zidna('seljacina',28.1,11.3,2.5,3.1,.72,90,deb=0,nu=2,nv=1,cvor='neon2');povrsina((28.22,11.3,2.5),(30.2,11.3,1.6),95,2.9,.5,(1,.16,.06));natpis('seljacina',28.1,12.64,1.42,90,.38);foto(30.6,11.9);slikan('slB',29.78,11.6,0,32.3,11.9,['na_sebe','biceps','slijeze'],1)
+    natpis('mrtva',28.1,9.05,1.42,90,.36);zidna('seljacina',28.1,11.3,2.5,3.1,.72,90,deb=0,nu=2,nv=1,cvor='neon2');povrsina((28.22,11.3,2.5),(30.2,11.3,1.6),95,2.9,.5,(1,.16,.06));natpis('seljacina',28.1,12.64,1.42,90,.38);slikan('slB',29.78,11.6,0,32.3,11.9,['na_sebe','biceps','slijeze'],1)
     # svjetla
     for x in(31.9,33.7):model('Chandelier_02',x,10.2,2.45,0,1,tri=7000);tocka((x,10.2,2.35),60,.22,'t');[svjetlotijelo('#ffdca6',3,[(0,-.045),(.035,0),(0,.045)],x+.27*math.cos(a),10.2+.27*math.sin(a),2.86,8) for a in(0,1.05,2.1,3.14,4.19,5.24)]
     snop((29.9,11.3,3.2),(28.5,11.3,.9),70,44,'t');snop((30.0,8.4,3.2),(28.1,8.5,1.6),60,46,'t');snop((34.2,8.6,3.2),(35.9,9.0,1.4),34,30,'t');snop((31.8,8.5,3.2),(32.4,9.8,.8),60,60,'n');snop((32.4,12.4,3.2),(33,11,.8),60,60,'n')
@@ -264,7 +264,7 @@ def ured():
     for xx in(31.35,32.05,32.75,33.45):
         T=TR(xx,6.6,0,0);n0=len(SVE);kutija('plavo',0,0,.45,.46,.44,.04,rub=.018);kutija('plavo',0,.22,.75,.46,.04,.4,rub=.018,rx=-9);cijev('celik',[(-.2,-.15,0),(-.2,-.15,.43),(-.2,.2,.43),(-.2,.24,0)],.012,8);cijev('celik',[(.2,-.15,0),(.2,-.15,.43),(.2,.2,.43),(.2,.24,0)],.012,8)
         for o in SVE[n0:]:o.matrix_world=T@o.matrix_world
-    sudar(31.05,6.1,33.75,7);figura(32.75,6.62,0,.0,'s_spava',spol=1,dob=.99,tez=.45,vis=.42,kosa='short04',odj=['male_elegantsuit01','shoes02']);figura(31.35,6.62,0,.0,'s_mobitel',**osoba(6));natpis('cekaonica',30.75,6.9,1.42,0,.42)
+    sudar(31.05,6.1,33.75,7);figura(32.75,6.62,0,.0,'s_spava',spol=1,dob=.99,tez=.45,vis=.42,kosa='short04',odj=['male_elegantsuit01','shoes02']);figura(31.35,6.62,0,.0,'s_mobitel',**osoba(6));natpis('cekaonica',30.75,6.9,1.42,0,.42);slova('DOĐITE SUTRA',32.5,6.9,2.42,.34,0);slova('COME BACK TOMORROW',32.5,6.9,2.12,.13,0);snop((32.5,4.9,3.2),(32.5,6.9,2.3),70,60,'t')
     # ormar s predmetima koji čekaju duže od svih
     kutija('tamnicelik',30.02,6.72,.68,.5,.46,1.36,rub=.008)
     for q in range(4):kutija('celik',30.02,6.485,.2+q*.33,.46,.012,.3,rub=.004);kutija('crno',30.02,6.474,.26+q*.33,.14,.014,.025,rub=.003)
@@ -294,7 +294,7 @@ def ured():
     kutija0('mramor',29.44,4.54,0,29.84,5.0,.42,rub=.01);zn=D(40);nn_=Vector((math.sin(zn),0,math.cos(zn)));vv=Vector((-math.cos(zn),0,math.sin(zn)));c_=Vector((29.66,4.77,.62));kutija('mramor',c_.x,c_.y,c_.z-.03,.42,.56,.06,0,rub=.008,ry=40,vrsta='vx');kutija0('mramor',29.46,4.6,.4,29.62,4.94,.66,rub=.006);o_=c_+nn_*.004;uu=Vector((0,.52,0));ploha(None,o_-uu/2-vv*.19,uu,vv*.38,'vx',3,3,slika='ploca')
     sudar(28.1,4.45,30.28,5.99)
     natpis('postolje',28.1,4.12,1.5,90,.42)
-    foto(31.3,4.35);slikan('slS',28.95,5.3,.72,32.1,4.1,['biceps','pobjeda','prekrizene'],2)
+    slikan('slS',28.95,5.3,.72,32.1,4.1,['biceps','pobjeda','prekrizene'],2)
     for x,yy in((30.3,3.6),(33.2,3.6),(32.0,5.6),(34.8,5.0)):svijetli('#f4f8ff',2.4,(x-.6,yy+.16,3.385),(1.2,0,0),(0,-.32,0));povrsina((x,yy,3.34),(x,yy,0),52,1.2,.3,'h')
     snop((30.2,3.5,3.2),(28.5,3.4,1.1),60,26,'t');snop((31.0,4.7,3.2),(28.95,5.2,1.3),85,36,'t');snop((34.1,4.5,3.2),(35.65,4.5,1.15),40,30,'t');snop((34.3,2.6,3.2),(35.8,2.3,1.5),40,30,'t');snop((32.3,2.4,3.2),(32.3,.5,1.4),45,40,'t',tijelo=False);tocka((32.3,.5,2.45),14,.1,'n')
 M['staklo']=dict(b='#dfeaea',h=.03);M['staklorub']=dict(b='#9fb3b0',h=.2);M['plavaku']=dict(b='#3f78c9',h=.7)

@@ -114,11 +114,11 @@ def sluzbenica(u):
     G=J['hand_l_vrh']+Vector((0,-.045,.0));cijev([G+Vector((0,0,-.045)),G+Vector((0,0,-.044)),G+Vector((0,0,.045))],.038,mat('#d6cdb8',.25),32);prsten(G+Vector((.045,0,0)),.024,.006,mat('#d6cdb8',.25));cijev([G+Vector((0,0,.0451)),G+Vector((0,0,.0455))],.034,mat('#1c0e07',.15),32)
     pozadina(c,'#0e1213','#2c3a36');svjetla(c);slikaj('sluzbenica',c,1.6,.28,.03,(.0,0,-.155),u)
 def strucnjak(u):
-    b,r,d,J=osoba({'upperarm_r':(-.35,-.5,-.8),'lowerarm_r':(-.05,-.5,1),'hand_r':(.03,-.15,1),'upperarm_l':(.25,-.35,-1),'lowerarm_l':(-.35,-.95,.35),'hand_l':(-.3,-.8,.3),'uv_p':68,'head':(.05,.1,1)},'#3b2c16','#3a2a1c',spol=1,dob=.55,tez=.6,mis=.4,koza='young_caucasian_male',kosa='short02',obrve='eyebrow002',odj=['male_elegantsuit01'],crte={'nose/nose-point-up':.5},izraz=iz(mouth_corner_puller=.7,eyebrows_up=.9,eye_slit=.7,mouth_open=.15))
+    b,r,d,J=osoba({'upperarm_r':(-.3,-.42,-1),'lowerarm_r':(.55,-.72,.78),'hand_r':(.9,-.35,.4),'upperarm_l':(.34,-.42,-1),'lowerarm_l':(-.3,-.8,.62),'hand_l':(-.15,-.35,.95),'uv_p':68,'head':(-.1,.06,1)},'#3b2c16','#3a2a1c',spol=1,dob=.55,tez=.6,mis=.4,koza='young_caucasian_male',kosa='short02',obrve='eyebrow002',odj=['male_elegantsuit01'],crte={'nose/nose-point-up':.5},izraz=iz(eyebrows_down=1,eye_slit=.35,mouth_open=.85,mouth_elevation=.5,nose_compression=.6))
     p=r.pose.bones
     for i in('01','02','03'):q=p[f'index_{i}_r'];q.rotation_euler=(0,0,0)
     bpy.context.view_layer.update();c=J['head']+Vector((0,-.05,.08));ovratnik(J['neck_01']+Vector((0,-.025,.03)),.064,.15,30,.03)
-    H=J['hand_l_vrh']+Vector((-.01,-.035,.03));kutija(H,(.074,.009,.15),mat('#101012',.2),(-28,0,8));kutija(H+Vector((0,-.0062,.0)),(.066,.003,.136),mat('#2a3038',.3,0,.5),(-28,0,8),.001);R=Euler((math.radians(-28),0,math.radians(8))).to_matrix();ob([H+R@Vector(q) for q in((-.017,-.0085,.022),(-.017,-.0085,-.022),(.022,-.0085,0))],[(0,1,2)],mat('#ff2a1a',.5,0,2.2),False)
+    H=J['hand_l_vrh']+Vector((.0,-.028,.072));kutija(H,(.074,.009,.15),mat('#101012',.2),(-8,0,-10));kutija(H+Vector((0,-.0062,.0)),(.066,.003,.136),mat('#8fa6b8',.3,0,.9),(-8,0,-10),.001);R=Euler((math.radians(-8),0,math.radians(-10))).to_matrix();ob([H+R@Vector(q) for q in((-.017,-.0085,.022),(-.017,-.0085,-.022),(.022,-.0085,0))],[(0,1,2)],mat('#ff2a1a',.5,0,2.2),False)
     for k in range(18):a=math.pi+.55+k/17*(math.pi-1.1);o=J['neck_01']+Vector((.15*math.cos(a),-.06+.11*math.sin(a),-.045+.11*math.sin(a)));prsten(o,.0125,.0032,ZL(),Vector((1,0,0)) if k%2 else Vector((0,.7,.7)),Vector((0,.5,.86)),24,8)
     pozadina(c,'#14100a','#4a3517');svjetla(c);slikaj('strucnjak',c,1.62,.26,.0,(-.02,0,-.12),u)
 def pusacica(u):
@@ -140,11 +140,33 @@ def gost(u):
         else:kutija(T(0,.105),(.022,.003,.11),M,(0,math.degrees(math.atan(nag)),0),.002)
     pribor(J['hand_r']*.35+J['hand_r_vrh']*.65,True,-.1);pribor(J['hand_l']*.35+J['hand_l_vrh']*.65,False,.12);pozadina(c,'#150d0a','#472014');svjetla(c);slikaj('gost',c,1.75,.22,.03,(-.02,0,-.15),u)
 def majka(u):
-    b,r,d,J=osoba({'upperarm_r':(-.25,-.4,-1),'lowerarm_r':(.45,-.9,-.35),'hand_r':(.5,-.6,-.5),'upperarm_l':(.2,-.35,-1),'lowerarm_l':(-.2,-.95,-.3),'hand_l':(-.2,-.6,-.6),'head':(.22,-.16,1),'neck_01':(.08,-.18,1)},'#2f4a3a','#7a4a22',spol=0,dob=.58,tez=.6,koza='middleage_caucasian_female',kosa='long01',obrve='eyebrow010',odj=['female_elegantsuit01'],izraz=iz(mouth_corner_puller=.5,eyebrows_inner_up=.9,eye_slit=.6))
-    c=J['head']+Vector((0,-.05,.08));ovratnik(J['neck_01']+Vector((0,-.025,.03)),.06,.125,26,.026)
-    b2,r2,d2,J2=osoba({'upperarm_r':(-.35,-.6,-.6),'lowerarm_r':(.15,-.6,.9),'hand_r':(.15,-.3,1),'uv_p':60,'head':(.1,-.02,1)},'#a8432c','#5a3a1e',spol=1,dob=.09,tez=.62,vis=.3,koza='young_caucasian_male',kosa='short03',obrve='eyebrow001',odj=['male_casualsuit05'],izraz=iz(mouth_corner_puller=1,eyebrows_down=.5))
-    po=Vector((c.x-.14,c.y-.22,c.z-.37))-J2['head'];[setattr(o,'location',o.location+po) for o in(r2,) ];bpy.context.view_layer.update();H=J2['hand_r_vrh']+po+Vector((.02,-.02,.05));cr=mat('#101113',.25);kutija(H+Vector((0,0,.03)),(.13,.05,.085),cr,(0,6,-12),.02);kutija(H+Vector((-.005,-.026,.03)),(.112,.004,.068),mat('#dfe9ee',.03,1),(0,6,-12),.008);cijev([H+Vector((.05,0,0)),H+Vector((.085,.01,-.04)),H+Vector((.09,.02,-.06))],.008,mat('#b0261d',.5),8,False,4)
-    pozadina(c,'#0e1316','#2c3c44');svjetla(c,88);slikaj('majka',c,1.62,.08,.03,(-.055,0,-.135),u)
+    """Gleda u mobitel i smješka se; djeteta nema na slici, ali je po slici crtalo (sarano)"""
+    b,r,d,J=osoba({'upperarm_r':(-.42,-.5,-.8),'lowerarm_r':(-.1,-.75,.85),'hand_r':(.05,-.35,.95),'uv_p':66,'upperarm_l':(.3,-.2,-1),'lowerarm_l':(-.5,-.9,-.35),'hand_l':(-.6,-.6,-.3),'head':(-.16,-.1,1),'neck_01':(-.04,-.14,1)},'#2f4a3a','#c08a3c',spol=0,dob=.58,tez=.6,koza='middleage_caucasian_female',kosa='ponytail01',obrve='eyebrow010',odj=['female_elegantsuit01'],izraz=iz(mouth_corner_puller=.9,eyebrows_up=.6,eye_slit=.5))
+    c=J['head']+Vector((0,-.05,.08));ovratnik(J['neck_01']+Vector((0,-.025,.03)),.06,.125,26,.026);zl=ZL();[prsten(J['head']+Vector((s_*.074,-.035,-.03)),.024,.0026,zl,ey=Vector((0,.3,.95)),nr=8) for s_ in(-1,1)]
+    H=J['hand_r_vrh']+Vector((.004,-.022,.055));R=(-4,0,24);M3=Euler([math.radians(a) for a in R]).to_matrix();kutija(H,(.074,.009,.152),mat('#d9a5a0',.25,.2),R);[cijev([H+M3@Vector((-.021+.0,-.0045,.055-i*.026)),H+M3@Vector((-.021,-.0075,.055-i*.026))],.0095,mat('#0c0c0e',.1),20) for i in(0,1)]
+    l=bpy.data.lights.new('e','AREA');l.energy=1.6;l.size=.12;l.color=(.7,.85,1);o=bpy.data.objects.new('e',l);bpy.context.scene.collection.objects.link(o);o.location=H+Vector((.03,.03,.02));o.rotation_euler=(c-o.location).to_track_quat('-Z','Y').to_euler()
+    pozadina(c,'#0e1316','#2c3c44');svjetla(c,88);slikaj('majka',c,1.62,.08,.03,(-.03,0,-.135),u)
+def sarano(a):
+    """dječje črčkarije flomasterom preko gotove slike: brkovi, naočale, sunce, auto i dijete na krovu"""
+    from PIL import Image,ImageDraw,ImageFilter
+    K=3;W,H=a.size;q=random.Random(5);o=a.convert('RGB').resize((W*K,H*K),3)
+    def crta(T,b,w=7,zatv=False,pr=.9):
+        nonlocal o
+        T=[Vector((x,y,0)) for x,y in T];T=T+[T[0]] if zatv else T;P=[];N=len(T);f1,f2=q.random()*9,q.random()*9
+        for i in range(N-1):
+            A,B,C,D=(T[min(N-1,max(0,i+j))] for j in(-1,0,1,2))
+            for j in range(24):t=j/24;v=.5*((2*B)+(C-A)*t+(2*A-5*B+4*C-D)*t*t+(3*B-A-3*C+D)*t**3);e=(i+t)*2.2;P.append(((v.x+1.6*math.sin(e*2.1+f1))*K,(v.y+1.6*math.sin(e*1.7+f2))*K))
+        P.append((T[-1].x*K,T[-1].y*K));m=Image.new('L',o.size,0);dr=ImageDraw.Draw(m);r=w*K/2;dr.line(P,fill=int(255*pr),width=int(w*K),joint='curve');[dr.ellipse((x-r,y-r,x+r,y+r),fill=int(255*pr)) for x,y in P[::3]];o=Image.composite(Image.new('RGB',o.size,b),o,m.filter(ImageFilter.GaussianBlur(1.2)))
+    krug=lambda x,y,r,n=12,z=1.08:[(x+r*math.cos(2*math.pi*i/n*z-1.2)*(1+.06*q.uniform(-1,1)),y+r*math.sin(2*math.pi*i/n*z-1.2)*(1+.06*q.uniform(-1,1))) for i in range(n+1)]
+    cr,pl,zu,ze,bi='#16161c','#2f6fe0','#f4c81e','#3fa83c','#f2efe6'
+    crta(krug(372,394,31),cr,8);crta(krug(441,384,32),cr,8);crta([(403,390),(410,387)],cr,8);crta([(473,379),(494,368)],cr,8);crta([(341,394),(325,392)],cr,8) # naočale
+    crta([(414,456),(397,449),(374,458),(352,452),(342,436),(352,430)],cr,9);crta([(417,456),(436,446),(458,452),(480,441),(487,424),(476,420)],cr,9) # brkovi
+    crta(krug(650,92,44),zu,9);[crta([(650+60*math.cos(a),92+60*math.sin(a)),(650+(84+q.uniform(-8,12))*math.cos(a+.06),92+(84+q.uniform(-8,12))*math.sin(a+.06))],zu,9) for a in(.15+i*.63 for i in range(10))]
+    crta([(70,262),(64,222),(108,214),(134,172),(222,168),(252,210),(296,220),(298,262),(70,264)],'#e23a2c',9);crta([(122,212),(142,184),(172,182),(174,212),(122,213)],bi,6);crta([(190,212),(188,182),(216,182),(236,210),(190,212)],bi,6);crta(krug(120,266,21),bi,9);crta(krug(246,266,21),bi,9);crta([(262,236),(284,238)],zu,8)
+    crta(krug(178,76,15),bi,7);crta([(178,93),(180,136)],bi,7);crta([(179,106),(160,92),(148,70)],bi,7);crta([(179,106),(198,94),(212,74)],bi,7);crta([(180,136),(164,166)],bi,7);crta([(180,136),(198,164)],bi,7);crta([(171,78),(178,84),(186,78)],bi,4) # Leon na krovu
+    for T in([(566,842),(568,892),(594,890)],[(632,842),(608,844),(610,892),(636,889)],[(609,866),(628,865)],krug(664,867,21)[:13],[(696,892),(694,844),(722,890),(722,842)]):crta(T,pl,10)
+    crta([(96,560),(72,590),(100,604),(66,636),(98,650),(78,676)],ze,8) # i mobitel
+    return o.resize((W,H),1)
 def karo(a,b):
     m=bpy.data.materials.new('karo');m.use_nodes=True;t=m.node_tree;B=t.nodes['Principled BSDF'];B.inputs['Roughness'].default_value=.9;g=t.nodes.new('ShaderNodeNewGeometry');x=t.nodes.new('ShaderNodeSeparateXYZ');t.links.new(g.outputs['Position'],x.inputs[0]);S=[]
     for k in(0,1):
@@ -204,7 +226,7 @@ def ulje(ime):
             for _ in range(l):t=MC(th,(y,x),order=0,mode='nearest');x+=z*np.cos(t);y+=z*np.sin(t);s+=MC(N,(y,x),order=1,mode='reflect')
         return s/s.std()
     s=lic(N,11);o=np.stack([MC(o[...,c],(Y+1.3*np.sin(th)*s,X+1.3*np.cos(th)*s),order=1,mode='reflect') for c in range(3)],-1);re=G(s,.7);li=(np.roll(re,1,0)-np.roll(re,-1,0))*.5+(np.roll(re,1,1)-np.roll(re,-1,1))*.5;o=o*(1+.035*s[...,None]*(1-.5*det))+.022*li[...,None]*(.35+o.mean(-1,keepdims=True))
-    o=o if dim is None else o+(np.array([.80,.80,.84])-o)*dim*(1+.10*s[...,None]);o=np.clip(o,0,1);o=o**1.04*np.array([1.03,.97,.86])+np.array([.016,.010,.004]);pl=(np.sin(X*np.pi/1.9)*np.sin(Y*np.pi/1.9))*.010;o+=pl[...,None]*(.4+o);r=np.hypot((X/W-.5)*1.05,(Y/H-.47));o*=(1-.4*np.clip((r-.38)/.4,0,1)**1.5)[...,None];o=o[PD:-PD,PD:-PD];Image.fromarray((np.clip(o,0,1)*255).astype(np.uint8)).save(f'{V2}/port/{ime}_u.png');Image.open(f'{V2}/port/{ime}_u.png').save(os.path.join(IZ,'../tanjur_plakat.webp') if ime=='mrtva' else IZ+ime+'.webp',quality=84,method=6)
+    o=o if dim is None else o+(np.array([.80,.80,.84])-o)*dim*(1+.10*s[...,None]);o=np.clip(o,0,1);o=o**1.04*np.array([1.03,.97,.86])+np.array([.016,.010,.004]);pl=(np.sin(X*np.pi/1.9)*np.sin(Y*np.pi/1.9))*.010;o+=pl[...,None]*(.4+o);r=np.hypot((X/W-.5)*1.05,(Y/H-.47));o*=(1-.4*np.clip((r-.38)/.4,0,1)**1.5)[...,None];o=o[PD:-PD,PD:-PD];gotovo=Image.fromarray((np.clip(o,0,1)*255).astype(np.uint8));gotovo=sarano(gotovo) if ime=='majka' else gotovo;gotovo.save(f'{V2}/port/{ime}_u.png');Image.open(f'{V2}/port/{ime}_u.png').save(os.path.join(IZ,'../tanjur_plakat.webp') if ime=='mrtva' else IZ+ime+'.webp',quality=84,method=6)
 if __name__=='__main__':
     u=int(sys.argv[2]) if len(sys.argv)>2 else 96
     for ime in sys.argv[1].split(','):

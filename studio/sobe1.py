@@ -65,12 +65,12 @@ def prozor(x,y,z,w,h,st,sv=None,gl='W'):
     G=x+st*.03;(svijetli('#ffca7d',sv,(G,y-st*w/2,z-h/2),(0,st*w,0),(0,0,h)) if sv else kutija('tamnostaklo',x+st*.015,y,z,.03,w,h,rub=0))
     for s in(-1,1):kutija('vapno',x+st*.05,y+s*(w/2+.06),z,.1,.13,h+.14)
     kutija('vapno',x+st*.06,y,z+h/2+.09,.14,w+.36,.16,rub=.015);kutija('vapno',x+st*.09,y,z-h/2-.06,.2,w+.42,.09,rub=.012)
-    kutija('bijelo',x+st*.045,y,z,.04,.05,h);kutija('bijelo',x+st*.045,y,z+h*.18,.04,w,.05)
-def drek(x,y,z=0,s=1,rz=0,mat='bronca',cvor=None):
-    bm=bmesh.new();N=150;T=[]
+    kutija('bijelo',x+st*.045,y,z,.04,.05,h)  # dvokrilno, bez vodoravne prečke
+def drek(x,y,z=0,s=1,rz=0,mat='bronca',cvor=None,N=150,st=12):
+    bm=bmesh.new();T=[]
     for i in range(N+1):
         t=i/N;a=t*2*PI*2.7;r=.062*(1-t)**.72;T.append(Vector((r*math.cos(a),r*math.sin(a),.02+.088*t**1.05)))
-    o=cijev(mat,T,lambda t:max(.003,.0235*(1-t**3.2)**.5*(1+.07*math.sin(t*70))*(1-max(0,1-t/.034)**2)**.5),12,cvor=cvor,pivot=(x,y,z));o.matrix_world=TR(x,y,z,rz,0,0,s);return o
+    o=cijev(mat,T,lambda t:max(.003,.0235*(1-t**3.2)**.5*(1+.07*math.sin(t*70))*(1-max(0,1-t/.034)**2)**.5),st,cvor=cvor,pivot=(x,y,z));o.matrix_world=TR(x,y,z,rz,0,0,s);return o
 def drekmali(x,y,cvor):
     """Mali, u prirodnoj veličini: tri nepravilna komada, zašiljena i ispucana"""
     from mathutils import noise
@@ -194,9 +194,6 @@ def kanta(x,y):
         d=b-a;m=(a+b)/2;lanac(m.x,m.y,m.z,math.degrees(math.atan2(d.z,d.x)),90*(i%2),d.length*.95)
     cijev('celik',[(x-.335,y-.028,.7),(x-.335,y-.028,.76),(x-.335,y-.014,.782),(x-.335,y+.014,.782),(x-.335,y+.028,.76),(x-.335,y+.028,.7)],.0065,10,glat=3);kutija('mesing',x-.337,y,.665,.034,.088,.078,rub=.01,vrsta='vx');okretno('tamnozeljezo',[(0,0),(.009,0),(.009,.002),(0,.002)],x-.3545,y,.662,12,ry=-90)
     a=Vector((-.06,0,.43)).normalized();o=Vector((x-.262,y+.16,.33));ploha(None,o,(0,-.32,0),Vector((-.022,0,.22)),'vx',2,2,slika='kanta')
-def foto(x,y):
-    """Oznaka na podu: odavde se slika"""
-    ploha(None,(x-.3,y-.3,.007),(.6,0,0),(0,.6,0),'vx',1,1,slika='foto')
 def romobil(x,y,rz,pad=0):
     T=TR(x,y,0,rz,pad,0);n0=len(SVE)
     for px in(-.44,.44):
@@ -252,7 +249,7 @@ def ulica():
     for y in(14.35,16.25):kutija('crveno',1.02,y,3.4,.2,.5,.2,vrsta='vx');model('potted_plant_04',1.02,y,3.42,y*40,2.2,samo=['plant'],tri=2500)
     natpis('ivana',2.3,16.6,rz=60,stalak=True);sudar(2.3,16.6,.13)
     # auto
-    auto(5.95,9.15);sudar(4.1,8.08,8.25,10.22);natpis('auto',8.9,7.6,1.42,270,.42)
+    auto(5.95,9.15);sudar(4.1,8.08,8.25,10.22);natpis('auto',8.9,7.45,1.42,270,.42);zidna('minut',8.9,10.85,3.25,6.2,1.9,270,deb=0,nu=10,nv=3);snop((5.2,10.9,6.0),(8.9,10.85,3.2),420,62,'n',tijelo=False)
     # hidrant i stupići s lancem: iza auta se ne može proći
     model('fire_hydrant',3.84,9.15,.022,90,1.15,samo=['fire_hydrant'],bez=['aged'],tri=16000,sredi=True);kutija('beton',3.84,9.15,.012,.5,.5,.024,rub=.006)
     B=[.34,1.0,1.66,2.32,2.98]
@@ -266,7 +263,7 @@ def ulica():
     natpis('poruka',7.55,10.72,rz=180,stalak=True);sudar(7.55,10.72,.13)
     romobil(5.6,12.35,35);sudar(5.6,12.35,.4);natpis('romobil',6.6,13.0,rz=-10,stalak=True);sudar(6.6,13.0,.13)
     # bez vlasnika
-    kutija('mramor',1.72,13.35,.1,2.5,2.0,.2,rub=.012);kutija('mramor',1.72,13.35,.3,2.1,1.7,.2,rub=.012);sudar(.45,12.35,2.98,14.35);drek(1.72,13.35,.34,9.6,20,'zlatosjaj');snop((4.6,11.6,5.9),(1.7,13.3,1.1),420,24,'t');tocka((3.1,12.2,.7),30,.08,'t');foto(4.15,12.0);slikan('slU',3.78,12.72,0,5.35,10.2,['nos','slijeze','bokovi'])
+    kutija('mramor',1.72,13.35,.1,2.5,2.0,.2,rub=.012);kutija('mramor',1.72,13.35,.3,2.1,1.7,.2,rub=.012);sudar(.45,12.35,2.98,14.35);drek(1.72,13.35,.34,9.6,20,'zlatosjaj');snop((4.6,11.6,5.9),(1.7,13.3,1.1),420,24,'t');tocka((3.1,12.2,.7),30,.08,'t');slikan('slU',3.78,12.72,0,5.35,10.2,['nos','slijeze','bokovi'])
     drekmali(4.75,13.9,'drek');natpis('drek',3.35,13.9,rz=70,stalak=True);sudar(3.35,13.9,.13)
     cijev('zeljezo',[(.75,12.12,0),(.75,12.12,1.3)],.02,8);kutija('platnozeleno',.75,12.12,1.25,.2,.16,.34,vrsta='vx');kutija('papir',.75,12.02,1.1,.1,.05,.06,vrsta='vx')
     # glomazni
@@ -316,8 +313,8 @@ def ulica():
         me=bpy.data.meshes.new('op');bm.to_mesh(me);bm.free();boxuv(me,1);dodaj(me,materijal(mat),'vx','op')
     op('filtar',0,.72,.36,.36,10,.006);op('papir',.72,1.46,.363,.34,22,.028);op('pepeo',1.46,1.66,.335,.24,8,.06);svjetlotijelo('#ff4a12',5,[(.338,0),(.346,.018),(.33,.036)],7.985,15.875,1.69,40,cvor='zar');svjetlotijelo('#ff5a1a',3.5,[(0,.012),(.1,.01),(.17,0)],8.01,15.87,1.9,24,cvor='zar');natpis('opusak',7.2,14.85,rz=10,stalak=True);sudar(7.2,14.85,.13)
     bok_tramvaja()
-    model('street_lamp_01',3.2,16.95,0,20,1,tri=7000);sudar(3.2,16.95,.2);tocka((3.2,16.95,3.45),260,.12,'t');model('street_lamp_01',8.45,11.6,0,60,1,tri=7000);sudar(8.45,11.6,.2);tocka((8.45,11.6,3.45),230,.12,'t')
-    svjetlotijelo('#ffc98a',7,[(0,3.28),(.06,3.34),(.07,3.5),(0,3.6)],3.2,16.95,0,10);svjetlotijelo('#ffc98a',7,[(0,3.28),(.06,3.34),(.07,3.5),(0,3.6)],8.45,11.6,0,10)
+    model('street_lamp_01',3.2,16.95,0,20,1,tri=7000);sudar(3.2,16.95,.2);tocka((3.2,16.95,3.45),260,.12,'t');model('street_lamp_01',8.5,14.62,0,60,1,tri=7000);sudar(8.5,14.62,.2);tocka((8.5,14.62,3.45),230,.12,'t')
+    svjetlotijelo('#ffc98a',7,[(0,3.28),(.06,3.34),(.07,3.5),(0,3.6)],3.2,16.95,0,10);svjetlotijelo('#ffc98a',7,[(0,3.28),(.06,3.34),(.07,3.5),(0,3.6)],8.5,14.62,0,10)
     kanta(8.42,13.15);sudar(8.3,13.1,.72)
     for x,y,z,r,q in((7.92,12.72,0,20,1.05),(7.86,13.3,0,140,1.2),(8.5,12.55,0,75,1.1),(8.35,13.78,0,250,1.15),(8.55,13.72,.3,15,.75)):model('trashbag',x,y,z,r,q)
     K=figura(6.95,16.35,-60,0,'mobitel',spol=1,dob=.55,tez=.6,kosa='short01',odj=['male_casualsuit06','shoes02'],cvor=None);sudar(6.95,16.35,.2);K and mobitel(K)

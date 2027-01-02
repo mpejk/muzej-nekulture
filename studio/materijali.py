@@ -2,7 +2,7 @@
 import sys,os,json,gzip,struct,glob,shutil,re;import numpy as np;from PIL import Image
 V=os.environ.get('RAD','/tmp/claude-0/s/507041727450/scratchpad/v2');ST=os.path.dirname(os.path.abspath(__file__))+'/../stranica'
 src=open(os.path.dirname(os.path.abspath(__file__))+'/alat.py').read();M=eval('{'+re.search(r'^M=\{(.*?)^\}',src,re.S|re.M)[1]+'}')
-for f in('sobe1','sobe2','sobe3'):
+for f in('sobe1','sobe2','sobe3','sobe4'):
     for k,v in re.findall(r"M\['([^']+)'\]=(dict\([^\n;]*?\))(?=;|\n|$)",open(os.path.dirname(os.path.abspath(__file__))+f'/{f}.py').read()):M[k]=eval(v)
 for f in glob.glob(os.path.dirname(os.path.abspath(__file__))+'/*.py'):
     for v in re.findall(r'^M\.update\((\{.*\})\)$',open(f).read(),re.M):M.update(eval(v))

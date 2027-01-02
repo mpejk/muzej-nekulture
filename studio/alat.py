@@ -1,7 +1,7 @@
 # Gradnja prostorija u Blenderu: oblici, materijali, modeli, figure, svjetla. Jedinice su metri, z je gore.
 import bpy,bmesh,json,math,os,sys,random,hashlib,numpy as np
 from mathutils import Vector,Matrix,Euler
-V=os.environ.get('RAD','/tmp/claude-0/s/507041727450/scratchpad/v2');P=json.load(open(V+'/postav.json'));IZ={e['id']:e for e in P['IZLOSCI']};SOBE=P['SOBE'];VRATA=P['VRATA']
+V=os.environ.get('RAD','/tmp/claude-0/s/507041727450/scratchpad/v2');P=json.load(open(V+'/postav.json'));IZ={e['id']:e for e in P['IZLOSCI']};SOBE={**P['SOBE'],**P.get('VANI',{})};VRATA=P['VRATA']
 PI=math.pi;D=math.radians;rnd=random.Random(7)
 def lin(h):
     h=h.lstrip('#');c=[int(h[i:i+2],16)/255 for i in(0,2,4)];return tuple(x/12.92 if x<=.04045 else((x+.055)/1.055)**2.4 for x in c)
@@ -33,7 +33,7 @@ def slikamat(ime,boja='#d8d4ca'):
     k='s:'+ime
     if k in _mat:return _mat[k]
     m=bpy.data.materials.new(k);m.use_nodes=True;m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(*lin(boja),1);m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.9;_mat[k]=m
-    if ime.startswith('kom/') or ime in('svi','petoman','foto','saht','otisak','magla','papiril','papirid','papirip','zv0','zv1','zv2','trubaznak'): # prozirna naljepnica: peče se, ali ne baca sjenu
+    if ime.startswith('kom/') or ime in('svi','foto','saht','otisak','magla','papiril','papirid','papirip','zv0','zv1','zv2','trubaznak','pukotine','mrlje','minut','bolje'): # prozirna naljepnica: peče se, ali ne baca sjenu
         t=m.node_tree;x=t.nodes.new('ShaderNodeMixShader');c=t.nodes.new('ShaderNodeLightPath');q=t.nodes.new('ShaderNodeBsdfTransparent');t.links.new(c.outputs['Is Camera Ray'],x.inputs[0]);t.links.new(q.outputs[0],x.inputs[1]);t.links.new(t.nodes['Principled BSDF'].outputs[0],x.inputs[2]);t.links.new(x.outputs[0],t.nodes['Material Output'].inputs[0])
     return m
 def dodaj(me,mat,vrsta,ime='o',cvor=None,T=None,pivot=None,sj=True):
@@ -132,7 +132,11 @@ def _ucitaj(ime):
     if ime in _mod:return _mod[ime]
     prije=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=f'{V}/ph/m/{ime}/{ime}.gltf');novi=[o for o in bpy.data.objects if o not in prije];bpy.context.view_layer.update();R=[]
     for o in novi:
-        if o.type=='MESH':me=o.data.copy();me.transform(o.matrix_world);R.append((o.name,me))
+        if o.type=='MESH':
+            me=o.data.copy();me.transform(o.matrix_world)
+            if ime=='street_lamp_01': # bez poprečne prečke na stupu
+                b=bmesh.new();b.from_mesh(me);bmesh.ops.delete(b,geom=[v for v in b.verts if 2.45<v.co.z<2.8 and abs(v.co.x)>.062],context='VERTS');b.to_mesh(me);b.free()
+            R.append((o.name,me))
     for o in novi:bpy.data.objects.remove(o,do_unlink=True)
     _mod[ime]=R;return R
 def model(ime,x,y,z=0,rz=0,s=1,samo=None,bez=None,tri=None,rx=0,ry=0,cvor=None,pivot=None,sredi=False,mat=None):
@@ -189,33 +193,38 @@ def povrsina(p,c,W,sx,sy,b='n',vidi=None):
 def tocka(p,W,r=.08,b='t'):l=bpy.data.lights.new('t','POINT');l.energy=W;l.shadow_soft_size=r;l.color=boja(b);meta(l,p,None)
 # ---------- ljuska sobe ----------
 DZ=.1
-def ljuska(k,pod,zid,strop=None,zidovi={},letvica='bijelo',sokl=True,bezstropa=False):
-    x0,y0,x1,y1=SOBE[k]['r'];h=SOBE[k]['h'];a,b,c,d=x0+DZ,y0+DZ,x1-DZ,y1-DZ
+def ljuska(k,pod,zid,strop=None,zidovi={},letvica='bijelo',sokl=True,bezstropa=False,r=None,okna=()):
+    """r: samo dio sobe (soba u obliku slova L gradi se iz dva dijela); okna: prozori [os, na, od, do, z0, z1]"""
+    x0,y0,x1,y1=r or SOBE[k]['r'];h=SOBE[k]['h'];a,b,c,d=x0+DZ,y0+DZ,x1-DZ,y1-DZ
     if pod:ploha(pod,(a,b,0),(c-a,0,0),(0,d-b,0),ime='pod')
     if not bezstropa:ploha(strop or 'strop',(a,d,h),(c-a,0,0),(0,-(d-b),0),ime='strop')
     S={'S':((a,b),(1,0),c-a,'y',y0),'N':((c,d),(-1,0),c-a,'y',y1),'E':((c,b),(0,1),d-b,'x',x1),'W':((a,d),(0,-1),d-b,'x',x0)}
     for n,(o,u,L,os,at) in S.items():
         m=zidovi.get(n,zid)
         if m is None:continue
-        V_=[v for v in VRATA if v[0]==os and v[1]==at and k in(v[5],v[6])];R=[]
+        p0,p1=(x0,x1) if os=='y' else (y0,y1);V_=[v for v in VRATA if v[0]==os and v[1]==at and k in(v[5],v[6]) and v[3]>p0 and v[2]<p1];R=[]
         for v in V_:
-            s=[(q-(o[0] if os=='y' else o[1]))*(u[0] if os=='y' else u[1]) for q in(v[2],v[3])];R.append((min(s),max(s),v[4]))
+            s=[(q-(o[0] if os=='y' else o[1]))*(u[0] if os=='y' else u[1]) for q in(v[2],v[3])];R.append((min(s),max(s),v[4],0))
+        for w in okna:
+            if w[0]==os and w[1]==at:s=[(q-(o[0] if os=='y' else o[1]))*(u[0] if os=='y' else u[1]) for q in(w[2],w[3])];R.append((min(s),max(s),w[5],w[4]))
         R.sort();Z=lambda s0,z0,s1,z1:ploha(m,(o[0]-u[0]*0+u[0]*s0,o[1]+u[1]*s0,z0),(-0+u[0]*(s1-s0),u[1]*(s1-s0),0),(0,0,z1-z0),ime='zid') if s1-s0>.01 and z1-z0>.01 else None
         # normala u×v mora gledati u sobu: u=(1,0), v=z -> (0,-1); zato okreći smjer
         def Z(s0,z0,s1,z1):
             if s1-s0<.01 or z1-z0<.01:return
             A=(o[0]+u[0]*s1,o[1]+u[1]*s1,z0);ploha(m,A,(-u[0]*(s1-s0),-u[1]*(s1-s0),0),(0,0,z1-z0),ime='zid')
         s=0
-        for p,q,H in R:Z(s,0,p,h);Z(p,H,q,h);s=q
+        for p,q,H,H0 in R:Z(s,0,p,h);Z(p,H,q,h);Z(p,0,q,H0);s=q
         Z(s,0,L,h)
         if sokl:
             s=0;un=(-u[1],u[0])
-            for p,q in [(r[0],r[1]) for r in R]+[(L,L)]:
+            for p,q in [(r_[0],r_[1]) for r_ in R if not r_[3]]+[(L,L)]:
                 if p-s>.05:mx=o[0]+u[0]*(s+p)/2+un[0]*.008;my=o[1]+u[1]*(s+p)/2+un[1]*.008;kutija(letvica,mx,my,.05,abs(u[0])*(p-s)+abs(un[0])*.016,abs(u[1])*(p-s)+abs(un[1])*.016,.1,rub=.003)
                 s=q
     for v in VRATA:
         if k not in(v[5],v[6]):continue
-        os,at,p,q,H=v[:5];m=zidovi.get({'y':{y0:'S',y1:'N'},'x':{x0:'W',x1:'E'}}[os].get(at),zid) or zid;sg=1 if at in(x0,y0) and at==({'y':y0,'x':x0}[os]) else -1
+        os,at,p,q,H=v[:5]
+        if v[5]==v[6] or at not in((y0,y1) if os=='y' else (x0,x1)) or q<(x0 if os=='y' else y0) or p>(x1 if os=='y' else y1):continue
+        m=zidovi.get({'y':{y0:'S',y1:'N'},'x':{x0:'W',x1:'E'}}[os].get(at),zid) or zid;sg=1 if at in(x0,y0) and at==({'y':y0,'x':x0}[os]) else -1
         # dovratnik i prag do sredine zida
         if os=='y':
             Y0,Y1=(at,at+DZ) if sg>0 else (at-DZ,at)
@@ -223,6 +232,7 @@ def ljuska(k,pod,zid,strop=None,zidovi={},letvica='bijelo',sokl=True,bezstropa=F
         else:
             X0,X1=(at,at+DZ) if sg>0 else (at-DZ,at)
             ploha('crno',(X0,p,0),(DZ,0,0),(0,0,H),ime='dov');ploha('crno',(X1,q,0),(-DZ,0,0),(0,0,H),ime='dov');ploha('crno',(X0,q,H),(DZ,0,0),(0,-(q-p),0),ime='dov');ploha('crno',(X0,p,.001),(DZ,0,0),(0,q-p,0),ime='prag')
+        if {v[5],v[6]}=={'O','L'}:continue # tu je zatvoreno ogledalo
         # slabo svjetlo kroz vrata, samo za proračun
         l=bpy.data.lights.new('v','AREA');l.shape='RECTANGLE';l.size=(q-p)*.9;l.size_y=H*.9;l.energy=7;l.color=(1,.93,.84);c=((p+q)/2,at+sg*.12,H/2) if os=='y' else (at+sg*.12,(p+q)/2,H/2);o_=meta(l,c,(c[0]+(0 if os=='y' else sg),c[1]+(sg if os=='y' else 0),c[2]-.2))
 def zidna(ime,x,y,z,w,h,rz,deb=.03,okvir='crno',nu=6,nv=4,cvor=None):
@@ -230,6 +240,19 @@ def zidna(ime,x,y,z,w,h,rz,deb=.03,okvir='crno',nu=6,nv=4,cvor=None):
     a=D(rz);n=Vector((math.sin(a),-math.cos(a),0));u=Vector((math.cos(a),math.sin(a),0));c=Vector((x,y,z))+n*(deb+.002)
     if deb>.004:kutija(okvir,*(Vector((x,y,z))+n*deb/2),w+.012,deb,h+.012,rz,rub=.003)
     return ploha(None,c-u*w/2-Vector((0,0,h/2)),u*w,(0,0,h),'vx',nu,nv,slika=ime,cvor=cvor,pivot=(x,y,z))
+_pisma={}
+def slova(t,x,y,z,vel,rz=0,deb=.018,mat='mesing'):
+    """Mjedena slova na zidu, svako na dva klina; (x, y) je sredina na zidu, rz kao kod zidna"""
+    if not _pisma:
+        for k in('latin','latin-ext'):_pisma[k]=f"{os.environ.get('FON',V+'/fon')}/node_modules/@fontsource/marcellus/files/marcellus-{k}-400-normal.woff2"
+    F={k:bpy.data.fonts.load(p,check_existing=True) for k,p in _pisma.items()};Z=[];s=0.
+    for c in t:
+        if c==' ':s+=.34;continue
+        q=bpy.data.curves.new('t','FONT');q.font=F['latin' if ord(c)<256 else 'latin-ext'];q.body=c;q.extrude=deb/2/vel;q.bevel_depth=.006;q.bevel_resolution=1;q.resolution_u=5;o=bpy.data.objects.new('t',q);bpy.context.scene.collection.objects.link(o);bpy.context.view_layer.update()
+        me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));bpy.data.objects.remove(o,do_unlink=True);X=[v.co.x for v in me.vertices];Z.append((me,s-min(X)));s+=max(X)-min(X)+.085
+    L=(s-.085)*vel;T0=TR(x,y,z,rz)
+    for me,a in Z:
+        me.transform(Matrix.Translation((a*vel-L/2,-.02-deb/2,0))@Euler((D(90),0,0)).to_matrix().to_4x4()@Matrix.Scale(vel,4));boxuv(me,1);dodaj(me,materijal(mat),'vx','slovo',T=T0)
 NAT=[]
 def natpis(id,x,y,z=1.42,rz=0,w=.46,stalak=False):
     """Pločica s tekstom uz izložak; stalak: nagnuta na nozi, a ako je broj, nagnuta na toj visini bez noge"""
@@ -241,6 +264,8 @@ def natpis(id,x,y,z=1.42,rz=0,w=.46,stalak=False):
     return ploha(None,c-u*w/2-v*h/2,u*w,v*h,'vx',2,2,slika='n/'+id)
 SUD=[]  # sudari: pravokutnici [x0,y0,x1,y1] i krugovi [x,y,r]; treći član: ime čvora ako se pomiče
 def sudar(*a,**k):SUD.append({'r' if len(a)==4 else 'c':list(a),**k})
+NEBO=[]  # boja i jačina neba, samo za sobe koje gledaju van
 def ociti():
+    NEBO.clear()
     for o in list(bpy.data.objects):bpy.data.objects.remove(o,do_unlink=True)
     SVE.clear();SUD.clear();NAT.clear();_mat.clear();_mod.clear();TRAZENE.clear()
