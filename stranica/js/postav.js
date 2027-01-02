@@ -323,7 +323,7 @@ export const IZLOSCI = [
     i: 'Ma ne pričamo o vama.', p: [10.35, -2.3], g: [9.05, -3.0, 1.15] },
   { id: 'rezervirano', s: 'C', n: 'Rezervirano', t: '',
     o: 'Piše na svakom stolu. Slobodno sjednite.',
-    i: 'Ma to uvijek piše.', p: [11.55, -.5], g: [10.65, -.95, 0.8] },
+    i: 'Ma to uvijek piše.', p: [10.25, .32], g: [10.65, -.95, 0.8] },
   { id: 'vani', s: 'C', n: 'Živi postav', t: '',
     o: 'Pogledajte kroz prozor.',
     i: 'Gledaj ovog kako je stao! Šta će on?', p: [8.95, -.35], g: [4.0, -5.5, 1.3] },

@@ -33,7 +33,7 @@ def slikamat(ime,boja='#d8d4ca'):
     k='s:'+ime
     if k in _mat:return _mat[k]
     m=bpy.data.materials.new(k);m.use_nodes=True;m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(*lin(boja),1);m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.9;_mat[k]=m
-    if ime.startswith('kom/') or ime in('svi','foto','saht','otisak','magla','papiril','papirid','papirip','zv0','zv1','zv2','trubaznak','pukotine','mrlje','minut','minutsjaj','bolje','izlozak1','h/naslov'): # prozirna naljepnica: peče se, ali ne baca sjenu
+    if ime.startswith('kom/') or ime in('svi','foto','saht','otisak','magla','papiril','papirid','papirip','zv0','zv1','zv2','pukotine','mrlje','minut','minutsjaj','bolje','izlozak1','h/naslov'): # prozirna naljepnica: peče se, ali ne baca sjenu
         t=m.node_tree;x=t.nodes.new('ShaderNodeMixShader');c=t.nodes.new('ShaderNodeLightPath');q=t.nodes.new('ShaderNodeBsdfTransparent');t.links.new(c.outputs['Is Camera Ray'],x.inputs[0]);t.links.new(q.outputs[0],x.inputs[1]);t.links.new(t.nodes['Principled BSDF'].outputs[0],x.inputs[2]);t.links.new(x.outputs[0],t.nodes['Material Output'].inputs[0])
     return m
 def dodaj(me,mat,vrsta,ime='o',cvor=None,T=None,pivot=None,sj=True):

@@ -168,4 +168,5 @@ def ogledalo():
         figura(16.4,4.95,0,0,p_,cvor=c_,**dict(LJUDI[1],tri=12001)) and samo_slika(SVE[-1])
     for s in(-1,1):snop((X+s*1.0,4.75,3.5),(X+s*.75,3.1,1.5),95,62,'t',tijelo=False)
     for s in(-1,1):snop((X+s*.95,3.55,3.45),(X-s*.05,4.95,1.35),95,30,'t',tijelo=False) # samo na onoga tko stoji pred ogledalom
+    for s in(-1,1):snop((X+s*.9,5.68,3.4),(X,4.95,1.15),42,30,'t',tijelo=False)
     snop((16.4,4.35,3.5),(16.4,4.95,.9),60,34,'t',tijelo=False)

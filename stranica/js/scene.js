@@ -130,7 +130,6 @@ export const SCENE = {
   stolovi: { a: 1, r: [['Z1', 'Jesi vidjela tko je sve danas bio?', .3], ['Z2', 'Nisam. Pričaj.', .2]] },
   c_red: { r: [['Z1', 'Netko je kupio kartu preko reda. Preko cijelog.', .2], ['Z2', 'A onih devet šuti. To je tek sramota.', .2]] },
   c_guranje: { r: [['Z2', 'I laktovi su radili. Gips, a uzdahnuo je.', .2], ['Z1', 'Ja bih ga tužila. Da sam gips.', .2]] },
-  c_truba: { r: [['Z1', 'Netko je trubio praznom autu.', .2], ['Z2', 'Možda ga je auto krivo pogledao.', .2]] },
   c_ugazen: { r: [['Z1', 'A netko je ugazio u onaj mali.', .2], ['Z2', 'Znam. Čulo se do kafića.', .2]] },
   c_opusak: { r: [['Z2', 'Netko je bacao opuške oko spomenika opušku.', .3], ['Z1', 'Pa dobro, to je barem dosljedno.', .2]] },
   c_mjesto: { r: [['Z1', 'Gospođa sa štapom stoji, a netko se ugurao između ono dvoje.', .2], ['Z2', 'E, taj je platio. Jesi vidjela koliko mjesta ima?', .2]] },

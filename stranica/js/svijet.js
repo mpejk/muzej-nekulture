@@ -16,7 +16,7 @@ export const SVJETLINA = { P: 1.0, U: 2.05, T: 1.0, K: 1.75, Z: 1.15, B: 2.2, S:
 let MAT = { m: {}, p: {} }; const tex = new Map(), uc = new THREE.TextureLoader(); export const cekanje = { ukupno: 0, gotovo: 0 };
 /** svjetleći natpisi koji zadržavaju punu boju: mimo sažimanja tonova, koje neon ispere u pastel */
 export const NEON = { minut: 1, minutsjaj: 1, izlozak1: 1, bolje: 1 };
-const PROZIRNO = /^(kom\/|svi$|neon$|seljacina$|foto$|pukotine$|mrlje$|saht$|minut$|minutsjaj$|bolje$|izlozak1$|h\/naslov$|otisak$|magla$|papiri[ldp]$|trubaznak$|zv\d)/;
+const PROZIRNO = /^(kom\/|svi$|neon$|seljacina$|foto$|pukotine$|mrlje$|saht$|minut$|minutsjaj$|bolje$|izlozak1$|h\/naslov$|otisak$|magla$|papiri[ldp]$|zv\d)/;
 function slika(url, { srgb = true, ponavljaj = false, mip = true } = {}) {
   const k = url + srgb + ponavljaj; let t = tex.get(k); if (t) return t; cekanje.ukupno++; t = uc.load(url, () => cekanje.gotovo++, undefined, () => cekanje.gotovo++);
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (ponavljaj) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = anis; if (!mip) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } tex.set(k, t); return t;
