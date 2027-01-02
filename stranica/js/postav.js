@@ -358,7 +358,7 @@ export const IZLOSCI = [
 
 export const SEZONE = { 1: 'Lapidarij komentara', 2: 'Ručnik, 6:12', 3: 'Poštovani susjedi' };
 
-export const KUCNI_RED = ['Ne dirati.', 'Ni malo.', 'Vidjeli smo.', 'Ne derite se u mobitel. Čuje vas i bez njega.', 'Pse držite za ruku, a djecu na uzici.', 'Žvake ne lijepite pod stol. Ispod više nema mjesta.',
+export const KUCNI_RED = ['Ne dirati.', 'Ni malo.', 'Vidjeli smo.', 'Ne derite se u mobitel. Čuje vas i bez njega.', 'Pokupite za svojim psom. Vrećice su besplatne.', 'Žvake ne lijepite pod stol. Ispod više nema mjesta.',
   'Ne unosite hranu. U kafiću je ista, samo skuplja.', 'Slikati je zabranjeno, osim kad čuvar ne gleda.', 'Čuvara ništa ne pitajte. Ni njemu nije jasno.', 'Izlaz je na kraju. Ne, nema prečaca.'];
 export const CIJENE = [['Odrasli', '8 €'], ['Djeca', '5 €'], ['Umirovljenici', '5 €'], ['Znate li vi tko sam ja', '0 €'], ['Samo nešto pitam', '12 €']];
 
