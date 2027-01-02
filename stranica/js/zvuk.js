@@ -4,7 +4,7 @@ let ctx = null, glavni, jekaS, nijemo = false, zaRadnju = null;
 const bus = {}, kesh = new Map(), zivi = new Set(), petlje = {}; export let POPIS = {};
 const JEKA = { P: .16, U: .07, T: .05, K: .34, Z: .3, B: .12, S: .14, R: .16, H: .16, V: .22, G: .22, O: .1, L: .12, C: .09, W: .3 };
 const RAZINA = { vodic: 1, glas: 1, efekt: .9, amb: .55 };
-// Zapis s oznakom n nema snimku (Nada dok ne dobije prirodan glas): titlovi teku po satu, ništa se ne učitava
+// Zapis s oznakom n nema snimku (glas još nije snimljen): titlovi teku po satu, ništa se ne učitava
 const sat0 = () => performance.now() / 1000;
 
 async function snimka(k) { if (kesh.has(k)) return kesh.get(k); const p = (async () => { const r = await fetch('z/' + k + '.mp3'); if (!r.ok) throw new Error(k); return ctx.decodeAudioData(await r.arrayBuffer()); })(); kesh.set(k, p); p.catch(() => kesh.delete(k)); return p; }

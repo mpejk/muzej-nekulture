@@ -5,12 +5,11 @@ import { EN, IZVORI_EN } from './en.js';
 import { PRIJEVOD } from './zid-en.js';
 import { VODIC, SCENE, GURANJE } from './scene.js';
 import { zvuk, POPIS } from './zvuk.js';
-import { otvoriO, vrataO } from './sutra.js';
 import { RADNJE, POSEBNE, naUlaz, naIzlaz, svaki, FOTO, slikaj, kraj, odGuranja, brava, voznja, kocnica, vrataT, otvoriVrata, vrataC, otvoriC, pripremi as pripremiDozivljaje } from './dozivljaji.js';
 
 const TEST = window.__test || {}, spremi = (k, v) => { try { localStorage.setItem('nekultura-' + k, JSON.stringify(v)); } catch { /* bez pamćenja */ } }, procitaj = k => { try { return JSON.parse(localStorage.getItem('nekultura-' + k)); } catch { return null; } };
 export { spremi, procitaj };
-export const st = { broj: (procitaj('broj') || 0) + 1, karta: false, bezKarte: false, sezona: 1, sezone: new Set([1]), zapisi: [], procitano: new Set(), scene: new Set(), sobe: new Set(['P']), pocetak: 0, potpis: '', obrazac: null, slike: 0, guranja: 0, sjedi: null, popeo: false, kraj: false };
+export const st = { broj: (procitaj('broj') || 0) + 1, karta: false, bezKarte: false, sezona: 1, sezone: new Set([1]), zapisi: [], procitano: new Set(), scene: new Set(), sobe: new Set(['P']), pocetak: 0, vodic: false, cula: new Set(), obrazac: null, slike: 0, guranja: 0, sjedi: null, popeo: false, kraj: false };
 export const ja = { x: 2.1, y: 1.0, yaw: -.35, pitch: .03, oko: 1.62, visina: 1.62, soba: 'P', put: null, cilj: null, gleda: 0 };
 export const izlozak = id => IZLOSCI.find(q => q.id === id), sad = () => performance.now() / 1000, daljina = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), smjer = (g, od = [ja.x, ja.y, ja.oko]) => { const dx = g[0] - od[0], dy = g[1] - od[1]; return [Math.atan2(-dx, dy), stisni(Math.atan2((g[2] ?? od[2]) - od[2], Math.hypot(dx, dy)), -1.2, 1)]; }, kut = a => ((a + Math.PI) % 6.283185 + 6.283185) % 6.283185 - Math.PI;
 
@@ -21,20 +20,21 @@ export const RUTA = ['svi', 'kucni-red', 'red', 'garderoba', 'blagajna', 'auto',
 
 /* ---------- poruke, titlovi, dosje ---------- */
 let porT; export function poruka(t, s = 3.4) { const p = $('poruka'); p.textContent = t; p.classList.remove('skriveno'); clearTimeout(porT); porT = setTimeout(() => p.classList.add('skriveno'), s * 1000); }
-const titlovi = {}; function crtajTitl() { const r = titlovi.glas || titlovi.vodic, e = $('titl'); e.classList.toggle('skriveno', !r); if (r) { e.textContent = ''; if (r[2] === 'N') { const b = document.createElement('b'); b.textContent = 'Nada'; e.append(b); } e.append(r[3]); } }
+const titlovi = {}; function crtajTitl() { const r = titlovi.glas || titlovi.vodic, e = $('titl'); e.classList.toggle('skriveno', !r); if (r) e.textContent = r[3]; }
 const titl = kanal => r => { titlovi[kanal] = r && r[3] ? r : null; crtajTitl(); };
 export const vrijeme = () => { const s = Math.max(0, sad() - st.pocetak); return (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0'); };
-export function zapisi(id, tekst) { st.naZapis?.(id, tekst); const z = st.zapisi.find(q => q.id === id); if (z) { z.tekst = tekst; return; } st.zapisi.push({ id, kad: vrijeme(), tekst }); }
+export function zapisi(id) { if (!st.zapisi.some(q => q.id === id)) st.zapisi.push({ id, kad: vrijeme() }); }
 
 /* ---------- glasovi ---------- */
 export const glas = { h: null, v: null };
 /** Scena uz izložak. Nova prekida staru. */
 export function scena(id, o = {}) { const k = o.snimka || 's/' + id, q = izlozak(id); glas.h?.stani(); glas.v?.glasnoca(.16); glas.sam = false; st.scene.add(id); const h = glas.h = zvuk.sviraj(k, { poz: q ? [q.g[0], q.g[1], Math.max(.8, Math.min(2.6, q.g[2]))] : undefined, titl: titl('glas'), ...o, kraj() { if (glas.h === h) glas.h = null; glas.v?.glasnoca(1); o.kraj?.(); }, prekid() { if (glas.h === h) glas.h = null; glas.v?.glasnoca(1); o.prekid?.(); } }); return h; }
-function nada(k, gotovo, o, uvijek) { glas.v?.stani(); glas.o = o || null; const h = glas.v = zvuk.sviraj((o ? 'n/' : 'v/') + k, { kanal: 'vodic', titl: titl('vodic'), kraj() { if (glas.v === h) glas.v = null; $('bt-nada').hidden = true; gotovo?.(); }, prekid() { if (glas.v === h) glas.v = null; $('bt-nada').hidden = true; if (uvijek) gotovo?.(); } }); $('bt-nada').hidden = false; }
-export { nada };
-/** Nadina priča o jednom izlošku. Nakon tri prekida više se ne javlja sama. */
-const oCemu = (id, r) => { st.cula ||= new Set(); st.cula.add(id); nada(id, r, id); };
-function dosta() { const o = glas.o; glas.v?.stani(); if (o && (st.dosta = (st.dosta || 0) + 1) === 3) poruka('Dobro. Ako vas što zanima, pitajte me na natpisu.', 5); }
+/** Audiovodič. k: 'v/soba' uvod, 'n/izložak' objašnjenje; o: izložak o kojem je riječ; uvijek: gotovo() i nakon preskakanja */
+export function vodic(k, { gotovo: g, uvijek, o } = {}) { glas.v?.stani(); glas.o = o || null; if (o) st.cula.add(o); const kraj_ = () => { if (glas.v === h) { glas.v = null; $('bt-preskoci').hidden = true; } gumbPrice(); }; const h = glas.v = zvuk.sviraj(k, { kanal: 'vodic', titl: titl('vodic'), kraj() { kraj_(); g?.(); }, prekid() { kraj_(); if (uvijek) g?.(); } }); $('bt-preskoci').hidden = false; gumbPrice(); }
+const objasni = (id, gotovo) => vodic('n/' + id, { o: id, gotovo });
+/** Prekidač: uključen kreće odmah, s otvorenim natpisom ili uvodom u sobu; isključen šuti */
+export function audiovodic(v = !st.vodic) { st.vodic = v; const b = $('bt-vodic'); b.setAttribute('aria-pressed', v); b.textContent = v ? 'Audiovodič: da' : 'Audiovodič: ne'; if (!v) glas.v?.stani(); else if (usao) { if (zvuk.nijemo) utisaj(false); if (otvoren) { glas.h?.stani(); objasni(otvoren); } else vodic('v/' + ja.soba); } gumbPrice(); }
+function gumbPrice() { $('bt-prica').textContent = !st.vodic ? 'Uključi audiovodič' : glas.v && glas.o === otvoren ? 'Zaustavi' : st.cula.has(otvoren) ? 'Poslušaj ponovno' : 'Poslušaj'; }
 
 /* ---------- sudari i put ---------- */
 const dijelovi = k => SOBE[k].dod ? [SOBE[k].r, SOBE[k].dod] : [SOBE[k].r];
@@ -58,43 +58,43 @@ export function put(x0, y0, x1, y1) {
   const O = [T[0]]; let i = 0; while (i < T.length - 1) { let j = Math.min(T.length - 1, i + 160); while (j > i + 1 && !cist(T[i], T[j])) j--; O.push(T[j]); i = j; } return O.slice(1);
 }
 function guraj(x, y) { const r = .23; for (let it = 0; it < 3; it++) for (const c of tvrdi) { if (c.r) { const a = stisni(x, c.r[0], c.r[2]), b = stisni(y, c.r[1], c.r[3]), d = Math.hypot(x - a, y - b); if (d < r) { if (c.vrata) naVratima(c.vrata); if (d > 1e-4) { x = a + (x - a) / d * r; y = b + (y - b) / d * r; } else { const e = [x - c.r[0] + r, c.r[2] - x + r, y - c.r[1] + r, c.r[3] - y + r], m = e.indexOf(Math.min(...e)); if (m === 0) x = c.r[0] - r; else if (m === 1) x = c.r[2] + r; else if (m === 2) y = c.r[1] - r; else y = c.r[3] + r; } } } else { const d = Math.hypot(x - c.c[0], y - c.c[1]), q = c.c[2] + r; if (d < q && d > 1e-4) { x = c.c[0] + (x - c.c[0]) / d * q; y = c.c[1] + (y - c.c[1]) / d * q; } } } return [x, y]; }
-let vrT = 0; function naVratima(v) { if (sad() < vrT) return; vrT = sad() + 3.5; const t = brava(v, ja.soba); poruka(t || 'Nada još traži ključ od sljedeće dvorane.', 3); brava.udar(v); izgradi(); }
+let vrT = 0; function naVratima(v) { if (sad() < vrT) return; vrT = sad() + 3.5; const t = brava(v, ja.soba); poruka(t || 'Sljedeća soba se još učitava.', 3); brava.udar(v); izgradi(); }
 function sobaNa(x, y) { for (const k in SOBE) for (const [a, b, c, d] of dijelovi(k)) if (x >= a && x < c && y >= b && y < d) return k; return ja.soba; }
 
 /* ---------- natpis izloška ---------- */
-let otvoren = null, izgT = 0; export const citanje = q => (q.o.split(/\s+/).length + q.t.split(/\s+/).length + 3) / 3; // 180 riječi u minuti
-export function otvori(id) { const q = izlozak(id); if (!q) return; otvoren = id; st.procitano.add(id); const e = $('legenda'); ispisi(q); e.classList.remove('skriveno'); izgT = sad() + citanje(q); if (glas.o && glas.o !== id) glas.v?.stani(); zvuk.pripremi('i/' + id, 'n/' + id); $('bt-legenda').hidden = true; napredak(); }
+let otvoren = null, vodT = 0; export const citanje = q => Math.max(2.5, (q.n + ' ' + q.o + ' ' + q.t).trim().split(/\s+/).length / 3); // 180 riječi u minuti
+export function otvori(id) { const q = izlozak(id); if (!q) return; otvoren = id; st.procitano.add(id); const e = $('legenda'); ispisi(q); e.classList.remove('skriveno'); vodT = sad() + .5; if (glas.o && glas.o !== id) glas.v?.stani(); zvuk.pripremi('i/' + id); if (st.vodic) zvuk.pripremi('n/' + id); gumbPrice(); $('bt-legenda').hidden = true; napredak(); }
 /** Otvoreni natpis: hrvatski i pokraj njega engleski */
-function ispisi(q) { const e = $('legenda'), [n, t, o, i] = EN[q.id] || ['', '', '', '']; for (const [d, N, T, O, Z] of [[e.querySelector('.hr'), q.n, q.t, q.o, IZVORI[q.id] && 'Izvor: ' + IZVORI[q.id]], [e.querySelector('.en'), n, t, o, IZVORI_EN[q.id] && 'Source: ' + IZVORI_EN[q.id]]]) { d.querySelector('h2').textContent = N; d.querySelector('.t').textContent = T; d.querySelector('.o').textContent = O; const z = d.querySelector('.z'); z.textContent = Z || ''; z.hidden = !Z; } const P = PRIJEVOD[q.id], u = e.querySelector('ul'); u.textContent = ''; u.hidden = !P; for (const r of P || []) { const l = document.createElement('li'); l.textContent = r; u.append(l); } const [h, g] = $('izgovor').children; h.textContent = '„' + q.i + '”'; g.textContent = '“' + i + '”'; e.scrollTop = 0; }
+function ispisi(q) { const e = $('legenda'), [n, t, o, i] = EN[q.id] || ['', '', '', '']; for (const [d, N, T, O, Z] of [[e.querySelector('.hr'), q.n, q.t, q.o, IZVORI[q.id] && 'Izvor: ' + IZVORI[q.id]], [e.querySelector('.en'), n, t, o, IZVORI_EN[q.id] && 'Source: ' + IZVORI_EN[q.id]]]) { d.querySelector('h2').textContent = N; const l = d.querySelector('.t'); l.textContent = T; l.hidden = !T; d.querySelector('.o').textContent = O; const z = d.querySelector('.z'); z.textContent = Z || ''; z.hidden = !Z; } const P = PRIJEVOD[q.id], u = e.querySelector('ul'); u.textContent = ''; u.hidden = !P; for (const r of P || []) { const l = document.createElement('li'); l.textContent = r; u.append(l); } const [h, g] = $('izgovor').children; h.textContent = '„' + q.i + '”'; g.textContent = '“' + i + '”'; e.scrollTop = 0; }
 export const zatvori = () => { otvoren = null; $('legenda').classList.add('skriveno'); };
-function reciIzgovor(id) { izgT = Infinity; const q = izlozak(id); return new Promise(r => { const h = zvuk.sviraj('i/' + id, { kanal: 'vodic', kraj: r, prekid: r }); void h; void q; }); }
-$('izgovor').onclick = () => otvoren && reciIzgovor(otvoren); $('bt-prica').onclick = () => { if (otvoren) { izgT = Infinity; glas.h?.stani(); oCemu(otvoren); } };
+let izg = null; $('izgovor').onclick = () => { if (!otvoren) return; izg?.stani(); glas.v?.stani(); izg = zvuk.sviraj('i/' + otvoren, { kanal: 'vodic' }); };
+$('bt-prica').onclick = () => { if (!otvoren) return; if (!st.vodic) return audiovodic(true); if (glas.v && glas.o === otvoren) return glas.v.stani(); glas.h?.stani(); objasni(otvoren); };
 const napredak = () => { $('broj').textContent = `${st.procitano.size} / ${IZLOSCI.length}`; };
 
 /* ---------- postav koji se mijenja ---------- */
-export async function sezona(n) { if (n === st.sezona) return; if (!sobe['R' + n]?.spremna) { poruka('Tehničar donosi postav. Trenutak.'); await ucitaj('R' + n); } $('tama').classList.add('da'); zvuk.e('prekidac'); await cekaj(.3); st.sezona = n; st.sezone.add(n); zatvori(); glas.h?.stani(); izgradi();[ja.x, ja.y] = guraj(ja.x, ja.y); vidljivo(ja.soba, n); svjetlina(kljuc(ja.soba, n), true); zvuk.ambijent(kljuc(ja.soba, n)); $('tama').classList.remove('da'); poruka('Novi postav: ' + SEZONE[n]); }
+export async function sezona(n) { if (n === st.sezona) return; if (!sobe['R' + n]?.spremna) { poruka('Učitavam drugu izložbu…'); await ucitaj('R' + n); } $('tama').classList.add('da'); zvuk.e('prekidac'); await cekaj(.3); st.sezona = n; st.sezone.add(n); zatvori(); glas.h?.stani(); izgradi();[ja.x, ja.y] = guraj(ja.x, ja.y); vidljivo(ja.soba, n); svjetlina(kljuc(ja.soba, n), true); zvuk.ambijent(kljuc(ja.soba, n)); $('tama').classList.remove('da'); poruka(SEZONE[n]); }
 export const cekaj = s => new Promise(r => setTimeout(r, s * 1000));
 
 /* ---------- hod do mjesta ---------- */
 export function idi(x, y, gledaj, gotovo) { if (st.sjedi) ustani(); const p = put(ja.x, ja.y, x, y); if (!p) { gotovo?.(false); return false; } ja.cilj = { gledaj, gotovo }; ja.put = p; if (MIRNO) { const e = p.at(-1); tama(() => { ja.x = e[0]; ja.y = e[1]; ja.put = null; if (gledaj) [ja.yaw, ja.pitch] = smjer(gledaj); const g = ja.cilj?.gotovo; ja.cilj = null; g?.(true); }); } return true; }
 export function tama(f) { $('tama').classList.add('da'); setTimeout(() => { f(); $('tama').classList.remove('da'); }, 240); }
-export function skoci(k, id) { const q = id ? izlozak(id) : IZLOSCI.find(l => l.s === k && (!l.z || l.z === st.sezona)); const radi = () => tama(() => { if (st.sjedi) ustani(); ja.put = ja.cilj = null; if (k !== 'P' && !st.karta && !st.bezKarte) st.bezKarte = true; izgradi(); const m = najblize(q.p[0], q.p[1]); ja.x = (m[0] + .5) * KOR; ja.y = (m[1] + .5) * KOR + Y0; [ja.yaw, ja.pitch] = smjer(q.g); korak = RUTA.indexOf(q.id) - 1; zatvori(); }); const kl = kljuc(k, st.sezona); if (sobe[kl]?.spremna) radi(); else { poruka('Otključavam: ' + SOBE[k].ime, 20); ucitaj(kl).then(() => { $('poruka').classList.add('skriveno'); radi(); }); } }
+export function skoci(k, id) { const q = id ? izlozak(id) : IZLOSCI.find(l => l.s === k && (!l.z || l.z === st.sezona)); const radi = () => tama(() => { if (st.sjedi) ustani(); ja.put = ja.cilj = null; if (k !== 'P' && !st.karta && !st.bezKarte) st.bezKarte = true; izgradi(); const m = najblize(q.p[0], q.p[1]); ja.x = (m[0] + .5) * KOR; ja.y = (m[1] + .5) * KOR + Y0; [ja.yaw, ja.pitch] = smjer(q.g); korak = RUTA.indexOf(q.id) - 1; zatvori(); }); const kl = kljuc(k, st.sezona); if (sobe[kl]?.spremna) radi(); else { poruka('Učitavam: ' + SOBE[k].ime, 20); ucitaj(kl).then(() => { $('poruka').classList.add('skriveno'); radi(); }); } }
 export function sjedni(x, y, z, yaw, naslov) { ja.put = ja.cilj = null; st.sjedi = { od: [ja.x, ja.y], t: sad(), naslov }; ja.x = x; ja.y = y; ja.yaw = yaw; ja.pitch = 0; ja.visina = z; }
 export function ustani() { if (!st.sjedi) return; const s = st.sjedi;[ja.x, ja.y] = s.od; ja.visina = 1.62; st.sjedi = null; s.ustao?.(Math.round(sad() - s.t)); }
 
 /* ---------- Dalje i vođenje ---------- */
 let korak = -1, vodi = null;
 function iduci() { return korak = (korak + 1) % RUTA.length; }
-async function doIzloska(id) { const q = izlozak(id); if (ja.soba === 'U' && !vrataT.cilj && RED.indexOf(q.s) > 1) { await new Promise(r => idi(8.2, 19.95, [8.77, 19.9, 1.2], r)); await otvoriVrata(); } if (ja.soba === 'O' && !vrataO.cilj && /[LCWP]/.test(q.s)) { await otvoriO(); await cekaj(.3); } if ((ja.soba === 'L' || ja.soba === 'O') && !vrataC.cilj && /[CWP]/.test(q.s)) { await new Promise(r => idi(15.85, 1.5, [15, 1.5, 1.4], r)); otvoriC(); await cekaj(1); } if (ja.soba === 'T' && q.s !== 'T') { if (vodi) while (vodi && voznja()) await cekaj(.3); else kocnica(); } if (q.z && q.z !== st.sezona) { if (ja.soba === 'R' || ja.soba === 'S' || ja.soba === 'H') { if (ja.soba !== 'R') await new Promise(r => idi(25.6, -1.4, null, r)); await sezona(q.z); } else st.sezona = q.z; } const kl = kljuc(q.s, st.sezona); if (!sobe[kl]?.spremna) { poruka('Nada traži ključ: ' + SOBE[q.s].ime, 30); await ucitaj(kl); izgradi(); $('poruka').classList.add('skriveno'); } return new Promise(r => { if (!idi(q.p[0], q.p[1], q.g, r)) r(false); }); }
+async function doIzloska(id) { const q = izlozak(id); if (ja.soba === 'U' && !vrataT.cilj && RED.indexOf(q.s) > 1) { await new Promise(r => idi(8.2, 19.95, [8.77, 19.9, 1.2], r)); await otvoriVrata(); } if ((ja.soba === 'L' || ja.soba === 'O') && !vrataC.cilj && /[CWP]/.test(q.s)) { await new Promise(r => idi(15.85, 1.5, [15, 1.5, 1.4], r)); otvoriC(); await cekaj(1); } if (ja.soba === 'T' && q.s !== 'T') { if (vodi) while (vodi && voznja()) await cekaj(.3); else kocnica(); } if (q.z && q.z !== st.sezona) { if (ja.soba === 'R' || ja.soba === 'S' || ja.soba === 'H') { if (ja.soba !== 'R') await new Promise(r => idi(25.6, -1.4, null, r)); await sezona(q.z); } else st.sezona = q.z; } const kl = kljuc(q.s, st.sezona); if (!sobe[kl]?.spremna) { poruka('Učitavam: ' + SOBE[q.s].ime, 30); await ucitaj(kl); izgradi(); $('poruka').classList.add('skriveno'); } return new Promise(r => { if (!idi(q.p[0], q.p[1], q.g, r)) r(false); }); }
 async function dalje() { zatvori(); const id = RUTA[iduci()], stigao = await doIzloska(id); if (stigao === false) { skoci(izlozak(id).s, id); await cekaj(.4); korak = RUTA.indexOf(id); } otvori(id); }
-/** Nada vodi: sama hoda, čeka da se pročita i presluša, pa ide dalje. Ručni hod je zaustavlja. */
+/** Automatska šetnja: sama hoda, čeka da se pročita i presluša, pa ide dalje. Ručni hod je zaustavlja. */
 export async function vodenje(ukljuci = !vodi) {
-  if (!ukljuci) { vodi = null; $('bt-vodi').setAttribute('aria-pressed', false); $('bt-vodi').textContent = 'Nada, vodi me'; return; }
-  const ja_ = vodi = {}, radi = () => vodi === ja_, tiho = async (max = 60) => { const k = sad() + max; while (radi() && (glas.h || glas.v || st.koncert) && sad() < k) await cekaj(.2); }; $('bt-vodi').setAttribute('aria-pressed', true); $('bt-vodi').textContent = 'Idem sam dalje'; $('bt-vodi').textContent = 'Zaustavi vođenje';
+  if (!ukljuci) { vodi = null; $('bt-vodi').hidden = true; return; }
+  const ja_ = vodi = {}, radi = () => vodi === ja_, tiho = async (max = 60) => { const k = sad() + max; while (radi() && (glas.h || glas.v || st.koncert) && sad() < k) await cekaj(.2); }; $('bt-vodi').hidden = false;
   if (korak < 0) korak = -1; while (radi()) {
     if (korak >= RUTA.length - 1) break; const id = RUTA[korak + 1], q = izlozak(id), novaSoba = q.s !== ja.soba; TEST.zapis?.({ t: sad() - st.pocetak, id, faza: 'kreće' });
-    const stigao = await doIzloska(id); if (!radi()) return; korak++; if (stigao === false) { skoci(q.s, id); await cekaj(.5); } if (novaSoba) await cekaj(1); await tiho(70); if (q.s === 'O') { await cekaj(.5); await tiho(90); } if (!radi()) return; otvori(id); const t0 = sad(), tr = citanje(q); TEST.zapis?.({ t: t0 - st.pocetak, id, faza: 'čita', tr });
-    await cekaj(2.5); if (radi() && SCENE[id]?.a && !st.scene.has(id) && !POSEBNE[id]) scena(id); while (radi() && sad() - t0 < tr) await cekaj(.1); await tiho(90); if (!radi()) return; await reciIzgovor(id); if (!radi()) return; await cekaj(.6); if (!TEST.bezNade) { oCemu(id); await tiho(60); if (!radi()) return; await cekaj(.5); }
+    const stigao = await doIzloska(id); if (!radi()) return; korak++; if (stigao === false) { skoci(q.s, id); await cekaj(.5); } if (novaSoba) await cekaj(1); await tiho(70); if (!radi()) return; otvori(id); const t0 = sad(), tr = citanje(q); TEST.zapis?.({ t: t0 - st.pocetak, id, faza: 'čita', tr });
+    if (st.vodic) { await cekaj(.8); if (!radi()) return; objasni(id); await tiho(60); if (!radi()) return; await cekaj(.4); } while (radi() && sad() - t0 < tr) await cekaj(.1); if (radi() && SCENE[id]?.a && !st.scene.has(id) && !POSEBNE[id]) { scena(id); await tiho(90); } if (!radi()) return;
     const r = RADNJE.filter(a => a.uz === id && a.sama); for (const a of r) { if (!radi()) return; zatvori(); if (a.kad && !a.kad()) continue; TEST.zapis?.({ t: sad() - st.pocetak, id, faza: a.ime }); await a.sama(); await cekaj(.5); await tiho(160); }
     await cekaj(1.2); zatvori();
   }
@@ -103,7 +103,7 @@ export async function vodenje(ukljuci = !vodi) {
 
 /* ---------- unos ---------- */
 const tipke = new Set(), palica = { x: 0, y: 0 }; let vuce = null, usao = false; const zauzet = () => !!document.querySelector('.prozor:not([hidden])');
-addEventListener('keydown', e => { if (e.key === 'Escape') { document.querySelectorAll('.prozor').forEach(p => p.hidden = true); zatvori(); return; } if (!usao || zauzet() || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.code; if (/^(Arrow|Space)/.test(k) && e.target.tagName !== 'BUTTON') e.preventDefault(); tipke.add(k); if (e.repeat) return; const kl = { KeyE: 'bt-radnja', KeyF: 'bt-foto', KeyP: 'bt-nada' }[k]; if (kl && !$(kl).hidden) $(kl).click(); if (k === 'KeyL') st.sjedi?.ustani ? ustani() : otvoren ? zatvori() : $('bt-legenda').hidden || $('bt-legenda').click(); if (k === 'KeyN') $('bt-dalje').click(); if (k === 'KeyM') $('bt-tlocrt').click(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { document.querySelectorAll('.prozor').forEach(p => p.hidden = true); zatvori(); return; } if (!usao || zauzet() || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.code; if (/^(Arrow|Space)/.test(k) && e.target.tagName !== 'BUTTON') e.preventDefault(); tipke.add(k); if (e.repeat) return; const kl = { KeyE: 'bt-radnja', KeyF: 'bt-foto', KeyP: 'bt-preskoci' }[k]; if (kl && !$(kl).hidden) $(kl).click(); if (k === 'KeyL') st.sjedi?.ustani ? ustani() : otvoren ? zatvori() : $('bt-legenda').hidden || $('bt-legenda').click(); if (k === 'KeyN') $('bt-dalje').click(); if (k === 'KeyM') $('bt-tlocrt').click(); });
 addEventListener('keyup', e => tipke.delete(e.code)); addEventListener('blur', () => tipke.clear());
 const pl = $('platno');
 pl.addEventListener('pointerdown', e => { if (!usao) return; pl.focus({ preventScroll: true }); try { pl.setPointerCapture(e.pointerId); } catch { /* */ } vuce = { id: e.pointerId, x: e.clientX, y: e.clientY, d: 0, t: performance.now() }; });
@@ -112,10 +112,11 @@ const pusta = e => { if (!vuce || e.pointerId !== vuce.id) return; if (vuce.d <=
 const zraka = new THREE.Raycaster();
 function dodir(x, y) { zraka.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), kam); const d = zraka.ray.direction, o = zraka.ray.origin, L = []; for (const a of RADNJE) { if (!a.klik || a.soba !== ja.soba || (a.kad && !a.kad())) continue; const c = V(a.klik[0], a.klik[1], a.klik[2]); if (zraka.ray.distanceToPoint(c) > a.klik[3] || c.distanceTo(o) > 7) continue; const P = a.poz || izlozak(a.uz).p; prekini(); if (st.sjedi || daljina([ja.x, ja.y], P) < (a.d || 1.5)) return a.cin(); return idi(...(a.stani || P), a.klik, () => a.cin()); } for (const k in sobe) if (sobe[k].grupa.visible) for (const s in sobe[k].slike) if (s.startsWith('n/')) L.push(sobe[k].slike[s]); const n = zraka.intersectObjects(L, false)[0]; if (n && n.distance < 9) { const id = n.object.name.slice(4), q = izlozak(id); if (q) { prekini(); return n.distance < 2.6 ? otvori(id) : idi(q.p[0], q.p[1], q.g, () => { otvori(id); korak = RUTA.indexOf(id); }); } }
   const pod = d.y < -.02 ? -o.y / d.y : 1e9; zraka.far = Math.min(14, pod); const G = Object.values(sobe).filter(S => S.grupa.visible).map(S => S.grupa), p = zraka.intersectObjects(G, true).find(q => q.point.y > .1 && !/staklo/.test(q.object.name)); zraka.far = Infinity; const t = p ? p.distance : pod; if (t > 14) return; const ho = Math.hypot(d.x, d.z) || 1, nat = p ? Math.min(.7, t * ho * .9) : 0, X = o.x + d.x * t - d.x / ho * nat, Y = -(o.z + d.z * t - d.z / ho * nat); prekini(); idi(X, Y, null); }
-const prekini = () => { if (vodi) { vodenje(false); poruka('Nada vas pušta. Kad zapne, pozovite je gumbom.'); } };
+const prekini = () => { if (vodi) { vodenje(false); poruka('Šetnja je zaustavljena.'); } };
 { const p = $('palica'), i = p.firstElementChild; let id = null; const m = e => { const r = p.getBoundingClientRect(); let a = (e.clientX - r.left - r.width / 2) / 42, b = (e.clientY - r.top - r.height / 2) / 42; const l = Math.hypot(a, b); if (l > 1) { a /= l; b /= l; } palica.x = a; palica.y = b; i.style.transform = `translate(${a * 34}px,${b * 34}px)`; }, k = () => { id = null; palica.x = palica.y = 0; i.style.transform = ''; }; p.addEventListener('pointerdown', e => { id = e.pointerId; p.setPointerCapture(id); m(e); }); p.addEventListener('pointermove', e => { if (e.pointerId === id) m(e); }); p.addEventListener('pointerup', k); p.addEventListener('pointercancel', k); }
-$('bt-dalje').onclick = () => { if (vodi) vodenje(false); dalje(); }; $('bt-vodi').onclick = () => vodenje(); $('bt-zatvori').onclick = zatvori; $('bt-nada').onclick = dosta;
-$('bt-zvuk').onclick = () => { const v = !zvuk.nijemo; zvuk.utisaj(v); $('bt-zvuk').setAttribute('aria-pressed', !v); $('bt-zvuk').textContent = v ? 'Zvuk: ne' : 'Zvuk: da'; };
+$('bt-dalje').onclick = () => { if (vodi) vodenje(false); dalje(); }; $('bt-vodi').onclick = prekini; $('bt-setnja').onclick = () => { $('tlocrt').hidden = true; vodenje(true); }; $('bt-vodic').onclick = () => audiovodic(); $('bt-zatvori').onclick = zatvori; $('bt-preskoci').onclick = () => glas.v?.stani();
+function utisaj(v) { zvuk.utisaj(v); $('bt-zvuk').setAttribute('aria-pressed', !v); $('bt-zvuk').textContent = v ? 'Zvuk: ne' : 'Zvuk: da'; }
+$('bt-zvuk').onclick = () => utisaj(!zvuk.nijemo);
 document.querySelectorAll('.prozor').forEach(p => { p.querySelector('.x').onclick = () => p.hidden = true; p.addEventListener('pointerdown', e => { if (e.target === p) p.hidden = true; }); });
 
 /* ---------- tlocrt ---------- */
@@ -145,9 +146,10 @@ let korakaj = null; export const naKorak = f => korakaj = f;
 let prosla = null, ulazT = 0; function soba() {
   const s = sobaNa(ja.x, ja.y); if (s === prosla) return; const od = prosla; prosla = ja.soba = s; $('soba').textContent = SOBE[s].ime; vidljivo(s, st.sezona); svjetlina(kljuc(s, st.sezona)); zvuk.ambijent(kljuc(s, st.sezona)); if (od) { naIzlaz(od, s); glas.h?.stani(.5); if (otvoren && izlozak(otvoren).s !== s) zatvori(); } naUlaz(s, od); izgradi();
   if (!st.sobe.has(s) || (s === 'P' && !od)) { st.sobe.add(s); ulazT = sad() + .9; } ucitavaj(); }
-function glasovi() { if (ulazT && sad() > ulazT) { ulazT = 0; const k = ja.soba; if (!TEST.bezNade) nada(k); }
+function glasovi() { if (ulazT && sad() > ulazT) { ulazT = 0; const k = ja.soba; if (st.vodic) vodic('v/' + k); }
+  if (st.vodic && otvoren && !vodi && !glas.h && !glas.v && !st.koncert && sad() > vodT && !st.cula.has(otvoren)) objasni(otvoren);
   if (!glas.h && !glas.v && !vodi && !st.koncert) { let n = null, nd = 9; for (const q of IZLOSCI) { if (q.s !== ja.soba || (q.z && q.z !== st.sezona) || !SCENE[q.id]?.a || st.scene.has(q.id)) continue; const d = Math.min(daljina([ja.x, ja.y], q.p), daljina([ja.x, ja.y], q.g) * .8); if (d < 1.5 && d < nd) { nd = d; n = q; } } if (n) { (POSEBNE[n.id] || scena)(n.id); glas.sam = true; } }
-  if (otvoren && izgT < sad() && !glas.h && !glas.v && !vodi) { const id = otvoren; reciIzgovor(id).then(async () => { await cekaj(.5); if (otvoren === id && !vodi && !glas.v && !glas.h && !st.koncert && !TEST.bezNade && (st.dosta || 0) < 3 && !st.cula?.has(id)) oCemu(id); }); } zvuk.stisaj(glas.h || glas.v || st.koncert ? .45 : 1); }
+  zvuk.stisaj(glas.h || glas.v || st.koncert ? .45 : 1); }
 function gumb(e, ime, tipka, f) { if (e.dataset.r !== ime) { e.dataset.r = ime; e.textContent = ime; if (tipka) { const k = document.createElement('kbd'); k.textContent = tipka; e.append(k); } } e.onclick = () => { f(); uiT = 0; pl.focus({ preventScroll: true }); }; e.hidden = false; }
 let uiT = 0; function gumbi() {
   if (ja.put && !st.sjedi) { $('bt-radnja').hidden = $('bt-legenda').hidden = true; return; } const J = [ja.x, ja.y];
@@ -156,7 +158,7 @@ let uiT = 0; function gumbi() {
   if (st.sjedi?.ustani) gumb($('bt-legenda'), 'Ustani', 'L', ustani);
 }
 /* ---------- učitavanje u pozadini ---------- */
-let puni = false; async function ucitavaj() { if (puni) return; puni = true; try { for (;;) { const i = RED.indexOf(ja.soba), L = []; for (let j = 0; j < RED.length; j++) { const k = RED[(i + j) % RED.length]; if (k === 'R') L.push(...(st.sezona === 1 ? ['R1', 'R2', 'R3'] : ['R' + st.sezona, 'R1', 'R2', 'R3'])); else if (k === 'C') L.push('C', 'X'); else L.push(k); if (j === 2 && !L.includes('O')) L.push('O', 'L'); } const k = L.find(q => !sobe[q]); if (!k) break; try { await ucitaj(k); izgradi(); vidljivo(ja.soba, st.sezona); } catch (e) { console.warn('soba', k, e); delete sobe[k]; await cekaj(3); } const q = L[0]; zvuk.pripremi('v/' + q, 's/' + RUTA[Math.max(0, korak + 1)]); await cekaj(TEST.brzo ? 0 : .15); } } finally { puni = false; } }
+let puni = false; async function ucitavaj() { if (puni) return; puni = true; try { for (;;) { const i = RED.indexOf(ja.soba), L = []; for (let j = 0; j < RED.length; j++) { const k = RED[(i + j) % RED.length]; if (k === 'R') L.push(...(st.sezona === 1 ? ['R1', 'R2', 'R3'] : ['R' + st.sezona, 'R1', 'R2', 'R3'])); else if (k === 'C') L.push('C', 'X'); else L.push(k); if (j === 2 && !L.includes('O')) L.push('O', 'L'); } const k = L.find(q => !sobe[q]); if (!k) break; try { await ucitaj(k); izgradi(); vidljivo(ja.soba, st.sezona); } catch (e) { console.warn('soba', k, e); delete sobe[k]; await cekaj(3); } const q = L[0]; zvuk.pripremi('s/' + RUTA[Math.max(0, korak + 1)], ...(st.vodic ? ['v/' + q] : [])); await cekaj(TEST.brzo ? 0 : .15); } } finally { puni = false; } }
 
 let prije = performance.now(), spori = 0, br = 0, gotovo = false;
 export function kadriraj(t) {
@@ -165,7 +167,7 @@ export function kadriraj(t) {
   ja.oko += (ja.visina - ja.oko) * Math.min(1, dt * 6); const hod = MIRNO ? 0 : Math.sin(hodano * 8.5) * .011; kam.position.copy(V(ja.x, ja.y, ja.oko + hod)); kam.rotation.set(ja.pitch, ja.yaw, ja.nagib || 0); ja3.x = ja.x; ja3.y = ja.y; ja3.yaw = ja.yaw; prilagodi(dt); if (!TEST.bezSlike) R.render(kadar, kam); br++;
   if (!TEST.stalno && usao && br > 60) { spori = Math.max(0, spori + (stv > 32 ? 1 : -1)); if (spori > 50) { smanji(); spori = 0; } }
 }
-Object.assign(window, { muzej: { st, ja, sobe, skoci, dalje, vodenje, sezona, otvori, zatvori, scena, put, idi, RADNJE, FOTO, slikaj, zvuk, glas, kam, kadar, R, RUTA, IZLOSCI, izgradi, kadriraj, zapisi, mekani, THREE, lik, kraj, doIzloska, get otvoren() { return otvoren; }, get mreza() { return { mreza, cijena, NX, NY, KOR, Y0 }; } } });
+Object.assign(window, { muzej: { st, ja, sobe, skoci, dalje, vodenje, sezona, otvori, zatvori, scena, put, idi, RADNJE, FOTO, slikaj, zvuk, glas, kam, kadar, R, RUTA, IZLOSCI, izgradi, kadriraj, zapisi, mekani, THREE, lik, kraj, doIzloska, audiovodic, get otvoren() { return otvoren; }, get mreza() { return { mreza, cijena, NX, NY, KOR, Y0 }; } } });
 
 /* ---------- početak ---------- */
 const traka = p => $('traka').firstElementChild.style.width = Math.round(p * 100) + '%';
@@ -174,6 +176,6 @@ await Promise.all([pripremi(), zvuk.ucitaj().catch(() => 0)]); traka(.08);
 await ucitaj('P', p => traka(.08 + p * .5)); izgradi(); vidljivo('P', 1); svjetlina('P', true); R.compile(kadar, kam); traka(.66); requestAnimationFrame(kadriraj);
 await ucitaj('U', p => traka(.66 + p * .34)); izgradi(); vidljivo('P', 1); traka(1); gotovo = true; $('traka').hidden = true; $('start').hidden = false;
 $('upute').textContent = DODIR ? 'Povucite prstom za pogled. Hodajte palicom lijevo ili dodirnite pod. Sa slušalicama je bolje.' : 'Povucite mišem za pogled. Hodajte tipkama WASD ili strelicama, ili kliknite na pod. Sa slušalicama je bolje.';
-function udi(saNadom) { if (usao || !gotovo) return; usao = true; st.pocetak = sad(); $('ulaz').classList.add('ide'); setTimeout(() => $('ulaz').hidden = true, 650); for (const i of ['soba', 'alati', 'palica', 'dolje']) $(i).classList.remove('skriveno'); $('bt-nada').hidden = true; pl.focus({ preventScroll: true }); napredak(); const z = TEST.bezZvuka ? Promise.resolve() : zvuk.pokreni().catch(() => 0); z.then(() => { if (saNadom) vodenje(true); }); ucitavaj(); }
+function udi(saVodicem) { if (usao || !gotovo) return; usao = true; st.pocetak = sad(); $('ulaz').classList.add('ide'); setTimeout(() => $('ulaz').hidden = true, 650); for (const i of ['soba', 'alati', 'palica', 'dolje']) $(i).classList.remove('skriveno'); pl.focus({ preventScroll: true }); napredak(); if (saVodicem) { st.vodic = true; $('bt-vodic').setAttribute('aria-pressed', true); $('bt-vodic').textContent = 'Audiovodič: da'; } if (!TEST.bezZvuka) zvuk.pokreni().catch(() => 0); ucitavaj(); }
 $('bt-foto').onclick = () => { slikaj(); pl.focus({ preventScroll: true }); }; $('bt-ulaz').onclick = () => udi(false); $('bt-ulaz2').onclick = () => udi(true); window.spremno = true;
 void kadSpremna;

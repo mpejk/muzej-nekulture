@@ -23,7 +23,7 @@ def znak(k,x,y,z,rz):zidna('z/'+k,x,y,z,1.5,.3,rz,deb=.02,nu=4,nv=1)
 def predvorje():
     ljuska('P','teraco','zidtopli',zidovi={'N':'tamnozeleno','W':'cigla'});znak('U',6.6,6.9,2.86,0)
     traka([(2.1,.15),(2.1,2.1),(3.3,2.9),(4.0,3.7),(4.55,4.4),(5.4,4.6),(6.3,5.0),(6.6,5.8),(6.6,7)])
-    zidna('svi',.1,3.6,2.45,5.0,1.67,90,deb=0,nu=16,nv=6);natpis('svi',.1,1.35,1.42,90);zidna('snimase',.1,.62,1.5,.46,.6,90,deb=.012,nu=2,nv=3)
+    zidna('svi',.1,3.6,2.45,5.0,1.67,90,deb=0,nu=16,nv=6);natpis('svi',.1,1.35,1.42,90)
     # ulazna vrata
     for x in(1.25,2.1,2.95):kutija('zeljezo',x,.13,1.3,.06,.08,2.6)
     kutija('zeljezo',2.1,.13,2.6,1.76,.08,.07);svijetli('#9fb4cf',.5,(1.28,.115,.05),(1.64,0,0),(0,0,2.5));natpisx=zidna('ulazvr',2.1,.1,2.95,1.6,.34,180,deb=.02,nu=4,nv=1)

@@ -156,11 +156,11 @@ def okvir_prazan(x,y):
         for s in(-1,1):kutija('zlato',x+s*d_,y,zc,b,l,2*e_+b,rub=.018);kutija('zlato',x,y,zc+s*e_,2*d_-b,l,b,rub=.018)
     for s in(-1,1):cijev('celik',[(x+s*.7,y,zc+h/2+.2),(x+s*.7,y,4.2)],.004,6);sudar(x+s*.98,y,.12)
 def ogledalo():
-    """Prazna crna soba. Na južnom je zidu ogledalo bez okvira, u ravnini zida; u mraku se ne razlikuje od njega. Ima dva krila i otvara se po sredini, prema sobi „Sutra“."""
-    ljuska('O','crno','crno','crno',letvica='crno');traka([(16.4,7),(16.6,6.6),(17.0,6.1),(17.0,5.75)])
-    for x0,x1 in((15.52,15.86),(16.94,17.28)): # teška zavjesa na ulazu: bez svjetla iz galerije
-        for k in range(7):x=x0+(x1-x0)*(k+.5)/7;cijev('crno',[(x,6.82+.035*math.sin(k*2.1),.02),(x+.01*math.sin(k),6.82+.035*math.sin(k*2.1+.5),1.3),(x,6.82+.02*math.sin(k*2.1),2.52)],.032,8)
-    cijev('crno',[(15.46,6.82,2.54),(17.34,6.82,2.54)],.014,8)
+    """Tamna soba u koju se samo uđe. Ravno ispred ulaza je veliko ogledalo sa svijetlim okvirom i natpis iznad njega, a lijevo od njega otvoren prolaz dalje."""
+    ljuska('O','crno','crno','crno',letvica='crno');traka([(16.4,7),(16.4,5.3),(16.9,4.6),(17.9,4.2),(18.3,3.8),(18.3,3)])
+    X,W,Z0,H=16.4,2.1,.15,2.5;y=3.1;kutija('zeljezo',X,y+.006,Z0+H/2,W+.12,.012,H+.12,rub=.003)
+    for x0,z0,w,h in((X-W/2-.04,Z0-.04,W+.08,.03),(X-W/2-.04,Z0+H+.01,W+.08,.03),(X-W/2-.04,Z0-.01,.03,H+.02),(X+W/2+.01,Z0-.01,.03,H+.02)):svijetli('#fff1da',9,(x0+w,y+.0135,z0),(-w,0,0),(0,0,h))
+    zidna('izlozak1',X,y,3.05,2.6,.46,180,deb=0,nu=6,nv=2)
     for c_,p_ in(('vi','stoji'),('vi2','bokovi'),('vi3','sjedi')):
-        figura(17,5.75,180,0,p_,cvor=c_,**dict(LJUDI[1],tri=12001)) and samo_slika(SVE[-1])
-    snop((17.0,4.2,3.45),(17.0,5.75,1.2),170,40,'t',tijelo=False)
+        figura(16.4,5.3,180,0,p_,cvor=c_,**dict(LJUDI[1],tri=12001)) and samo_slika(SVE[-1])
+    snop((16.4,3.9,3.45),(16.4,5.3,1.2),190,46,'t',tijelo=False)

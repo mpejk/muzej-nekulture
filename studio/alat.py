@@ -33,7 +33,7 @@ def slikamat(ime,boja='#d8d4ca'):
     k='s:'+ime
     if k in _mat:return _mat[k]
     m=bpy.data.materials.new(k);m.use_nodes=True;m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(*lin(boja),1);m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.9;_mat[k]=m
-    if ime.startswith('kom/') or ime in('svi','foto','saht','otisak','magla','papiril','papirid','papirip','zv0','zv1','zv2','trubaznak','pukotine','mrlje','minut','minutsjaj','bolje'): # prozirna naljepnica: peče se, ali ne baca sjenu
+    if ime.startswith('kom/') or ime in('svi','foto','saht','otisak','magla','papiril','papirid','papirip','zv0','zv1','zv2','trubaznak','pukotine','mrlje','minut','minutsjaj','bolje','izlozak1'): # prozirna naljepnica: peče se, ali ne baca sjenu
         t=m.node_tree;x=t.nodes.new('ShaderNodeMixShader');c=t.nodes.new('ShaderNodeLightPath');q=t.nodes.new('ShaderNodeBsdfTransparent');t.links.new(c.outputs['Is Camera Ray'],x.inputs[0]);t.links.new(q.outputs[0],x.inputs[1]);t.links.new(t.nodes['Principled BSDF'].outputs[0],x.inputs[2]);t.links.new(x.outputs[0],t.nodes['Material Output'].inputs[0])
     return m
 def dodaj(me,mat,vrsta,ime='o',cvor=None,T=None,pivot=None,sj=True):
@@ -232,7 +232,6 @@ def ljuska(k,pod,zid,strop=None,zidovi={},letvica='bijelo',sokl=True,bezstropa=F
         else:
             X0,X1=(at,at+DZ) if sg>0 else (at-DZ,at)
             ploha('crno',(X0,p,0),(DZ,0,0),(0,0,H),ime='dov');ploha('crno',(X1,q,0),(-DZ,0,0),(0,0,H),ime='dov');ploha('crno',(X0,q,H),(DZ,0,0),(0,-(q-p),0),ime='dov');ploha('crno',(X0,p,.001),(DZ,0,0),(0,q-p,0),ime='prag')
-        if {v[5],v[6]}=={'O','L'}:continue # tu je zatvoreno ogledalo
         # slabo svjetlo kroz vrata, samo za proračun
         l=bpy.data.lights.new('v','AREA');l.shape='RECTANGLE';l.size=(q-p)*.9;l.size_y=H*.9;l.energy=7;l.color=(1,.93,.84);c=((p+q)/2,at+sg*.12,H/2) if os=='y' else (at+sg*.12,(p+q)/2,H/2);o_=meta(l,c,(c[0]+(0 if os=='y' else sg),c[1]+(sg if os=='y' else 0),c[2]-.2))
 def zidna(ime,x,y,z,w,h,rz,deb=.03,okvir='crno',nu=6,nv=4,cvor=None):

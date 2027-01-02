@@ -161,40 +161,48 @@ def recenice(t,x):
     for r in J[:-1]:
         k+=len(r);c=k/n*d;a,b=int(max(B[-1]+.5,c-1.3)*SR),int(min(d-.2,c+1.3)*SR);q=np.arange(a,b,300);v=e[q]+.05*np.abs(q/SR-c);B.append(float(q[np.argmin(v)]/SR))
     B.append(d);return[[round(B[i],2),round(B[i+1]-(.05 if i<len(J)-1 else 0),2),J[i].strip()] for i in range(len(J))]
+# prizori koji pripadaju sobi, a nemaju vlastiti izložak (ostali su u sobi istoimenog izloška)
+def soba_prizora(P,id):
+    q={q['id']:q['s'] for q in P['IZLOSCI']};return q.get(id) or ('C' if id[:2]=='c_' else 'Z' if id[:4]=='lift' or id[:3]=='zid' else 'S' if id[:4]=='veza' else '')
 def govor():
-    import govor as G;P,_=G.svi();O={};cit=lambda g,t:sf.read(G.reci(g,t))[0]
-    def rec(k,t,g='N'):x=np.concatenate([np.zeros(2200),cit(g,t),np.zeros(6000)]);O[k]={'d':mp3(k,x,48),'r':[[a+.05,b+.05,g,t_(s)] for a,b,s in recenice(t,x[2200:-6000])]}
-    def pisi(k,L,sve=True):
-        # bez snimke: titlovi idu brzinom čitanja, oznaka n znači da nema što učitati
-        R=[];t=.3
-        for q in L:
-            J=[]
-            for r in [r.strip() for r in re.findall(r'[^.!?]+[.!?]+[“”"]?\s*',t_(q)) if r.strip()]:
-                if J and len(J[-1])+len(r)<46:J[-1]+=' '+r
-                else:J.append(r)
-            for r in J:d=max(1.7,len(r)/14.5+.55);R.append([round(t,2),round(t+d-.1,2),'N',r]);t+=d
+    """Sav govor. SOBE=PU: snimke samo za te sobe, ostale dobivaju titlove bez zvuka (dok se glasovi ne odobre)"""
+    import eleven as G;from govor import glas_izgovora;P=G.podaci();O={};SO=os.environ.get('SOBE','');ima=lambda s:not SO or s in SO
+    def tiho(k,Q):
+        R=[];t=.2
+        for g,tx,st in Q:
+            d=0 if g[0]=='[' else max(1.3,len(tx)/15+.5)
+            if d:R.append([round(t,2),round(t+d-.1,2),g,t_(tx)])
+            else:R.append([round(t,2),round(t+.3,2),g,''])
+            t+=d+max(.1,st)
         O[k]={'d':round(t+.2,2),'r':R,'n':1}
-    for s,t in P['VODIC'].items():pisi('v/'+s,[t])
-    pisi('v/vratar',[P['VRATAR']])
-    for k,t in P['NADA'].items():pisi('n/'+k,[t])
+    def rec(k,g,t,s):
+        if not ima(s):return tiho(k,[(g,t,.2)])
+        y=G.reci(g,t);x=np.concatenate([np.zeros(1500),y,np.zeros(5000)]);O[k]={'d':mp3(k,x,64,44100),'r':[[round(a+.03,2),round(b+.03,2),g,t_(q)] for a,b,q in recenice(t,y)]}
+    for s,t in P['VODIC'].items():rec('v/'+s,'N',t,s)
+    rec('v/kraj','N',P['KRAJ_OBILASKA'],'C')
+    for q in P['IZLOSCI']:rec('n/'+q['id'],'N',P['OBJASNJENJA'][q['id']],q['s']);rec('i/'+q['id'],glas_izgovora(q),q['i'],q['s'])
     for id,s in P['SCENE'].items():
-        L=[];R=[];t=.1;L.append(np.zeros(int(.1*SR)))
-        for g,tx,st,*der in s['r']:
-            x=sf.read(f'{V2}/zv/{der[0]}.wav')[0] if der else oznaka(g) if g[0]=='[' else cit(g,tx)
-            if g[0]!='[' and not der and len(x)>9*SR:
-                R+=[[round(t+a,2),round(t+b,2),g,t_(q)] for a,b,q in recenice(tx,x)]
-            else:R.append([round(t,2),round(t+len(x)/SR,2),g,t_(tx)])
-            L+=[x,np.zeros(int(max(.05,st)*SR))];t+=len(x)/SR+max(.05,st)
-        y=np.concatenate(L)
+        if not ima(soba_prizora(P,id)):tiho('s/'+id,s['r']);continue
+        Q=[(g,t) for g,t,_ in s['r'] if g[0]!='['];L=[np.zeros(2000)];R=[];t=2000/SR;n=0;kr=None
+        if Q and id!='ivana':Y,I=G.razgovor(Q)
+        for g,tx,st in s['r']:
+            if g[0]=='[':x=oznaka(g);raz=.15 if R else 0;tx='';kr=None
+            else:
+                if id=='ivana':x=G.reci(g,tx);raz=s['r'][n-1][2] if n else 0
+                else:
+                    a,b=I[n];raz=.2 if not R else .18 if kr is None else float(np.clip(a-kr,.12,.6));kr=b;x=Y[max(0,int((a-.03)*SR)):int((b+.09)*SR)].copy();m=min(300,len(x));x[:m]*=np.linspace(0,1,m);m=min(2500,len(x));x[-m:]*=np.linspace(1,0,m)
+                n+=1
+            L+=[np.zeros(int(raz*SR)),x];t+=int(raz*SR)/SR;R.append([round(t,2),round(t+len(x)/SR,2),g,t_(tx)]);t+=len(x)/SR
+        y=np.concatenate(L+[np.zeros(6000)])
         if id.startswith('veza'):y=filt(y,330,3300);y=np.tanh(y*3.2)/2.1;y=y+filt(sum_((len(y)+9)/SR)[:len(y)],500,2800)*.0035
-        O['s/'+id]={'d':mp3('s/'+id,y,56),'r':R}
-    for q in P['IZLOSCI']:
-        g=G.glas_izgovora(q);x=np.concatenate([np.zeros(1500),cit(g,q['i']),np.zeros(5000)]);O['i/'+q['id']]={'d':mp3('i/'+q['id'],x,48),'r':[[0,round(len(x)/SR,2),g,t_(q['i'])]]}
-    def niz(k,Q):
+        O['s/'+id]={'d':mp3('s/'+id,y,64,44100),'r':R}
+    def niz(k,Q,s):
+        if not ima(s):return tiho(k,[(g,t,.25) for g,t in Q])
         L=[];R=[];t=0.
-        for g,tx in Q:x=cit(g,tx);R.append([round(t,2),round(t+len(x)/SR,2),g,t_(tx)]);L+=[x,np.zeros(int(.25*SR))];t+=len(x)/SR+.25
-        O[k]={'d':mp3(k,np.concatenate(L),48),'r':R}
-    niz('g',P['GURANJE']);niz('st',[('B',q[3]) for q in P['GESTE']]);niz('t',[(g,t) for g,t,_ in P['TRAM']]);O['gu']={'n':1,'r':[[i*4.,i*4.+max(2.2,len(t)/14.5+.8),'N',t] for i,t in enumerate(P['GUMB'])],'d':12.};zapis('g',O);print('govor',len(O),round(sum(o['d'] for o in O.values())),'s')
+        for g,tx in Q:x=G.reci(g,tx);R.append([round(t,2),round(t+len(x)/SR,2),g,t_(tx)]);L+=[x,np.zeros(int(.25*SR))];t+=len(x)/SR+.25
+        O[k]={'d':mp3(k,np.concatenate(L),64,44100),'r':R}
+    niz('g',P['GURANJE'],'P');niz('st',[('B',q[3]) for q in P['GESTE']],'B');niz('t',[(g,t) for g,t,_ in P['TRAM']],'T');O['gu']={'n':1,'r':[[i*4.,i*4.+max(2.2,len(t)/14.5+.8),'X',t] for i,t in enumerate(P['GUMB'])],'d':12.}
+    zapis('g',O);print('govor',len(O),round(sum(o['d'] for o in O.values() if 'n' not in o)),'s snimljeno')
 
 def koncert():
     U=[zlib_ for zlib_ in()];O=np.zeros((2,int(142*SR)));E=[];bio=set();NAZ={'p11':'Red 2, sjedalo 2: kašalj','p00':'Red 1, sjedalo 1: vrećica čipsa','p03':'Red 1, sjedalo 4: hrkanje','p04':'Red 1, sjedalo 5: mobitel','p14':'Red 2, sjedalo 5: podrig','p13':'Red 2, sjedalo 4: solist'};PAN={'p11':-.55,'p00':-.8,'p03':.2,'p04':.55,'p14':.5,'p13':.15,'p02':-.25,'s':-.1,'b':.35,'v':-.4}
@@ -239,26 +247,6 @@ def koncert():
     t+=2.6;m=rms(rub(ugodi(bas,nota('D3'),.55,klizi=4),.01,.15),.07);st('p13',t,m,1.,j=2);t+=1.9;st('p11',t,kas[3],.4);t+=1.;pl=rms(uc('plj1')[int(1*SR):int(20*SR)],.13);pl=rub(pl,.5,3.5);dod(O[0],t,pl,.9);dod(O[1],t+.013,pl,.9);tp=t;t+=6.6;st('p02',t,rms(telefon(),.12),1.);t+=2.1
     import govor as G;h=sf.read(G.reci('Z3','Halo? Ne mogu sad, na koncertu sam!'))[0];st('p02',t,h,1.1);E[-1][3]='Halo? Ne mogu sad, na koncertu sam!';t+=len(h)/SR+3.2
     X=jeka(O[:,:int(t*SR)],1.9,.16);X=X[:,:int((t+.4)*SR)];X=np.tanh(X*1.5)/1.5;X[:,-int(1.5*SR):]*=np.linspace(1,0,int(1.5*SR));v=np.abs(X).max();X*=.92/v;E.sort(key=lambda r:r[0]);zapis('k',{'koncert':{'d':mp3('koncert',X,112,44100,True),'r':E}});print('koncert',round(X.shape[1]/SR,1),'s,',len(E),'događaja')
-def zbor():
-    """Svi izgovori iz muzeja i još dvadesetak općih: prvo jedan po jedan, zatim sve više ljudi uglas, pa rez i tišina"""
-    import govor as G;P,_=G.svi();r=np.random.default_rng(11);KR=34.;M=['M1','M2','M3','M4','K','S'];Z=['Z1','Z2','Z3','I','B','V'];Q=[q for q in P['IZLOSCI'] if q['id']!='ogledalo'];K=[]
-    def z_(t,g,f=1.):
-        x=rub(sf.read(G.reci(g,t))[0])
-        if f!=1:n=int(len(x)/f);x=np.interp(np.arange(n)*f,np.arange(len(x)),x)
-        return x
-    for q in Q:g=G.glas_izgovora(q);K.append((q['i'],z_(q['i'],g),g));h=r.choice([v for v in M+Z if v!=g]);K.append((q['i'],z_(q['i'],h,r.uniform(.93,1.08)),h))
-    for t in P['OPRAVDANJA']:
-        z=bool(re.search(r'(jela|Imala|takva)',t));m=bool(re.search(r'(vidio|Imao|mislio|trebao|jedini)',t))
-        for g in r.choice(Z if z else M if m else M+Z,2,replace=False):K.append((t,z_(t,g,r.uniform(.94,1.07)),g))
-    prvi=['Pa svi tako rade.','Samo ovaj put.','Nisam ja jedini.','Nitko mi nije rekao.','Ma nije to ništa.'];O=np.zeros((2,int((KR+2)*SR)));R=[];t=.8;red=list(r.permutation(len(K)));poz=lambda p:((p+1)*np.pi/4)
-    for i,tx in enumerate(prvi):
-        x=next(k for k in K if k[0]==tx)[1];a=poz((-.8,.75,-.35,.5,-.9)[i]);dod(O[0],t,x,1.25*np.cos(a));dod(O[1],t,x,1.25*np.sin(a));R.append([round(t,2),round(t+len(x)/SR,2),'x',t_(tx)]);t+=max(.9,len(x)/SR+.25-.16*i)
-    R.append([round(t,2),KR,'x','']);t0=t;i=0
-    while t<KR-.3:
-        u=(t-t0)/(KR-t0);tx,x,_=K[red[i%len(K)]];a=poz(r.uniform(-1,1));g=(.5+.75*r.random())*(.62+.55*u)
-        if r.random()<.16+.2*u:g*=1.5 # netko je bliže
-        dod(O[0],t,x,g*np.cos(a)*1.3);dod(O[1],t,x,g*np.sin(a)*1.3);t+=max(.085,.62*(1-u)**1.5)*r.uniform(.6,1.4);i+=1
-    X=jeka(O,1.1,.14);n0=int(KR*SR);X=X[:,:n0];X=X*np.linspace(.8,1.25,n0);X=np.tanh(X*1.5)/1.5;X[:,-int(.012*SR):]*=np.linspace(1,0,int(.012*SR));X*=.92/np.abs(X).max();n=int((KR+9)*SR);Y=np.zeros((2,n));Y[:,:n0]=X;R.append([KR,KR+.2,'rez','']);print('zbor',i+5,'glasova',round(n/SR,1),'s');zapis('z',{'zbor':{'d':mp3('zbor',Y,96,44100,True),'r':R}})
 def sutra():
     """417 žaruljica: jedan trzaj za posjetiteljevu, pa sve gušće; kad se upale slova, vrati se tema s koncerta, ali u duru i mirno"""
     import sys as _s;r=np.random.default_rng(417);O=np.zeros((2,int(38*SR)))
@@ -278,8 +266,8 @@ def sutra():
     t+=4.2*b+1.;X=jeka(O[:,:int(t*SR)],2.2,.24);X=X[:,:int((t+1.2)*SR)];X=np.tanh(X*1.3)/1.3;X[:,-int(2.2*SR):]*=np.linspace(1,0,int(2.2*SR));X*=.62/np.abs(X).max();zapis('l',{'sutra':{'d':mp3('sutra',X,96,44100,True),'r':[]}});print('sutra',round(X.shape[1]/SR,1),'s')
 def spoji():
     P={}
-    for q in'eakgzl':
+    for q in'eakgl':
         f=f'{V2}/zv/popis_{q}.json'
         if os.path.exists(f):P.update(json.load(open(f)))
     json.dump(P,open(IZ+'zvuk.json','w'),ensure_ascii=False,separators=(',',':'));v=sum(os.path.getsize(os.path.join(a,f)) for a,_,F in os.walk(IZ) for f in F);print(len(P),'snimaka',round(v/1e6,2),'MB')
-if __name__=='__main__':{'e':efekti,'a':ambijent,'k':koncert,'g':govor,'z':zbor,'l':sutra,'spoji':spoji}[sys.argv[1]]()
+if __name__=='__main__':{'e':efekti,'a':ambijent,'k':koncert,'g':govor,'l':sutra,'spoji':spoji}[sys.argv[1]]()

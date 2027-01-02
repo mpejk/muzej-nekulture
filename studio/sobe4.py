@@ -238,9 +238,9 @@ def sutra():
     # nebo teče oko sobe bez šava: na istoku i zapadu nastavlja se zrcalno
     uw=lambda y:.025+(y-.1)/4;ue=lambda y:.975-(y-.1)/4;us=lambda x:(x-15)/4;un=lambda x:.275+(18.9-x)*.45/3.8
     S_=lambda x0,x1,z0,z1:zid((x1,.1),(x0,.1),z0,z1,us(x1),us(x0));N_=lambda x0,x1,z0,z1:zid((x0,2.9),(x1,2.9),z0,z1,un(x0),un(x1));E_=lambda y0,y1,z0,z1:zid((18.9,y1),(18.9,y0),z0,z1,ue(y1),ue(y0));W_=lambda y0,y1,z0,z1:zid((15.1,y0),(15.1,y1),z0,z1,uw(y0),uw(y1))
-    S_(15.1,18.9,0,h);E_(.1,2.9,0,h);N_(15.1,15.8,0,h);N_(15.8,18.2,2.76,h);N_(18.2,18.9,0,h);W_(.1,.7,0,h);W_(.7,2.3,2.4,h);W_(2.3,2.9,0,h)
+    S_(15.1,18.9,0,h);E_(.1,2.9,0,h);N_(15.1,17.75,0,h);N_(17.75,18.85,2.4,h);N_(18.85,18.9,0,h);W_(.1,.7,0,h);W_(.7,2.3,2.4,h);W_(2.3,2.9,0,h)
     for a,b in(((15.1,.108),(18.9,.108)),((18.892,.1),(18.892,2.9)),((15.108,.1),(15.108,.7))):kutija('hrast',(a[0]+b[0])/2,(a[1]+b[1])/2,.05,max(.016,abs(a[0]-b[0])),max(.016,abs(a[1]-b[1])),.1,rub=.003)
-    traka([(17,3),(17,2.0),(16.6,1.6),(16,1.5),(15,1.5)])
+    traka([(18.3,3),(18.2,2.5),(17.5,1.9),(16.4,1.55),(15,1.5)])
     # grla i žice
     for x,y,z,v in Q['z']:
         if v>=2:okretno('mesing',[(0,.03),(.017,.03),(.017,.07),(.006,.082),(0,.082)],x,y,z,8);cijev('crno',[(x,y,z+.08),(x,y,h)],.0032,4,zatvori=False)
@@ -251,13 +251,13 @@ def sutra():
         T=(TR(a,.112,z_,180,0,0) if w=='S' else TR(18.888,a,z_,270,0,0))@Euler((0,D(nag),0)).to_matrix().to_4x4();me=bpy.data.meshes.new('ka');b,c=.11,.075;me.from_pydata([(-b,0,-c),(b,0,-c),(b,0,c),(-b,0,c)],[],[(0,1,2,3)]);me.update();L=me.uv_layers.new(name='uv')
         for j,q in enumerate([(0,0),(1,0),(1,1),(0,1)]):L.data[j].uv=q
         dodaj(me,slikamat('l/%d'%i),'vx','ka',T=T);g=T@Vector((0,-.001,.069));G=min((Vector(q[:3]) for q in Q['z'] if q[3]<2 and q[2]>g.z+.02 and (q[1]<.2 if w=='S' else q[0]>18.8)),key=lambda q:(q-g).length);cijev('bijelo',[g,G],.0016,4,zatvori=False)
-    zidna('bolje',17,.1,1.52,1.5,.13,180,deb=0,nu=6,nv=1);natpis('sutra',15.1,.4,1.42,90,.44);natpis('sjela',18.62,.1,1.42,180,.4)
+    zidna('bolje',17,.1,1.47,2.7,.34,180,deb=0,nu=8,nv=1);natpis('sutra',15.1,.4,1.42,90,.44);natpis('sjela',18.62,.1,1.42,180,.4)
     # dva sjedala iz tramvaja: gospođa sa štapom napokon sjedi, mjesto do nje je slobodno
     for y in(.8,1.34):
         T=TR(18.55,y,0,270);n0=len(SVE);kutija('tram',0,0,.46,.46,.44,.07,rub=.025);kutija('tram',0,.21,.78,.46,.06,.62,rub=.025,rx=-8);kutija('tramsivo',0,.05,.22,.1,.3,.42,rub=.01);cijev('zuto',[(-.18,.25,1.02),(-.18,.27,1.14),(.18,.27,1.14),(.18,.25,1.02)],.014,8)
         for o in SVE[n0:]:o.matrix_world=T@o.matrix_world
     figura(18.5,.8,270,0,'sjedi',spol=0,dob=.98,tez=.52,vis=.28,kosa='bob02',odj=['female_casualsuit02','shoes03']);cijev('orah',[(18.02,.52,0),(18.2,.5,.8)],.011,10);cijev('orah',[(18.2,.5,.8),(18.205,.5,.835),(18.17,.5,.855),(18.12,.5,.84)],.012,10,glat=4);okretno('guma',[(0,0),(.017,0),(.014,.035),(0,.035)],18.02,.52,0,12)
-    sudar(18.0,.45,18.95,1.62);sudar(15.1,2.1,15.6,2.95);sudar(18.4,2.1,18.9,2.95)
+    sudar(18.0,.45,18.95,1.62);sudar(15.1,2.1,15.6,2.95)
     for i,(x,y,z,v) in enumerate(Q['z']):
         if v==1 and i%7==0:tocka((x,.34,z),7,.05,'t')
         elif v!=1 and i%11==0:tocka((min(18.66,max(15.34,x)),min(2.66,max(.34,y)),z-.05),6,.05,'t')
