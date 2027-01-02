@@ -2,8 +2,8 @@
 // Redak: [glas, tekst, stanka poslije u sekundama]. [zvuk] umjesto glasa ubacuje snimku.
 
 export const VODIC = {
-  P: 'Dobro došli u Muzej nekulture. Pratite narančastu crtu na podu.',
-  U: 'Ulica. Auto obiđite sprijeda.',
+  P: 'Dobro došli u Muzej nekulture! Samo pratite narančastu crtu, ne možete fulat.',
+  U: 'E, ovo vam je ulica. Oko auta idite sprijeda, iza je hidrant.',
   T: 'Tramvaj. Lijevo je zapuštena ulica, a desno uređena.',
   K: 'Koncertna dvorana. Večeras svira publika.',
   Z: 'Stambena zgrada. Kroz zidove se sve čuje.',
@@ -23,20 +23,20 @@ export const GUMB = ['Gumb ne radi ništa.', 'Ni sada ne radi ništa.', 'Sad ste
 
 // Audiovodič o pojedinom izlošku: čuje se kad je vodič uključen i natpis otvoren.
 export const OBJASNJENJA = {
-  svi: 'Nekulturni su uvijek neki drugi ljudi.',
-  red: 'Devet ljudi čeka, ali ne u redu. Progurajte se između njih.',
-  blagajna: 'Uzmite broj. Možete čekati ili kupiti kartu preko reda.',
-  'kucni-red': 'Ovo su pravila muzeja.',
-  garderoba: 'Netko je otišao s tuđim kišobranom, a svoj stari ostavio ovdje.',
-  auto: 'Auto stoji na zebri i uz hidrant. Pješaci zbog njega moraju na cestu.',
-  poruka: 'Majka s kolicima nije mogla proći, pa je vozaču ostavila poruku. Pročitajte je.',
-  romobil: 'Romobil za najam, ostavljen nasred nogostupa. Parižani su takve na glasovanju izbacili s ulica.',
-  drek: 'Veliki je od pozlaćene bronce. Mali na podu nije, pa pazite kamo stajete.',
-  ivana: 'Majka s balkona zove Ivanu na ručak. Čuje ih cijela ulica.',
-  glomazni: 'Kauč i televizor netko je ostavio na ulici. Možete sjesti.',
-  nebo: 'Na podu je četiristo žvaka u obliku zviježđa. Potražite Velikog medvjeda.',
-  opusak: 'Filtar je od plastike. Raspada se do četrnaest godina.',
-  mural: 'Mural se slikao tri tjedna. Iste noći netko ga je išarao.',
+  svi: 'Pitajte bilo koga tko je nekulturan. Uvijek netko drugi.',
+  red: 'Evo, vidite, tu čeka devet ljudi, a reda nema. Ma samo se progurajte.',
+  blagajna: 'Uzmite broj pa čekajte. A možete i kupiti kartu preko reda.',
+  'kucni-red': 'Ovo su vam pravila. Pročitajte, brzo ste gotovi.',
+  garderoba: 'Netko je otišao s tuđim kišobranom, a svoj stari ostavio tu.',
+  auto: 'Vidite ovaj auto? Stao na zebru, i to još uz hidrant, pa sad svi moraju na cestu.',
+  poruka: 'Tu majka s kolicima nije mogla proći, pa mu je ostavila poruku. Pročitajte.',
+  romobil: 'Netko je samo ostavio romobil nasred nogostupa. Parižani su takve na glasanju izbacili s ulica.',
+  drek: 'Ovaj veliki je od pozlaćene bronce. Onaj mali nije, pa pazite kamo stajete.',
+  ivana: 'Čujete ovo? Mama zove Ivanu na ručak, a čuje cijela ulica.',
+  glomazni: 'Netko je kauč i televizor ostavio na ulici. Slobodno sjednite.',
+  nebo: 'Pogledajte pod! Četiristo žvaka, složene kao zvijezde. Tu negdje je i Veliki medvjed.',
+  opusak: 'To je filtar od cigarete. Plastika je, pa se raspada i do četrnaest godina.',
+  mural: 'Ovo se slikalo tri tjedna. A onda je iste noći netko došao i sve išarao.',
   ulaz: 'Stoje na vratima iako u sredini ima mjesta. Prođite između njih.',
   torba: 'Torba zauzima jedno sjedalo, a raširene noge drugo. Pokušajte sjesti.',
   stap: 'Gospođa sa štapom stoji, a dvije cure sjede i gledaju video.',
@@ -122,7 +122,7 @@ export const OBJASNJENJA = {
 
 // a: kreće samo kad priđete; inače na gumb. ime: što piše na gumbu.
 export const SCENE = {
-  garderoba: { a: 1, r: [['Z1', 'Oprostite, to je moj kaput.', .3], ['M2', 'Nije. Moj je isto crn.', .3], ['Z1', 'U džepu su moji ključevi.', .3], ['M2', 'A ja se mislim čiji su.', .3]] },
+  garderoba: { a: 1, r: [['Z1', 'Čekajte, to je moja jakna!', .3], ['M2', 'Nije. Moja je isto crna.', .3], ['Z1', 'U džepu su moji ključevi!', .3], ['M2', 'A ja se mislim čiji su.', .3]] },
   ruksak: { a: 1, r: [['[lupa]', '', .1], ['Z1', 'Au!', .3], ['M3', 'Oprostite.', .3], ['[lupa]', '', .1], ['M1', 'Ej!', .3], ['M3', 'Oprostite.', .3]] },
   snima: { a: 1, r: [['Z2', 'Možete li spustiti mobitel? Ništa ne vidim.', .3], ['M3', 'Evo, gledajte na ekranu.', .3]] },
   kuverta: { a: 1, r: [['M2', 'Ma nije trebalo.', .3], ['M4', 'Uzmite, za djecu.', .3], ['M2', 'Ma nemam djece.', .3], ['M4', 'Ma za ubuduće.', .3]] },
@@ -156,9 +156,9 @@ export const SCENE = {
   c_gumb: { r: [['Z2', 'Crveni gumb je opet pokvaren.', .3], ['Z1', 'Kako? Pa nije ni radio.', .2]] },
   c_nista: { r: [['Z1', 'Danas netko baš ništa nije dirao. Ni gumb, ni švedski stol.', .4], ['Z2', 'S takvima treba oprezno.', .2]] },
   c_kraj: { r: [['Z2', 'Ššš. Netko stoji iza nas.', .6], ['Z1', 'Odavno?', .4], ['Z2', 'Od početka.', 1], ['Z1', 'Krasan muzej, zar ne?', .2], ['Z2', 'Krasan!', .2]] },
-  red: { a: 1, r: [['Z1', 'Ja samo nešto pitam.', .3], ['M1', 'Gospođo, tu je red.', .3], ['Z1', 'Ja sam bila iza onog gospodina.', .3], ['M1', 'Kojeg?', .3], ['Z1', 'Onog koji je otišao.', .3]] },
+  red: { a: 1, r: [['Z1', 'Ja samo nešto pitam.', .3], ['M1', 'Gospođo, tu je red.', .3], ['Z1', 'Ja sam bila iza onog čovjeka.', .3], ['M1', 'Kojeg?', .3], ['Z1', 'Onog koji je otišao.', .3]] },
   blagajna: { r: [['Z2', 'Jednu? Puna cijena. Sitno nemate?', .3], ['Z2', 'Nitko nema sitno. Evo karta.', .3]] },
-  auto: { a: 1, r: [['Z3', 'Gospodine, tu ne možete stati.', .3], ['M2', 'Samo dvije minute.', .3], ['Z3', 'To ste rekli i jučer.', .3], ['M2', 'Pa to su još one.', .3]] },
+  auto: { a: 1, r: [['Z3', 'Ej, tu ne možete stati!', .3], ['M2', 'Samo dvije minute.', .3], ['Z3', 'To ste rekli i jučer.', .3], ['M2', 'Pa to su još one.', .3]] },
   romobil: { a: 1, r: [['A', 'Vožnja je završila. Hvala što ste parkirali odgovorno.', .3], ['[lupa]', '', .1], ['M3', 'Au!', .3]] },
   drek: { a: 1, r: [['Z3', 'Oprostite, vaš pas je nešto ostavio.', .3], ['M4', 'Koji pas?', .3], ['Z3', 'Taj kojeg držite.', .3], ['M4', 'A, taj. On to nikad ne radi.', .3]] },
   ivana: { a: 1, r: [['V', 'Ivana!', .9], ['V', 'Ivaaana!', .9], ['V', 'Iiiivaaaanaaaa!', .7], ['I', 'Štaaaa jeeee?!', .4], ['V', 'Ručaaaak!', .5], ['I', 'Kaj imaaaa?!', .4], ['V', 'Ima graaaaha!', .3]] },

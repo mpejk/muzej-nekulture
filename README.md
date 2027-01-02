@@ -22,6 +22,7 @@ Svako spremanje na granu `main` objavljuje mapu `stranica`.
 | Natpisi na zidovima | `studio/natpisi.mjs` i datoteke koje uvozi (`povijest.mjs`, `suvenirnica.mjs`, `uzvanici.mjs`…) |
 | Ulica iza tramvajskih prozora: lijevo nekultura, desno kultura | `studio/fasade.py`, `studio/fasade.mjs`, `studio/grad.mjs` |
 | Zvuk i govor | `studio/zvuci.py`, `studio/eleven.py` |
+| Hrvatski naglasci: mjerenje i rječnik | `studio/naglasak.py`, `studio/naglasci.json` |
 
 Natpis na zidu je slika, a govor je snimka. Kad se promijeni tekst, treba ponovno izraditi i jedno i drugo.
 
