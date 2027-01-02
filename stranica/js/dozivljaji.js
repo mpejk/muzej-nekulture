@@ -247,7 +247,7 @@ function lomi(x, t, a, y, w, v) { let r = ''; for (const s of t.split(' ')) { if
 export const FOTO = [
   { soba: 'U', id: 'zlatni', ime: 'Bez vlasnika', stoji: [4.15, 12.0], d: 1.7, lik: 'slU', tlo: [3.78, 12.72, 0], kam: [5.35, 10.2, 1.3], gleda: [2.75, 13.1, 1.1], fov: 46 },
   { soba: 'B', id: 'seljacina', ime: 'Seljačina', stoji: [30.6, 11.9], d: 1.5, lik: 'slB', tlo: [29.78, 11.6, 0], kam: [32.5, 11.75, 1.3], gleda: [28.1, 11.35, 1.58], fov: 62 },
-  { soba: 'S', id: 'postolje', ime: 'Ovdje stojim ja', stoji: [31.3, 4.35], d: 1.6, lik: 'slS', tlo: [28.95, 5.3, .72], kam: [32.15, 4.0, 1.2], gleda: [29.05, 5.2, 1.4], fov: 52 },
+  { soba: 'S', id: 'postolje', ime: 'Znate li vi tko sam ja?', stoji: [31.3, 4.35], d: 1.6, lik: 'slS', tlo: [28.95, 5.3, .72], kam: [32.15, 4.0, 1.2], gleda: [29.05, 5.2, 1.4], fov: 52 },
   { soba: 'R', z: 2, id: 'rucnik', ime: 'Ručnik, 6:12', stoji: [25.8, 1.0], d: 2.2, lik: 'slR', tlo: [24.95, 1.05, 0], kam: [26.95, 2.5, 1.5], gleda: [23.4, -.7, 1.2], fov: 58 },
   { soba: 'G', id: 'okvir', ime: 'Slobodno mjesto', stoji: [13.5, 12.15], d: 1.4, lik: 'slG', tlo: [13.3, 10.4, -.3], kam: [13.5, 12.75, 1.3], gleda: [13.5, 10.8, 1.27], fov: 50 },
   { soba: 'U', id: 'minut', ime: 'Samo na minut', stoji: [3.7, 11.6], d: 1.3, tlo: [5.75, 10.72, 0], yaw: 1.05, poze: ['vi2', 'vi', 'vi2'], kam: [3.3, 12.0, 1.35], gleda: [8.9, 11.1, 2.05], fov: 76, sj: 1.5 },
