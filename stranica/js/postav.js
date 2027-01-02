@@ -61,7 +61,7 @@ export const IZVORI = {
 export const IZLOSCI = [
   /* ---------- PREDVORJE ---------- */
   { id: 'svi', s: 'P', n: 'Svi drugi', t: 'Natpis na zidu. Autor: svi',
-    o: 'Pitajte bilo koga u ovom gradu tko se ponaša kao stoka i pokazat će vam prstom. Smjer se svaki put mijenja. Jedino nitko nikad ne pokaže na sebe.',
+    o: 'Pitajte bilo koga u ovom gradu za nekoga tko se nepristojno ponaša i pokazat će vam prstom. Smjer se svaki put mijenja. Jedino nitko nikad ne pokaže na sebe.',
     i: 'Ne mislim na vas.', p: [3.1, 3.3], g: [0, 3.6, 2.0] },
   { id: 'red', s: 'P', n: 'Red', t: 'Devet figura, gips, prirodna veličina',
     o: 'Devet ljudi, jedna blagajna i nikakav red. Nitko ne zna tko je zadnji, ali svi točno znaju tko nije bio ispred njih. Progurajte se.',

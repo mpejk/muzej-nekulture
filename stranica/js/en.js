@@ -1,6 +1,6 @@
 // Engleski dio natpisa: id: [naslov, materijal, opis, izgovor]; stoji uz hrvatski, na zidu i u otvorenom natpisu
 export const EN = {
-  svi: ['Everyone else', 'Wall text. Author: everyone', 'Ask anyone in this city who behaves like an animal and they will point. The direction changes every time. The one thing nobody ever does is point at themselves.', 'I don’t mean you.'],
+  svi: ['Everyone else', 'Wall text. Author: everyone', 'Ask anyone in this city about someone who behaves badly and they will point a finger. The direction changes every time. The one thing nobody ever does is point at themselves.', 'I don’t mean you.'],
   'kucni-red': ['House rules', 'Ten rules, three read so far', 'The rules have hung at the entrance since the museum opened. One man has stopped in front of them. He was waiting for his wife.', 'It doesn’t say so anywhere.'],
   red: ['The queue', 'Nine figures, plaster, life size', 'Nine people, one ticket desk and no queue at all. Nobody knows who is last, but everyone knows exactly who was not ahead of them. Push through.', 'I just have a quick question.'],
   blagajna: ['Ticket desk', 'Counter, glass, number machine', 'Take a number. You are 417 and they are serving 12. You can wait, or you can do what anyone in your place would do.', 'I’m in a hurry.'],
