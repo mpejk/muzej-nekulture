@@ -1,5 +1,6 @@
 // Crta sve natpise, pločice i papire kao slike: node natpisi.mjs <mapa s fontovima> <izlaz> [filtar]
 import uzvanici from './uzvanici.mjs';
+import { PAS } from './pas.mjs';
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 import * as P from '../stranica/js/postav.js';
@@ -56,6 +57,7 @@ d('gradblizucist', 20, 2.295, 4096, gradblizucist());
 d('mural', 8.55, 4.57, 2048, mural());
 d('trubaznak', .082, .082, 256, `<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%"><g fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 46H46L74 28V72L46 56H18Z"/><path d="M32 56V66H48V57"/><path d="M82 42V58"/></g></svg>`);
 d('tipka', .124, .07, 420, `<div class="c abs" style="inset:0;color:#111"><div style="font:700 92px/1 Bar;letter-spacing:2px">OTVORI</div><div lang="en" style="font:600 58px/1.1 Bar;letter-spacing:3px;opacity:.8">OPEN</div></div>`, 'background:#f6c81d');
+d('vrecicepse', .7, 1.02, 840, `<div class="abs" style="inset:22px;border:9px solid #fff;border-radius:34px"></div><svg class="abs" viewBox="0 0 ${PAS.w} ${PAS.h}" style="left:170px;top:58px;width:530px"><path d="${PAS.d}" fill="#fff"/></svg><svg class="abs" viewBox="0 0 100 80" style="left:128px;top:406px;width:128px"><path d="M12 76q-10-2-8-13t15-11q-5-14 9-18 9-2 12-9t7-20q15 9 12 21 15 1 13 16 14 1 14 13 9 2 8 11t-10 10z" fill="#ffd23c"/></svg><div class="c abs" style="left:0;right:0;top:530px;color:#fff;text-align:center"><div style="font:600 232px/.94 Bar;letter-spacing:1px">VREĆICE<br>ZA PSE</div><div style="font:600 62px/1 Han;margin-top:26px">besplatno</div><div lang="en" style="font:600 62px/1 Bar;letter-spacing:2px;margin-top:34px;opacity:.92">DOG BAGS, FREE</div></div>`, 'background:#0a8a3c');
 d('kanta', .32, .22, 560, `<div class="c abs" style="inset:0;padding:18px"><div style="font:600 64px/1 Bar;letter-spacing:1px">ZAKLJUČANO</div><div style="font:600 33px/1.12 Han;margin-top:10px">da nam netko ne bi<br>bacao smeće u kantu</div><div lang="en" style="font:500 26px/1.15 Han;margin-top:14px;opacity:.75">LOCKED, so that nobody can<br>put rubbish in the bin</div></div>`, 'background:#f2efe4;border:6px solid #1a4c2c');
 /* tramvaj */
 d('tram', 1.9, .26, 1100, `<div class="abs c" style="inset:0;font:400 42px Tec;color:#ffae2b;text-shadow:0 0 14px #ff8a00;white-space:nowrap">SLJEDEĆA / NEXT: KONCERTNA DVORANA →</div>`, 'background:#0d0c0a');

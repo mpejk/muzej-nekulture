@@ -1,5 +1,6 @@
 # Tramvaj, Koncertna dvorana, Zgrada, Blagovaonica, Ured
 from sobe1 import *
+RUK=(17.55,20.0)  # stup oko kojeg se vrti putnik s ruksakom
 MZ=dict(spol=1,dob=.55,kosa='short01',odj=['male_casualsuit04','shoes02']);ZN=dict(spol=0,dob=.5,kosa='long01',odj=['female_casualsuit01','shoes01'])
 def osoba(i,**k):
     """Raznoliki likovi po broju"""
@@ -28,7 +29,7 @@ def tramvaj():
             for z in(.97,2.08):kutija('plasticna',a+.75,y+st*.02,z,1.6,.04,.06,rub=.01)
     for y in(21.15,19.85):
         cijev('zuto',[(x0+.1,y,2.27),(x1-.1,y,2.27)],.017,10)
-        for x in((10.0,12.2,14.4,17.36,19.1) if y>20 else (10.0,12.2,14.4,16.6,18.8)):cijev('zuto',[(x,y,0),(x,y,2.88)],.017,10);sudar(x,y,.05)
+        for x in((10.0,12.2,14.4,17.36,19.1) if y>20 else (10.0,12.2,14.4,RUK[0])):cijev('zuto',[(x,y if x!=RUK[0] else RUK[1],0),(x,y if x!=RUK[0] else RUK[1],2.88)],.017,10);x==RUK[0] or sudar(x,y,.05)
         for i in range(14):x=x0+.6+i*.75;cijev('plasticna',[(x,y,2.25),(x,y,2.1),(x+.05,y,2.01),(x,y,1.95),(x-.05,y,2.01),(x,y,2.1)],.008,6)
     # svjetla, zasloni
     for i in range(5):svijetli('#eef3ff',2.6,(x0+.5+i*2.1,20.58,2.885),(0,-.26,0) if False else (1.5,0,0),(0,-.26,0));povrsina((x0+1.25+i*2.1,20.45,2.84),(x0+1.25+i*2.1,20.45,0),42,1.5,.24,'h')
@@ -40,8 +41,8 @@ def tramvaj():
     # široko sjedalo: između gospođe i balavca ostaje dvadesetak centimetara
     kutija('tram',13.3,21.55,.46,1.62,.46,.07,rub=.025);kutija('tram',13.3,21.76,.78,1.62,.06,.62,rub=.025,rx=-8);[kutija('tramsivo',a,21.6,.22,.1,.3,.42,rub=.01) for a in(12.75,13.85)];cijev('zuto',[(12.55,21.8,1.02),(12.55,21.82,1.14),(14.05,21.82,1.14),(14.05,21.8,1.02)],.014,8)
     sudar(12.46,21.1,14.14,21.9);sudar(16.16,21.2,17.14,21.9)
-    for x in(11.0,15.7,16.2,18.9):sjedalo(x,19.45,180)
-    sudar(10.76,19.1,11.24,19.72);sudar(15.46,19.1,16.44,19.72);sudar(18.66,19.1,19.14,19.72)
+    for x in(11.0,15.7,16.66,18.44):sjedalo(x,19.45,180)
+    sudar(10.76,19.1,11.24,19.72);sudar(15.46,19.1,16.9,19.72);sudar(18.2,19.1,18.68,19.72)
     # čuvari vrata
     L=[(9.56,20.82,-4,'rukohvat',1),(9.62,20.16,38,'mobitel',0),(10.12,20.5,-10,'rukohvat',3)] # nagurani odmah iza vrata, licem prema ulici
     for j,(x,y,r,p,i) in enumerate(L):K=figura(x,y,r+180 if False else 270-r+90-90,0,p,cvor=f't{j}',**osoba(i));sudar(x,y,.2,cvor=f't{j}');(K and p=='mobitel' and mobitel(K,cvor=f't{j}s',s=1.35))
@@ -53,11 +54,16 @@ def tramvaj():
     K=figura(15.78,21.12,98,0,'stap',spol=0,dob=.98,tez=.52,vis=.28,kosa='bob02',odj=['female_elegantsuit01','shoes03']);sudar(15.78,21.12,.22)
     if K:
         h=(K['hand_r']+K['hand_r_vrh'])/2;q=Vector((h.x+.05,h.y-.02,0));cijev('orah',[q,h+Vector((.01,0,.02))],.011,10);cijev('orah',[h+Vector((.01,0,.02)),h+Vector((.02,0,.06)),h+Vector((-.03,0,.075)),h+Vector((-.085,0,.06))],.012,10,glat=4);okretno('guma',[(0,0),(.017,0),(.014,.035),(0,.035)],q.x,q.y,0,12)
-    K=figura(15.7,19.52,180,.0,'s_spava',**osoba(1,dob=.5,tez=.62));figura(16.2,19.52,180,0,'s_prekrizi',**osoba(8,dob=.55));figura(18.9,19.52,180,0,'sjedi',**osoba(9,dob=.75,tez=.75));K=figura(11.0,19.52,180,0,'s_mobitel',**osoba(2,dob=.45));K and mobitel(K,cvor='shorts2',s=1.35)
-    K=figura(18.05,21.25,-20,0,'telefonira',spol=0,dob=.66,tez=.8,kosa='bob01',odj=['female_casualsuit02','shoes04'],cvor='halo');sudar(18.05,21.25,.22);K and mobitel(K,gleda=K['head']+Vector((0,0,.1)),sv=False)
-    K=figura(17.45,20.0,195,0,'stoji',**osoba(3,dob=.42,tez=.5,odj=['male_casualsuit03','shoes04']),cvor='ruksak');sudar(17.45,20.0,.22,cvor='ruksak')
+    K=figura(15.7,19.52,180,.0,'s_spava',**osoba(1,dob=.5,tez=.62));figura(16.66,19.52,180,0,'s_prekrizi',cvor='ruk0',**osoba(8,dob=.55));figura(18.44,19.52,180,0,'sjedi',cvor='ruk1',**osoba(9,dob=.75,tez=.75));K=figura(11.0,19.52,180,0,'s_mobitel',**osoba(2,dob=.45));K and mobitel(K,cvor='shorts2',s=1.35)
+    K=figura(18.05,21.45,-20,0,'telefonira',spol=0,dob=.66,tez=.8,kosa='bob01',odj=['female_casualsuit02','shoes04'],cvor='halo');sudar(18.05,21.45,.22);K and mobitel(K,gleda=K['head']+Vector((0,0,.1)),sv=False)
+    n0=len(SVE);o=osoba(3,dob=.42,tez=.5,odj=['male_casualsuit03','shoes04']);K=figura(0,0,0,.03,'stup',cvor='ruksak',**o)
     if K:
-        b=(K['spine_03']+K['spine_02'])/2;d=Vector((math.sin(D(195)),-math.cos(D(195)),0));p=b-d*.23;kutija('platnocrveno',p.x,p.y,p.z+.02,.32,.2,.46,195,rub=.06,vrsta='vx',cvor='ruksak',pivot=(17.45,20.0,0));q=b-d*.35;kutija('platnocrveno',q.x,q.y,q.z-.07,.24,.08,.22,195,rub=.03,vrsta='vx',cvor='ruksak',pivot=(17.45,20.0,0))
+        h=(K['hand_r']+K['hand_r_vrh'])/2;P=Vector((RUK[0]-h.x,RUK[1]-h.y+.02,0));mobitel(K,ruka='hand_l',s=1.15)
+        b=(K['spine_03']+K['spine_02'])/2;kutija('platnocrveno',b.x,b.y+.24,b.z+.01,.34,.22,.48,rub=.06,vrsta='vx');kutija('platnocrveno',b.x,b.y+.37,b.z-.08,.26,.08,.23,rub=.03,vrsta='vx')
+        for s_ in(-1,1):cijev('platnocrveno',[(b.x+s_*.1,b.y+.15,b.z+.21),(b.x+s_*.115,b.y+.03,b.z+.265),(b.x+s_*.13,b.y-.085,b.z+.17),(b.x+s_*.15,b.y-.06,b.z-.02),(b.x+s_*.14,b.y+.14,b.z-.14)],.017,8,glat=4)
+        for q in SVE[n0:]:q.matrix_world=Matrix.Translation(P)@q.matrix_world;q['cvor']='ruksak';q['pivot']=[RUK[0],RUK[1],0]
+        print('ruksak: od stupa do ruba',round(b.y+P.y+.41-RUK[1],2),'visina',round(b.z,2),'ruka',round(h.z,2))
+    okretno('zeljezo',[(0,.026),(.6,.026),(.63,0)],RUK[0],RUK[1],0,48,cvor='ruksak',pivot=(RUK[0],RUK[1],0));sudar(RUK[0],RUK[1],.42)
     figura(14.9,20.05,150,0,'rukohvat',cvor='t5',**osoba(5));sudar(14.9,20.05,.2,cvor='t5')
     for a in((11.3,21.9,0,'ulaz'),(14.5,21.9,0,'torba'),(15.25,21.9,0,'stap'),(14.6,19.1,180,'spava'),(19.0,21.9,0,'halo'),(18.1,19.1,180,'ruksak')):natpis(a[3],a[0],a[1]-(.03 if a[2]==0 else -.03),1.5,a[2],.4)
 def stolica(x,y,rz,boja='bars'):
@@ -94,8 +100,8 @@ def koncert():
     for x,y in[(24.4,14.6),(26.6,14.6)]:cijev('zeljezo',[(x,y,.4),(x,y,1.35)],.011,8);kutija('zeljezo',x,y+.02,1.45,.5,.02,.34,0,rub=.004,rx=-18,vrsta='vx')
     # publika: gleda prema jugu
     I=0;P_=[('s_jede',0),('sjedi',1),('s_telefonira',2),('s_spava',3),('s_mobitel',4),('sjedi',5),
-        ('s_prica',6),('s_kasalj',7),None,('s_prdi',9),('s_noge',10),('s_snima',12),
-        ('sjedi',13),('s_prekrizi',14),None,('s_mobitel',16),None,('sjedi',18)]
+        ('s_prica',6),('s_kasalj',7),None,('s_prdi',9),('s_noge',10),('sjedi',12),
+        ('sjedi',13),('s_prekrizi',14),('s_prekrizi',17),('s_mobitel',16),None,('sjedi',18)]
     for red in range(3):
         y=16.95+red*1.12
         for j in range(6):
@@ -103,13 +109,16 @@ def koncert():
             stolica(x,y,0);q=P_[I];I+=1
             if q:
                 K=figura(x,y-.06,0,.02,q[0],cvor=f'p{red}{j}',**osoba(q[1]));SJEDALA.append((x,y))
-                if K and q[0] in('s_mobitel','s_snima'):mobitel(K,cvor=f'mob{red}{j}',jak=3.2 if q[0]=='s_snima' else 2.4)
+                if K and q[0]=='s_mobitel':mobitel(K,cvor=f'mob{red}{j}',jak=2.4)
                 if K and q[0]=='s_telefonira':mobitel(K,gleda=K['head']+Vector((0,0,.1)),sv=False)
                 if K and q[0]=='s_jede':kutija('crveno',(K['hand_l_vrh'].x+x)/2,K['hand_l_vrh'].y-.02,K['hand_l_vrh'].z+.06,.17,.07,.24,rub=.025,vrsta='vx',rx=10)
         for a,b in((22.65,24.95),(25.8,28.1)):sudar(a,y-.55,b,y+.36)
     # kasni
     K=figura(24.15,18.62,80,0,'bokovi',**osoba(8,dob=.5,tez=.72),cvor='kasni');figura(28.15,16.95,0,0,'sjedi',**osoba(21)) if False else None
-    natpis('kasni',22.25,19.35,rz=40,stalak=True);sudar(22.25,19.35,.13);natpis('snima',28.75,18.6,rz=110,stalak=True);sudar(28.75,18.6,.13);natpis('pljesak',28.75,16.7,rz=110,stalak=True);sudar(28.75,16.7,.13);natpis('koncert',24.6,20.35,rz=0,stalak=True) if False else None
+    K=figura(24.9,17.86,0,0,'snima_gore',spol=0,dob=.42,tez=.5,vis=.58,kosa='long01',odj=['female_casualsuit01','shoes02'],cvor='snima');sudar(24.9,17.86,.2)
+    if K:
+        c=(K['hand_r_vrh']+K['hand_l_vrh']+K['hand_r']+K['hand_l'])/4+Vector((0,-.03,.05));K['m']=K['m_vrh']=c;mobitel(K,ruka='m',gleda=(25.15,19.9,1.55),cvor='mobS',jak=6,s=2.1,lez=True);print('snima: razmak šaka',round((K['hand_r']-K['hand_l']).length,2),'visina',round(c.z,2))
+    natpis('kasni',22.25,19.35,rz=40,stalak=True);sudar(22.25,19.35,.13);natpis('snima',26.35,19.85,rz=165,stalak=True);sudar(26.35,19.85,.13);natpis('pljesak',28.75,16.7,rz=110,stalak=True);sudar(28.75,16.7,.13);natpis('koncert',24.6,20.35,rz=0,stalak=True) if False else None
     natpis('koncert',20.1,19.36,1.5,90,.46)
     zidna('partitura',20.1,17.1,1.75,1.0,1.35,90,deb=.05,okvir='zlato',nu=4,nv=5);[kutija('zlato',20.14,17.1+s*.56,1.75,.09,.1,1.55,rub=.03) for s in(-1,1)];[kutija('zlato',20.14,17.1,1.75+s*.73,.09,1.2,.1,rub=.03) for s in(-1,1)];natpis('partitura',20.146,16.05,1.42,90,.42)
     # svjetla

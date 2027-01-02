@@ -69,7 +69,7 @@ async function raspakiraj(url, napredak) {
 }
 const pm = new THREE.PMREMGenerator(R);
 function panorama([p, w, h], bin) { const a = new Uint8Array(bin, p, w * h * 4), o = new Uint16Array(w * h * 4), H = THREE.DataUtils.toHalfFloat; for (let i = 0; i < w * h; i++) { const e = 2 ** (a[i * 4 + 3] - 128) / 255; for (let c = 0; c < 3; c++) o[i * 4 + c] = H(Math.min(60, a[i * 4 + c] * e)); o[i * 4 + 3] = H(1); } const t = new THREE.DataTexture(o, w, h, THREE.RGBAFormat, THREE.HalfFloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; const e = pm.fromEquirectangular(t).texture; t.dispose(); return e; }
-const POSEBAN = /^(p\d\d|dirigent|kasni|li\d|mob\d\d|vi\d?)$/; // čvorovi s vlastitom svjetlinom
+const POSEBAN = /^(p\d\d|dirigent|kasni|snima|li\d|mob\d\d|vi\d?)$/; // čvorovi s vlastitom svjetlinom
 export function ucitaj(k, napredak) {
   if (sobe[k]) return sobe[k].obecanje; const S = sobe[k] = { k, spremna: false, mat: new Map(), svoji: [], cvor: {}, grupa: new THREE.Group(), slike: {} }; S.grupa.visible = false;
   return S.obecanje = (async () => {

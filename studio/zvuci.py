@@ -184,11 +184,12 @@ def govor():
     for id,s in P['SCENE'].items():
         if not ima(soba_prizora(P,id)):tiho('s/'+id,s['r']);continue
         Q=[(g,t) for g,t,_ in s['r'] if g[0]!='['];L=[np.zeros(2000)];R=[];t=2000/SR;n=0;kr=None
-        if Q and id!='ivana':Y,I=G.razgovor(Q)
+        if id=='ivana':Y=G.deri(Q)
+        elif Q:Y,I=G.razgovor(Q)
         for g,tx,st in s['r']:
             if g[0]=='[':x=oznaka(g);raz=.15 if R else 0;tx='';kr=None
             else:
-                if id=='ivana':x=G.reci(g,tx);raz=s['r'][n-1][2] if n else 0
+                if id=='ivana':x=Y[n];raz=s['r'][n-1][2] if n else 0
                 else:
                     a,b=I[n];raz=.2 if not R else .18 if kr is None else float(np.clip(a-kr,.12,.6));kr=b;x=Y[max(0,int((a-.03)*SR)):int((b+.09)*SR)].copy();m=min(300,len(x));x[:m]*=np.linspace(0,1,m);m=min(2500,len(x));x[-m:]*=np.linspace(1,0,m)
                 n+=1
@@ -205,7 +206,7 @@ def govor():
     zapis('g',O);print('govor',len(O),round(sum(o['d'] for o in O.values() if 'n' not in o)),'s snimljeno')
 
 def koncert():
-    U=[zlib_ for zlib_ in()];O=np.zeros((2,int(142*SR)));E=[];bio=set();NAZ={'p11':'Red 2, sjedalo 2: kašalj','p00':'Red 1, sjedalo 1: vrećica čipsa','p03':'Red 1, sjedalo 4: hrkanje','p04':'Red 1, sjedalo 5: mobitel','p14':'Red 2, sjedalo 5: podrig','p13':'Red 2, sjedalo 4: solist'};PAN={'p11':-.55,'p00':-.8,'p03':.2,'p04':.55,'p14':.5,'p13':.15,'p02':-.25,'s':-.1,'b':.35,'v':-.4}
+    U=[zlib_ for zlib_ in()];O=np.zeros((2,int(142*SR)));E=[];bio=set();NAZ={'p11':'Red 2, sjedalo 2: kašalj','p00':'Red 1, sjedalo 1: vrećica čipsa','p03':'Red 1, sjedalo 4: hrkanje','p04':'Red 1, sjedalo 5: mobitel','p14':'Red 2, sjedalo 5: podrig','p13':'Red 2, sjedalo 4: prdež'};PAN={'p11':-.55,'p00':-.8,'p03':.2,'p04':.55,'p14':.5,'p13':.15,'p02':-.25,'s':-.1,'b':.35,'v':-.4}
     def st(ko,t,x,g=1.,d=None,j=1):
         p=PAN.get(ko,0);a=(p+1)*np.pi/4;dod(O[0],t,x,g*np.cos(a)*1.3);dod(O[1],t,x,g*np.sin(a)*1.3)
         if ko[0]=='p':
@@ -217,7 +218,7 @@ def koncert():
     takt=lambda i:((HA,ME) if i<8 else (HB,MB))
     # uvod
     for q in(.8,1.15,1.5):st('s',q,klik(2400,.04,.8))
-    ug=rms(rez(uc('uga1'),8.,14.2),.07);st('s',2.3,rub(ug,1.,1.2));st('p11',4.3,kas[0]);st('p11',4.75,kas[1]);st('p00',6.2,rub(rez(vr,.3,1.7)),1.1);st('p04',7.4,ring(nota('A5'),.25),1.6);st('p04',7.62,ring(nota('D6'),.5),1.6);[st('s',9.4+q,klik(2400,.04,.8)) for q in(0,.35)]
+    ug=rms(rez(uc('uga1'),8.,14.2),.07);st('s',2.3,rub(ug,1.,1.2));st('p11',4.3,kas[0]);st('p11',4.75,kas[1]);st('p00',6.2,rub(rez(vr,.3,1.7)),2.1);st('p04',7.4,ring(nota('A5'),.25),1.6);st('p04',7.62,ring(nota('D6'),.5),1.6);[st('s',9.4+q,klik(2400,.04,.8)) for q in(0,.35)]
     def gud(t,i,b,g,kr=False,mel=True,piz=False):
         H,M=takt(i);c=H[i%8][1]
         if piz:[st('b',t+q*b,trzaj(nota(c[0]) if q==0 else nota(c[1+q]),1.1,.6),g*(1.1 if q==0 else .6)) for q in(0,1,2)]
@@ -227,25 +228,27 @@ def koncert():
     for i in range(16):
         gud(t,i,b,.62,mel=i<8,piz=False);H,M=takt(i)
         if i%2==1:st('p11',t+2*b,kas[(i//2)%4],.8)
-        if i>=3:[st('p00',t+(q+.5)*b,cips[(i+q)%6],.75) for q in((0,1,2) if i>=6 else (1,))]
+        if i>=2:[st('p00',t+(q+.5)*b,cips[(i+q)%6],1.55) for q in((0,1,2) if i>=5 else (1,2))]
         if i>=5 and i%2==1:st('p03',t,HR[(i//2)%2],.85)
         if i>=8:[st('p04',t+a*b,ring(nota(s)*2,min(.5,d*b)),.95) for s,a,d in M[i%8]]
         t+=3*b
-    # solist
+    # stanka: orkestar stane, a netko polako otvara vrećicu
+    st('v',t,gudalo(nota('A4'),1.1,na=.05,ot=.6),.3);t+=1.5;st('p00',t,rub(rez(vr,.3,2.6),.02,.2),2.5);t+=2.75;st('p00',t,cips[1],2.3);st('p00',t+.42,cips[3],2.4);st('p00',t+.8,cips[4],2.6);t+=1.7
+    # vrećica i mobitel vode, ostali prate
     for i in range(16):
-        H,M=takt(i);gud(t,i,b,.55,mel=False,piz=True);[st('p13',t+a*b,rms(ugodi(sol,nota(s)/2,d*b*.94,klizi=1.5 if d>1.6 else 0),.15),1.15) for s,a,d in M[i%8]]
+        H,M=takt(i);gud(t,i,b,.55,mel=True,piz=True);i>=4 and [st('p13',t+a*b,rms(ugodi(sol,nota(s)/2,d*b*.94,klizi=1.5 if d>1.6 else 0),.15),.42) for s,a,d in M[i%8]];[st('p00',t+a*b,cips[(i+q)%6],1.75) for q,(s,a,d) in enumerate(M[i%8])]
         if i>=4:st('p14',t,rms(ugodi(pod[i%2],nota(H[i%8][1][0])*(1 if H[i%8][1][0]!='F2' else 1),.34),.13),.8)
-        if i>=8:[st('p00',t+(q+.5)*b,cips[(i+q)%6],.6) for q in(0,1,2)];(i%2 and st('p11',t+2*b,kas[(i//2)%4],.75))
+        [st('p00',t+(q+.5)*b,cips[(i+q+2)%6],1.35) for q in((0,1,2) if i>=8 else (1,))];(i>=8 and i%2 and st('p11',t+2*b,kas[(i//2)%4],.75))
         if i%4==3:st('p03',t+b,HR[i//4%2],.7)
         t+=3*b
     # svi zajedno
     b=.53
     for i in range(16):
-        H,M=takt(i);c=H[i%8][1];gud(t,i,b,.6,kr=True,mel=True);ar=[c[1],c[2],c[3],c[2],c[1],c[2]];[st('p04',t+q*.5*b,ring(nota(s)*2*(2 if i>7 else 1),.24),.62) for q,s in enumerate(ar)];[st('p13',t+a*b,rms(ugodi(sol,nota(s)/2,d*b*.9),.15),1.) for s,a,d in M[i%8]];st('p14',t,rms(ugodi(pod[i%2],nota(c[0]),.3),.13),.8);st('p11',t+2*b,kas[i%4],.7);i%2 and st('p11',t+2.5*b,kas[(i+1)%4],.55);[st('p00',t+(q*.5+.25)*b,cips[(i+q)%6],.5) for q in range(1,6,2)];i%2==0 and st('p03',t,HR[i//2%2],.75);t+=3*b*(1 if i<14 else 1.12 if i==14 else 1.3)
+        H,M=takt(i);c=H[i%8][1];gud(t,i,b,.6,kr=True,mel=True);ar=[c[1],c[2],c[3],c[2],c[1],c[2]];[st('p04',t+q*.5*b,ring(nota(s)*2*(2 if i>7 else 1),.24),.62) for q,s in enumerate(ar)];[st('p13',t+a*b,rms(ugodi(sol,nota(s)/2,d*b*.9),.15),.36) for s,a,d in M[i%8]];st('p14',t,rms(ugodi(pod[i%2],nota(c[0]),.3),.13),.8);st('p11',t+2*b,kas[i%4],.7);i%2 and st('p11',t+2.5*b,kas[(i+1)%4],.55);[st('p00',t+(q*.5+.25)*b,cips[(i+q)%6],1.3) for q in range(0,6)];i%2==0 and st('p03',t,HR[i//2%2],.75);t+=3*b*(1 if i<14 else 1.12 if i==14 else 1.3)
     for s in('D2','D3','A3','D4','F#4','A4','D5'):st('v' if nota(s)>200 else 'b',t,gudalo(nota(s),3.4,na=.05,ot=.5),.5)
-    st('p13',t,rms(ugodi(sol,nota('D3'),3.3,klizi=7),.16),1.25);st('p14',t,rms(ugodi(pod[1],nota('D2')*1.,.8),.13),1);st('p11',t,kas[1]);st('p03',t,HR[0],.9);st('p00',t,rub(rez(vr,.9,2.3)),.9);[st('p04',t+q*.13,ring(nota(s),.6),.8) for q,s in enumerate(('D5','F#5','A5','D6'))];t+=3.5;print('kraj skladbe',round(t,1))
-    t+=2.6;m=rms(rub(ugodi(bas,nota('D3'),.55,klizi=4),.01,.15),.07);st('p13',t,m,1.,j=2);t+=1.9;st('p11',t,kas[3],.4);t+=1.;pl=rms(uc('plj1')[int(1*SR):int(20*SR)],.13);pl=rub(pl,.5,3.5);dod(O[0],t,pl,.9);dod(O[1],t+.013,pl,.9);tp=t;t+=6.6;st('p02',t,rms(telefon(),.12),1.);t+=2.1
-    import govor as G;h=sf.read(G.reci('Z3','Halo? Ne mogu sad, na koncertu sam!'))[0];st('p02',t,h,1.1);E[-1][3]='Halo? Ne mogu sad, na koncertu sam!';t+=len(h)/SR+3.2
+    st('p13',t,rms(ugodi(sol,nota('D3'),3.3,klizi=7),.16),.45);st('p14',t,rms(ugodi(pod[1],nota('D2')*1.,.8),.13),1);st('p11',t,kas[1]);st('p03',t,HR[0],.9);st('p00',t,rub(rez(vr,.9,2.3)),2.);[st('p04',t+q*.13,ring(nota(s),.6),.8) for q,s in enumerate(('D5','F#5','A5','D6'))];t+=3.5;print('kraj skladbe',round(t,1))
+    t+=2.6;m=rms(rub(ugodi(bas,nota('D3'),.55,klizi=4),.01,.15),.07);st('p13',t,m,.55,j=2);t+=1.9;st('p11',t,kas[3],.4);t+=1.;pl=rms(uc('plj1')[int(1*SR):int(20*SR)],.13);pl=rub(pl,.5,3.5);dod(O[0],t,pl,.9);dod(O[1],t+.013,pl,.9);tp=t;t+=6.6;st('p02',t,rms(telefon(),.12),1.);t+=2.1
+    import eleven as G;h=G.reci('Z3','Halo? Ne mogu sad, na koncertu sam!');st('p02',t,h,1.1);E[-1][3]='Halo? Ne mogu sad, na koncertu sam!';t+=len(h)/SR+3.2
     X=jeka(O[:,:int(t*SR)],1.9,.16);X=X[:,:int((t+.4)*SR)];X=np.tanh(X*1.5)/1.5;X[:,-int(1.5*SR):]*=np.linspace(1,0,int(1.5*SR));v=np.abs(X).max();X*=.92/v;E.sort(key=lambda r:r[0]);zapis('k',{'koncert':{'d':mp3('koncert',X,112,44100,True),'r':E}});print('koncert',round(X.shape[1]/SR,1),'s,',len(E),'događaja')
 def sutra():
     """417 žaruljica: jedan trzaj za posjetiteljevu, pa sve gušće; kad se upale slova, vrati se tema s koncerta, ali u duru i mirno"""

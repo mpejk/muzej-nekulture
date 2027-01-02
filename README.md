@@ -19,6 +19,7 @@ Svako spremanje na granu `main` objavljuje mapu `stranica`.
 | Učitavanje i prikaz soba | `stranica/js/svijet.js` |
 | Izgled soba | `studio/sobe1.py` do `sobe4.py` |
 | Portreti i slike | `studio/portreti.py` |
+| Pas kraj zlatnog dreka | `studio/pas.py` (piše `pas.npz`, treba scikit-image) |
 | Natpisi na zidovima | `studio/natpisi.mjs` i datoteke koje uvozi (`povijest.mjs`, `suvenirnica.mjs`, `uzvanici.mjs`…) |
 | Ulica iza tramvajskih prozora: lijevo nekultura, desno kultura | `studio/fasade.py`, `studio/fasade.mjs`, `studio/grad.mjs` |
 | Zvuk i govor | `studio/zvuci.py`, `studio/eleven.py` |
