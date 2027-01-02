@@ -212,6 +212,8 @@ function animiraj(s, f) { return new Promise(r => { const t0 = sad(), k = () => 
 function karta() { const S = sobe.B; if (!S?.spremna) return null; let n = null, d = 9; for (let i = 0; i < 10; i++) { const o = S.cvor['k' + i]; if (!o) continue; const x = o.position.x, y = -o.position.z, q = Math.hypot(ja.x - x, (ja.y - y) * .8) + (okrenuto.has(i) ? .5 : 0); if (q < d) { d = q; n = { i, poz: [x, ja.y < 10 ? 9.1 : 11.3] }; } } return n; }
 /* Poklopac na šarkama: gore piše običaj, ispod njega što bi se reklo kod nas. Podigne se, pročita i zaklopi */
 const uRuci = new Set();
+/* Svjetlo je izračunato dok su poklopci zatvoreni, pa ploča ispod preuzima ono s gornje strane poklopca */
+kadSpremna('B', S => { const m = {}; S.grupa.traverse(o => { const q = o.isMesh && /^s:g\/(\d)([ab])$/.exec(o.name); if (q) (m[q[1]] ??= {})[q[2]] = o.geometry; }); for (const { a, b } of Object.values(m)) if (a?.attributes.svj && b?.attributes.svj?.count === a.attributes.svj.count) b.setAttribute('svj', a.attributes.svj); });
 async function okreni(i) { if (uRuci.has(i)) return; uRuci.add(i); const o = sobe.B.cvor['k' + i], q = i < 5 ? -2.1 : 2.1, poz = [o.position.x, -o.position.z, .9], vrti = (s, a, b) => animiraj(s, t => { o.rotation.x = q * (a + (b - a) * t); }); okrenuto.add(i); st.kartica = okrenuto.size; zapisi('stol'); zvuci('klapna', { poz, g: .55 }); await vrti(.7, 0, 1); if (i === 0) zvuci('srk'); if (i === 1) zvuci('podrig'); await new Promise(r => { const h = glas.h = zvuk.sviraj('st', { redak: i, poz, titl: q => q && poruka(GESTE[i][3], 2.4), kraj() { if (glas.h === h) glas.h = null; r(); }, prekid: r }); }); await cekaj(2.4); await vrti(.55, 1, 0); zvuci('klapna', { poz }); uRuci.delete(i); }
 
 /* ================= URED ================= */
