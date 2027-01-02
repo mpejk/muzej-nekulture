@@ -319,7 +319,7 @@ M['zagrebasfalt']=dict(b='#5b5b5e',h=.9,t='asphalt_02',s=2.2,tint=1);M['plocnika
 M['kantazelena']=dict(b='#1f5a34',h=.5);M['kantapoklopac']=dict(b='#1a4c2c',h=.45)
 M['kreda']=dict(b='#e9e6dc',h=.95)
 M['tkanina']=dict(b='#8b7a4e',h=.97,t='rough_linen',s=.45,tint=1);M['tkaninamrlja']=dict(b='#4c3c24',h=.8,t='rough_linen',s=.45,tint=1);M['spuzva']=dict(b='#dcb24e',h=.98);M['hrdja']=dict(b='#7d5236',h=.6,m=1)
-M['autolak']=dict(b='#b0141c',h=.16);M['tamnozeljezo']=dict(b='#22302a',h=.5)
+M['autolak']=dict(b='#b0141c',h=.16);M['lakplavi']=dict(b='#1d3a5f',h=.18);M['tamnozeljezo']=dict(b='#22302a',h=.5)
 M['ljepljiva']=dict(b='#dccf9a',h=.35)
 def bez_brisaca(L,x,y,s):
     """Iz modela auta vadi spuštene brisače: svi mali komadi u pojasu tik ispod vjetrobrana"""

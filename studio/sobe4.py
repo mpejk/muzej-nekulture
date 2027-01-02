@@ -430,6 +430,6 @@ def vani():
     for x in(-3.6,-1.2,6.6):model('planter_box_01',x,-6.35,0,0,1.15,tri=1500);[model('potted_plant_04',x-.3+.3*q,-6.35,.42,q*80,2.2,samo=['plant'],tri=900) for q in range(3)]
     for x,y,h,s in((-6,-5.9,5.6,1),(8.3,-6.35,5.4,3),(16.2,-6.1,5.8,4),(-14,-5.9,6,5),(27,-5.9,5.6,6),(-3,-15.6,5.4,7),(12.2,-15.7,5.6,8),(24,-15.6,5.2,9)):drvo(x,y,h,s,1900);kutija('zeljezo',x,y,.0,1.1,1.1,.03,rub=0,vrsta='vx')
     # živi postav: auto na pločniku, vreća pokraj kante, romobil preko staze
-    model('covered_car',5.6,-13.9,-.07,48,1,tri=6500);model('metal_trash_can',15.0,-5.0,0,20,.85,samo=['metal_trash_can'],bez=['lid','rust','handle'],tri=1400,sredi=True);[model('trashbag',14.45-.3*q,-5.05+.25*q,0,q*70,.9,tri=900) for q in range(2)];romobil(7.0,-4.7,70,1);drekmali_(6.05,-4.55)
+    [model('auto',5.6,-13.9,-.07,48,.95,samo=[d],mat=m,tri=t) for d,m,t in(('lak','lakplavi',5000),('crno','plasticna',2200),('staklo','tamnostaklo',1400),('zrcalo','celik',None),('far','porculan',None),('stop','crveno',None),('guma','guma',None),('disk','zeljezo',600),('naplatak','celik',1800))];model('metal_trash_can',15.0,-5.0,0,20,.85,samo=['metal_trash_can'],bez=['lid','rust','handle'],tri=1400,sredi=True);[model('trashbag',14.45-.3*q,-5.05+.25*q,0,q*70,.9,tri=900) for q in range(2)];romobil(7.0,-4.7,70,1);drekmali_(6.05,-4.55)
     K=figura(6.4,-15.9,-60,0,'telefonira',**osoba(9));tramvaj_(-9.1)
 def drekmali_(x,y):drek(x,y,0,.62,30,'kora')
