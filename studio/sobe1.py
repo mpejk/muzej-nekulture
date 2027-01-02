@@ -217,10 +217,10 @@ def lanac(x,y,z,ry,rx,d):
     """Jedna ovalna karika"""
     R=[(math.cos(t)*d*.62,math.sin(t)*.017) for t in(2*PI*i/8 for i in range(9))];T=Matrix.Translation((x,y,z))@Euler((0,-D(ry),0)).to_matrix().to_4x4()@Euler((D(rx),0,0)).to_matrix().to_4x4();cijev('zeljezo',[T@Vector((a,0,b)) for a,b in R],.0048,5,zatvori=False)
 def ulica():
-    ljuska('U','zagrebasfalt','modro','modro',zidovi={'W':'fasada','N':'fasada2','S':'beton','E':'modro'},letvica='beton');znak('T',8.79,20.45,2.72,270)
+    ljuska('U','zagrebasfalt','modro','modro',zidovi={'W':'fasada','N':'fasada2','S':'tamnibeton','E':'modro'},letvica='beton');znak('T',8.79,20.45,2.72,270)
     x0,y0,x1,y1=.1,7.1,8.9,21.9
     ploha('plocnikasfalt',(x0,y0,.004),(2.1,0,0),(0,y1-y0,0),ime='plocnik')
-    for i in range(5):ploha('zebra',(5.05,7.32+i*.98,.0025),(3.1,0,0),(0,.5,0),nu=6,ime='zebra')
+    for i in range(7):ploha('zebra',(5.05,7.32+i*.98,.0025),(3.1,0,0),(0,.5,0),nu=6,ime='zebra')
     for x,y,w,h in((3.0,10.6,1.15,.8),(5.0,14.35,1.6,.95)):ploha('zakrpa',(x,y,.0022),(w,0,0),(0,h,0),ime='zakrpa')
     ploha(None,(5.45,15.75,.0045),(.68,0,0),(0,.68,0),'vx',2,2,slika='saht')
     ploha(None,(.2,21.885,.14),(8.55,0,0),(0,0,4.57),'lm',8,4,slika='mural');natpis('mural',4.6,21.3,rz=0,stalak=True);sudar(4.6,21.3,.13)
@@ -249,7 +249,9 @@ def ulica():
     for y in(14.35,16.25):kutija('crveno',1.02,y,3.4,.2,.5,.2,vrsta='vx');model('potted_plant_04',1.02,y,3.42,y*40,2.2,samo=['plant'],tri=2500)
     natpis('ivana',2.3,16.6,rz=60,stalak=True);sudar(2.3,16.6,.13)
     # auto
-    auto(5.95,9.15);sudar(4.1,8.08,8.25,10.22);natpis('auto',8.9,7.45,1.42,270,.42);zidna('minut',8.9,10.85,3.25,6.2,1.9,270,deb=0,nu=10,nv=3);snop((5.2,10.9,6.0),(8.9,10.85,3.2),420,62,'n',tijelo=False)
+    auto(5.95,9.15);sudar(4.1,8.08,8.25,10.22);natpis('auto',8.9,7.45,1.42,270,.42);zidna('minutsjaj',5.0,7.1,4.1,6.6,4.0,180,deb=0,nu=2,nv=2,cvor='neon3s');zidna('minut',5.0,7.165,4.1,4.8,2.6,180,deb=0,nu=2,nv=2,cvor='neon3')
+    cijev('tamnozeljezo',[(3.3,7.115,4.05),(2.62,7.115,4.05),(2.62,7.115,1.2)],.012,8);kutija('tamnozeljezo',2.62,7.15,1.1,.3,.1,.42,rub=.01)
+    R_=(1,.1,.42);C_=(.08,.66,1);povrsina((4.9,7.3,4.75),(4.9,9,4.75),520,4.2,.8,R_);povrsina((5.1,7.3,3.7),(5.1,9,3.7),480,4.0,.9,C_);povrsina((5.0,8.5,4.9),(5.0,7.1,4.9),34,4.2,.9,R_);povrsina((5.0,8.5,3.5),(5.0,7.1,3.5),30,3.8,.9,C_)
     # hidrant i stupići s lancem: iza auta se ne može proći
     model('fire_hydrant',3.84,9.15,.022,90,1.15,samo=['fire_hydrant'],bez=['aged'],tri=16000,sredi=True);kutija('beton',3.84,9.15,.012,.5,.5,.024,rub=.006)
     B=[.34,1.0,1.66,2.32,2.98]
@@ -261,7 +263,7 @@ def ulica():
             lanac(x0_+(x1_-x0_)*t,9.15,h,math.degrees(math.atan2(dz,L)),90*(i%2),math.hypot(L,dz)*.78)
     sudar(.1,9.05,4.1,9.25)
     natpis('poruka',7.55,10.72,rz=180,stalak=True);sudar(7.55,10.72,.13)
-    romobil(5.6,12.35,35);sudar(5.6,12.35,.4);natpis('romobil',6.6,13.0,rz=-10,stalak=True);sudar(6.6,13.0,.13)
+    romobil(6.75,12.45,35);sudar(6.75,12.45,.4);natpis('romobil',7.3,13.2,rz=-5,stalak=True);sudar(7.3,13.2,.13)
     # bez vlasnika
     kutija('mramor',1.72,13.35,.1,2.5,2.0,.2,rub=.012);kutija('mramor',1.72,13.35,.3,2.1,1.7,.2,rub=.012);sudar(.45,12.35,2.98,14.35);drek(1.72,13.35,.34,9.6,20,'zlatosjaj');snop((4.6,11.6,5.9),(1.7,13.3,1.1),420,24,'t');tocka((3.1,12.2,.7),30,.08,'t');slikan('slU',3.78,12.72,0,5.35,10.2,['nos','slijeze','bokovi'])
     drekmali(4.75,13.9,'drek');natpis('drek',3.35,13.9,rz=70,stalak=True);sudar(3.35,13.9,.13)
@@ -319,4 +321,4 @@ def ulica():
     for x,y,z,r,q in((7.92,12.72,0,20,1.05),(7.86,13.3,0,140,1.2),(8.5,12.55,0,75,1.1),(8.35,13.78,0,250,1.15),(8.55,13.72,.3,15,.75)):model('trashbag',x,y,z,r,q)
     K=figura(6.95,16.35,-60,0,'mobitel',spol=1,dob=.55,tez=.6,kosa='short01',odj=['male_casualsuit06','shoes02'],cvor=None);sudar(6.95,16.35,.2);K and mobitel(K)
     povrsina((4.5,14.5,6.1),(4.5,14.5,0),620,8,13,(.5,.62,1.0))
-    snop((6.6,11.4,6.0),(5.9,9.0,.8),260,44,'h');snop((3.9,12.2,5.9),(2.0,13.4,.2),300,28,'t');snop((5.6,14.6,6.0),(7.9,15.9,1),260,26,'n');snop((3.6,15.3,2.4),(.8,15.4,4.2),80,44,'t');snop((3.8,20.6,5.9),(1.2,19.5,.5),240,32,'t');snop((5.2,16.4,6.0),(5.7,18.4,0),260,30,'n');snop((5.4,10.6,6),(5.6,12.4,.4),150,24,'n');snop((6.6,20.6,5.8),(8.5,18.2,2),120,26,'n')
+    snop((6.6,11.4,6.0),(5.9,9.0,.8),260,44,'h');snop((3.9,12.2,5.9),(2.0,13.4,.2),300,28,'t');snop((5.6,14.6,6.0),(7.9,15.9,1),260,26,'n');snop((3.6,15.3,2.4),(.8,15.4,4.2),80,44,'t');snop((3.8,20.6,5.9),(1.2,19.5,.5),240,32,'t');snop((5.2,16.4,6.0),(5.7,18.4,0),260,30,'n');snop((6.4,10.7,6),(6.75,12.45,.4),150,24,'n');snop((6.6,20.6,5.8),(8.5,18.2,2),120,26,'n')

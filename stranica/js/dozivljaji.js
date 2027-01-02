@@ -250,7 +250,7 @@ export const FOTO = [
   { soba: 'S', id: 'postolje', ime: 'Znate li vi tko sam ja?', stoji: [31.3, 4.35], d: 1.6, lik: 'slS', tlo: [28.95, 5.3, .72], kam: [32.15, 4.0, 1.2], gleda: [29.05, 5.2, 1.4], fov: 52 },
   { soba: 'R', z: 2, id: 'rucnik', ime: 'Ručnik, 6:12', stoji: [25.8, 1.0], d: 2.2, lik: 'slR', tlo: [24.95, 1.05, 0], kam: [26.95, 2.5, 1.5], gleda: [23.4, -.7, 1.2], fov: 58 },
   { soba: 'G', id: 'okvir', ime: 'Slobodno mjesto', stoji: [13.5, 12.15], d: 1.4, lik: 'slG', tlo: [13.3, 10.4, -.3], kam: [13.5, 12.75, 1.3], gleda: [13.5, 10.8, 1.27], fov: 50 },
-  { soba: 'U', id: 'minut', ime: 'Samo na minut', stoji: [3.7, 11.6], d: 1.3, tlo: [5.75, 10.72, 0], yaw: 1.05, poze: ['vi2', 'vi', 'vi2'], kam: [3.3, 12.0, 1.35], gleda: [8.9, 11.1, 2.05], fov: 76, sj: 1.5 },
+  { soba: 'U', id: 'minut', ime: 'Samo na minut', stoji: [4.6, 12.3], d: 2.1, tlo: [3.2, 11.35, 0], yaw: .1, poze: ['vi2', 'vi', 'vi2'], kam: [4.55, 15.0, 1.5], gleda: [4.75, 7.1, 1.75], fov: 66, sj: 1.5 },
   { soba: 'U', id: 'mural', ime: 'Zagreb, dopunjen', stoji: [4.6, 18.6], d: 1.5, tlo: [3.3, 20.5, 0], yaw: 2.9, poze: ['vi', 'vi2', 'vi'], kam: [3.8, 17.4, 1.45], gleda: [3.3, 21.9, 1.9], fov: 60, sj: 1.5 },
   { soba: 'V', id: 'presica', ime: 'Bez njih ne bismo mogli', stoji: [10.7, 16.4], d: 1.9, tlo: [10.7, 17.9, .014], yaw: Math.PI, poze: ['vi2', 'vi', 'vi2'], kam: [10.7, 15.3, 1.35], gleda: [10.7, 18.9, 1.2], fov: 50, sj: 1.5 },
   { soba: 'S', id: 'sutra', ime: 'Dođite sutra', stoji: [32.3, 4.6], d: 1.4, tlo: [32.05, 6.5, -.3], yaw: Math.PI, poze: ['vi3', 'vi3', 'vi3'], kam: [32.45, 3.5, 1.4], gleda: [32.45, 6.9, 1.45], fov: 62, sj: 1.5 },
@@ -261,7 +261,9 @@ export const FOTO = [
 let sjena = null; const mrlja = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 6, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(.5, 'rgba(0,0,0,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
 for (const [k, n] of [['U', 'slU'], ['B', 'slB'], ['S', 'slS'], ['R2', 'slR'], ['G', 'slG'], ['C', 'slC']]) kadSpremna(k, S => { for (let i = 0; i < 3; i++) if (S.cvor[n + i]) S.cvor[n + i].visible = false; });
 const foto = { f: null, p: null };
-export const fotoMjesto = () => FOTO.find(f => f.soba === ja.soba && (!f.z || f.z === st.sezona) && (!f.kad || f.kad()) && Math.min(dalj(...f.stoji), f.tlo ? dalj(f.tlo[0], f.tlo[1]) : 9) < (f.d || 1.5));
+/** od mjesta koja su blizu vrijedi ono prema kojem posjetitelj gleda */
+const uPogledu = f => { const x = f.gleda[0] - ja.x, y = f.gleda[1] - ja.y; return (-Math.sin(ja.yaw) * x + Math.cos(ja.yaw) * y) / (Math.hypot(x, y) || 1); };
+export const fotoMjesto = () => FOTO.filter(f => f.soba === ja.soba && (!f.z || f.z === st.sezona) && (!f.kad || f.kad()) && Math.min(dalj(...f.stoji), f.tlo ? dalj(f.tlo[0], f.tlo[1]) : 9) < (f.d || 1.5)).sort((a, b) => uPogledu(b) - uPogledu(a))[0];
 export async function slikaj(f = fotoMjesto(), poza = 0) {
   if (!f) { const a = Math.cos(ja.pitch); f = { pogled: true, soba: ja.soba, id: 'pogled', ime: $('soba').textContent, kam: [ja.x, ja.y, ja.oko], gleda: [ja.x - Math.sin(ja.yaw) * a, ja.y + Math.cos(ja.yaw) * a, ja.oko + Math.sin(ja.pitch)], fov: 62 }; }
   if (!f.pogled && !sobe.O?.spremna) { poruka('Namještam svjetlo…', 20); await ucitaj('O'); } const kl = kljuc(f.soba, f.z || st.sezona), S = sobe[kl], O = sobe.O; if (!S?.spremna) return; foto.f = f; foto.p = poza; zvuci('okidac');
@@ -297,6 +299,7 @@ export function svaki(dt, T) {
   liceKadar(dt); sutraKadar(dt); vrataCKadar(dt); ulicaKadar(dt);
   if (liftT && katCrtaj) { const n = stisni(Math.floor((sad() - liftT) / 1.7) + 1, 1, 5); if (n !== SAT.kat) { SAT.kat = n; katCrtaj(String(n)); } }
   for (const [s, n] of [['B', 'neon2'], ['C', 'neon']]) { const o = sobe[s]?.cvor?.[n]; if (o && sobe[s].grupa.visible) { const m = o.children[0].material; if (m.color) m.color.setScalar(2.5 * (Math.sin(T * 1.7) > .992 || (Math.sin(T * .37) > .985 && Math.sin(T * 60) > 0) ? .25 : 1)); } }
+  for (const n of ['neon3', 'neon3s']) { const o = sobe.U?.cvor?.[n], m = o?.children[0]?.material; if (m?.color && sobe.U.grupa.visible) m.color.setScalar(Math.sin(T * .83) > .994 && Math.sin(T * 47) > -.2 ? .45 : 1); }
   if (sobe.C?.spremna && ja.soba === 'C') { const y = ja.y + 1; pogledaj(sobe.C, 'konobar', 11, -1 - (y + (y >= 0 ? 1.3 : -1.3)) * .9); } if (sobe.S?.spremna && sobe.S.grupa.visible && (rnd -= dt) < 0) { rnd = 9 + Math.random() * 8; broj13?.(); }
   if (sobe.V?.spremna && (ja.soba === 'V' || ja.soba === 'H' || ja.soba === 'G')) { const d = Math.min(dalj(12.55, 16.6), dalj(14.05, 18.05), dalj(18.95, 17.95)); zvuk.petlja('gosti', 'a/gosti', { g: ja.soba === 'V' ? stisni((d - 1.1) / 2.4, .03, .8) : .5, poz: [13.5, 17.6, 1.6] }); } else zvuk.petlja('gosti', null);
 }

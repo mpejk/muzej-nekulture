@@ -83,7 +83,7 @@ export const IZLOSCI = [
     i: 'Pa mogla je pozvoniti.', p: [8.55, 9.9], g: [7.05, 9.4, .9] },
   { id: 'romobil', s: 'U', n: 'Vožnja je završila', t: 'Električni romobil, sredina nogostupa',
     o: 'Ostavljen je ondje gdje je nestalo baterije ili volje. Pješaci ga zaobilaze, roditelji s kolicima silaze na cestu, a tko ga ne vidi, otkrije ga potkoljenicom.',
-    i: 'Aplikacija kaže da može.', p: [6.9, 12.0], g: [5.6, 12.4, .4] },
+    i: 'Aplikacija kaže da može.', p: [7.45, 12.05], g: [6.8, 12.5, .4] },
   { id: 'drek', s: 'U', n: 'Bez vlasnika', t: 'Pozlaćena bronca, metar i pol. Onaj mali pokraj nje nije od bronce',
     o: 'Dok je nastajao, vlasnik je proučavao krošnje. Vrećice vise metar dalje i nitko ih nije ni taknuo. Pazite kamo stajete.',
     i: 'Kaj ne gledate svoja posla?', p: [4.45, 11.35], g: [2.5, 13.4, .85] },

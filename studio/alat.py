@@ -12,7 +12,7 @@ M={
  'fasada':dict(b='#c9a15c',h=.95,t='painted_plaster_wall',s=3.0,tint=1),'fasada2':dict(b='#a8b4a6',h=.95,t='painted_plaster_wall',s=3.0,tint=1),'vapno':dict(b='#d9d1bf',h=.9,t='plaster_grey_04',s=1.6,tint=1),
  'parket':dict(b='#8a5f3c',h=.35,t='herringbone_parquet',s=2.0),'parket2':dict(b='#a07a52',h=.4,t='diagonal_parquet',s=2.0),'orah':dict(b='#5a3d29',h=.42,t='black_walnut_veneer_01',s=1.4),'hrast':dict(b='#b08d62',h=.5,t='oak_veneer_01',s=1.4),
  'bars':dict(b='#5c1420',h=.95,t='velour_velvet',s=.8,tint=1),'bars2':dict(b='#1f3a34',h=.95,t='velour_velvet',s=.8,tint=1),'linoleum':dict(b='#7d8a72',h=.5,t='old_linoleum_flooring_01',s=2.0),'mramor':dict(b='#e6e3dc',h=.22,t='marble_01',s=1.8),
- 'plocice':dict(b='#cfd3cf',h=.3,t='dirty_tiles',s=1.6),'sah':dict(b='#8f8c86',h=.35,t='checkered_pavement_tiles',s=2.0),'beton':dict(b='#9c9a95',h=.75,t='concrete_wall_008',s=3.0),'pijesak':dict(b='#cdb590',h=.95,t='coast_sand_01',s=2.0),
+ 'plocice':dict(b='#cfd3cf',h=.3,t='dirty_tiles',s=1.6),'sah':dict(b='#8f8c86',h=.35,t='checkered_pavement_tiles',s=2.0),'beton':dict(b='#9c9a95',h=.75,t='concrete_wall_008',s=3.0),'tamnibeton':dict(b='#2b2d38',h=.8,t='concrete_wall_008',s=3.0,tint=1),'pijesak':dict(b='#cdb590',h=.95,t='coast_sand_01',s=2.0),
  'platno':dict(b='#d9d2c4',h=.95,t='rough_linen',s=.7,tint=1),'platnoplavo':dict(b='#31517c',h=.95,t='rough_linen',s=.7,tint=1),'platnocrveno':dict(b='#a5352b',h=.95,t='rough_linen',s=.7,tint=1),'platnozuto':dict(b='#d9a441',h=.95,t='rough_linen',s=.7,tint=1),'platnozeleno':dict(b='#4d7a5b',h=.95,t='rough_linen',s=.7,tint=1),'platnoroza':dict(b='#cf7f8c',h=.95,t='rough_linen',s=.7,tint=1),
  'cigla':dict(b='#a33a22',h=.9,t='plaster_grey_04',s=2.4,tint=1),'zeleno':dict(b='#3fae5a',h=.4),
  'guma':dict(b='#26262a',h=.8,t='anti_slip_concrete',s=1.0,tint=1),'tram':dict(b='#1f5fa8',h=.35),'trambijelo':dict(b='#dcdcd6',h=.45),'tramsivo':dict(b='#8b9097',h=.5),'zuto':dict(b='#e8b81e',h=.4),
@@ -33,7 +33,7 @@ def slikamat(ime,boja='#d8d4ca'):
     k='s:'+ime
     if k in _mat:return _mat[k]
     m=bpy.data.materials.new(k);m.use_nodes=True;m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(*lin(boja),1);m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.9;_mat[k]=m
-    if ime.startswith('kom/') or ime in('svi','foto','saht','otisak','magla','papiril','papirid','papirip','zv0','zv1','zv2','trubaznak','pukotine','mrlje','minut','bolje'): # prozirna naljepnica: peče se, ali ne baca sjenu
+    if ime.startswith('kom/') or ime in('svi','foto','saht','otisak','magla','papiril','papirid','papirip','zv0','zv1','zv2','trubaznak','pukotine','mrlje','minut','minutsjaj','bolje'): # prozirna naljepnica: peče se, ali ne baca sjenu
         t=m.node_tree;x=t.nodes.new('ShaderNodeMixShader');c=t.nodes.new('ShaderNodeLightPath');q=t.nodes.new('ShaderNodeBsdfTransparent');t.links.new(c.outputs['Is Camera Ray'],x.inputs[0]);t.links.new(q.outputs[0],x.inputs[1]);t.links.new(t.nodes['Principled BSDF'].outputs[0],x.inputs[2]);t.links.new(x.outputs[0],t.nodes['Material Output'].inputs[0])
     return m
 def dodaj(me,mat,vrsta,ime='o',cvor=None,T=None,pivot=None,sj=True):

@@ -35,7 +35,7 @@ const DJELA = {
   foto: ['Slikali ste sami sebe.', 'You took a picture of yourself.'],
 };
 // Tko ništa nije napravio, taj je gledao: [soba, gdje, natpis]
-const GLEDALI = [['T', 14.2, 20.4, 'Gospođa sa štapom je stajala. Vidjeli ste.', 'The lady with the stick stood. You saw.'], ['U', 6.9, 10.6, 'Auto je bio na nogostupu. Prošli ste.', 'The car was on the pavement. You walked past.'], ['P', 5.0, 3.6, 'Netko je išao preko reda. Šutjeli ste.', 'Somebody jumped the queue. You said nothing.']];
+const GLEDALI = [['T', 14.2, 20.4, 'Gospođa sa štapom je stajala. Vidjeli ste.', 'The lady with the stick stood. You saw.'], ['U', 6.9, 10.6, 'Auto je bio na zebri. Prošli ste.', 'The car was on the zebra crossing. You walked past.'], ['P', 5.0, 3.6, 'Netko je išao preko reda. Šutjeli ste.', 'Somebody jumped the queue. You said nothing.']];
 const ZADNJA = ['G', 13.5, 12.0, 'Gledali ste osam portreta i prepoznali druge.', 'You looked at eight portraits and recognised other people.'];
 const POZE = { mjesto: 'vi3', kauc: 'vi3', foto: 'vi2', popis: 'vi2', gumb: 'vi2', salter: 'vi2', postolje: 'vi2' };
 
