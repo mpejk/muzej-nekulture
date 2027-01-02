@@ -8,6 +8,8 @@ export const V = (x, y, z) => new THREE.Vector3(x, z, -y), $ = i => document.get
 export const DODIR = matchMedia('(hover: none)').matches, MIRNO = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const R = new THREE.WebGLRenderer({ canvas: $('platno'), antialias: true, powerPreference: 'high-performance' });
 R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1;
+/* Mobilni preglednik zatvori stranicu kad joj slike zauzmu previše memorije. Zato se na mobitelu drže samo sobe koje se vide, a vrlo velike slike se smanje. */
+export const STEDI = DODIR || /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); const NAJVECA = R.capabilities.maxTextureSize, NAJ_MOB = 1024; if (STEDI) R.capabilities.maxTextureSize = NAJ_MOB;
 export const kadar = new THREE.Scene(); kadar.background = new THREE.Color('#050507');
 export const kam = new THREE.PerspectiveCamera(62, 1, .05, 170); kam.rotation.order = 'YXZ';
 const anis = Math.min(DODIR ? 4 : 8, R.capabilities.getMaxAnisotropy()), lin = h => new THREE.Color(h);
@@ -85,7 +87,7 @@ export function ucitaj(k, napredak) {
       let dom = S.grupa, sj = jedan; if (d.cvor) { dom = S.cvor[d.cvor]; if (!dom) { dom = S.cvor[d.cvor] = new THREE.Group(); dom.position.set(...d.piv); dom.name = d.cvor; dom.userData.sj = POSEBAN.test(d.cvor) ? { value: 1 } : jedan; S.grupa.add(dom); } sj = dom.userData.sj; }
       const m = new THREE.Mesh(g, materijal(d.m, S, nacin, sj)); m.name = d.m; m.userData.cvor = d.cvor; m.matrixAutoUpdate = !!d.cvor; if (!d.cvor) m.updateMatrix(); if (d.m[0] === 's') S.slike[d.m.slice(2)] = m; if (m.material.transparent) m.renderOrder = d.m.includes('staklo') ? 5 : 2; dom.add(m); await 0;
     }
-    kadar.add(S.grupa); if (k === 'O') ogledalo(S); R.initTexture?.(t); S.spremna = true; S.priSpremi?.forEach(f => f(S)); zaSobu[k]?.forEach(f => f(S)); return S;
+    kadar.add(S.grupa); if (k === 'O') ogledalo(S); if (!STEDI) R.initTexture?.(t); S.spremna = true; S.priSpremi?.forEach(f => f(S)); zaSobu[k]?.forEach(f => f(S)); return S;
   })();
 }
 /** tanjuri leže na stolnjaku: vrhovi koji ga dodiruju ispekli su se crni */
@@ -110,7 +112,16 @@ function ogledalo(S) {
 const SUS = {}; VRATA.forEach(([, , , , , a, b]) => { (SUS[a] ||= []).push(b); (SUS[b] ||= []).push(a); }); export const susjedne = k => SUS[k];
 // kafić i ulica pred njim crtaju se iz predvorja tek kad posjetitelj izađe; prije toga su ondje zatvorena vrata
 let bioC = false;
-export function vidljivo(k, z) { const s = new Set([k, ...SUS[k]].map(q => kljuc(q, z))); bioC ||= k === 'C'; if (k === 'P' && !bioC) s.delete('C'); if (s.has('C')) s.add('X'); for (const q in sobe) if (sobe[q].spremna) sobe[q].grupa.visible = s.has(q); }
+export function vidljivo(k, z) { const s = new Set([k, ...SUS[k]].map(q => kljuc(q, z))); bioC ||= k === 'C'; if (k === 'P' && !bioC) s.delete('C'); if (s.has('C')) s.add('X'); let ista = false; for (const q in sobe) if (sobe[q].spremna) { const g = sobe[q].grupa; if (g.visible && s.has(q)) ista = true; g.visible = s.has(q); } if (STEDI) stedi(ista); }
+/* ---------- štednja memorije na mobitelu ----------
+   Soba koja se više ne vidi otpušta slike i mreže iz grafičke memorije. Podaci ostaju spremni, pa se sama vrati kad se opet crta. */
+function slikeSobe(S, f) { f(S.uLM.value); S.grupa.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) { for (const k in m) if (m[k]?.isTexture) f(m[k]); for (const k in m.uniforms || {}) if (m.uniforms[k].value?.isTexture) f(m.uniforms[k].value); } }); }
+function otpustiSobe() { const treba = new Set(), L = Object.values(sobe).filter(S => S.spremna); for (const S of L) if (S.grupa.visible) slikeSobe(S, t => treba.add(t)); for (const S of L) if (!S.grupa.visible) { slikeSobe(S, t => { if (!treba.has(t) && !t.isRenderTargetTexture) t.dispose(); }); S.grupa.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); } }
+let tOtp = 0; function stedi(ista) {
+  if (!ista) otpustiSobe(); else tOtp ||= setTimeout(() => { tOtp = 0; otpustiSobe(); }, 4000);
+  // ispečeno svjetlo se ne smanjuje
+  R.capabilities.maxTextureSize = NAJVECA; for (const q in sobe) if (sobe[q].spremna && sobe[q].grupa.visible) R.initTexture(sobe[q].uLM.value); R.capabilities.maxTextureSize = NAJ_MOB;
+}
 let eks = 1, eksC = 1; export function svjetlina(k, odmah) { eksC = SVJETLINA[k] || 1; if (odmah) eks = eksC; } export function prilagodi(dt) { eks += (eksC - eks) * Math.min(1, dt * 1.8); R.toneMappingExposure = eks; }
 export let kval = 1; export function velicina() { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, DODIR ? 1.6 : 2) * kval); R.setSize(w, h, false); kam.aspect = w / h; kam.fov = w > h ? 60 : 74; kam.updateProjectionMatrix(); }
 export function smanji() { if (kval > .5) { kval *= .82; velicina(); } } addEventListener('resize', velicina); velicina();

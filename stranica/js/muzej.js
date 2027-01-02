@@ -1,5 +1,5 @@
 // Muzej: hodanje, natpisi, vođenje, titlovi, dosje i sučelje. Doživljaji po sobama su u dozivljaji.js.
-import { THREE, R, kadar, kam, V, $, stisni, DODIR, MIRNO, sobe, kljuc, ucitaj, pripremi, vidljivo, svjetlina, prilagodi, smanji, kadSpremna, ja3, lik } from './svijet.js';
+import { THREE, R, kadar, kam, V, $, stisni, DODIR, MIRNO, sobe, kljuc, ucitaj, pripremi, vidljivo, svjetlina, prilagodi, smanji, kadSpremna, ja3, lik, STEDI, susjedne } from './svijet.js';
 import { SOBE, RED, VRATA, IZLOSCI, IZVORI, SEZONE } from './postav.js';
 import { EN, IZVORI_EN } from './en.js';
 import { PRIJEVOD } from './zid-en.js';
@@ -158,7 +158,7 @@ let uiT = 0; function gumbi() {
   if (st.sjedi?.ustani) gumb($('bt-legenda'), 'Ustani', 'L', ustani);
 }
 /* ---------- učitavanje u pozadini ---------- */
-let puni = false; async function ucitavaj() { if (puni) return; puni = true; try { for (;;) { const i = RED.indexOf(ja.soba), L = []; for (let j = 0; j < RED.length; j++) { const k = RED[(i + j) % RED.length]; if (k === 'R') L.push(...(st.sezona === 1 ? ['R1', 'R2', 'R3'] : ['R' + st.sezona, 'R1', 'R2', 'R3'])); else if (k === 'C') L.push('C', 'X'); else L.push(k); if (j === 2 && !L.includes('O')) L.push('O', 'L'); } const k = L.find(q => !sobe[q]); if (!k) break; try { await ucitaj(k); izgradi(); vidljivo(ja.soba, st.sezona); } catch (e) { console.warn('soba', k, e); delete sobe[k]; await cekaj(3); } const q = L[0]; zvuk.pripremi('s/' + RUTA[Math.max(0, korak + 1)], ...(st.vodic ? ['v/' + q] : [])); await cekaj(TEST.brzo ? 0 : .15); } } finally { puni = false; } }
+let puni = false; async function ucitavaj() { if (puni) return; puni = true; try { for (;;) { const i = RED.indexOf(ja.soba), L = []; for (let j = 0; j < RED.length; j++) { const k = RED[(i + j) % RED.length]; if (k === 'R') L.push(...(st.sezona === 1 ? ['R1', 'R2', 'R3'] : ['R' + st.sezona, 'R1', 'R2', 'R3'])); else if (k === 'C') L.push('C', 'X'); else L.push(k); if (j === 2 && !L.includes('O')) L.push('O', 'L'); if (STEDI && j === 3) { for (const q of susjedne(ja.soba)) if (q !== 'C') L.push(kljuc(q, st.sezona)); else if (ja.soba !== 'P' || st.sobe.has('C')) L.push('C', 'X'); break; } } const k = L.find(q => !sobe[q]); if (!k) break; try { await ucitaj(k); izgradi(); vidljivo(ja.soba, st.sezona); } catch (e) { console.warn('soba', k, e); delete sobe[k]; await cekaj(3); } const q = L[0]; zvuk.pripremi('s/' + RUTA[Math.max(0, korak + 1)], ...(st.vodic ? ['v/' + q] : [])); await cekaj(TEST.brzo ? 0 : .15); } } finally { puni = false; } }
 
 let prije = performance.now(), spori = 0, br = 0, gotovo = false;
 export function kadriraj(t) {

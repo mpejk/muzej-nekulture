@@ -15,7 +15,10 @@ const probudi = () => { if (!ctx || document.hidden) return; if (ctx.state !== '
 for (const d of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(d, probudi, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { tihi?.pause(); ctx.suspend().catch(() => 0); } else probudi(); });
 const budan = () => ctx.state === 'running' ? 0 : Promise.race([ctx.resume().catch(() => 0), new Promise(r => setTimeout(r, 1500))]);
-async function snimka(k) { if (kesh.has(k)) return kesh.get(k); const p = (async () => { const r = await fetch('z/' + k + '.mp3'); if (!r.ok) throw new Error(k); return ctx.decodeAudioData(await r.arrayBuffer()); })(); kesh.set(k, p); p.catch(() => kesh.delete(k)); return p; }
+/* Otpakiran zvuk je velik (minuta stereo snimke oko 23 MB). Na mobitelu se zadnje korištene snimke drže do granice, a starije se otpuste i po potrebi ponovno učitaju. */
+const GRANICA = IOS || matchMedia('(hover: none)').matches ? 48e6 : Infinity, teret = new Map();
+function otpustiZvuk(osim) { const rabi = new Set(['e', osim, ...[...zivi].map(h => h.k), ...Object.values(petlje).map(a => a.k)]); let n = 0; for (const [, q] of teret) n += q.b; for (const [k] of [...teret].sort((a, b) => a[1].t - b[1].t)) { if (n <= GRANICA) return; if (rabi.has(k)) continue; n -= teret.get(k).b; teret.delete(k); kesh.delete(k); } }
+async function snimka(k) { if (teret.has(k)) teret.get(k).t = sat0(); if (kesh.has(k)) return kesh.get(k); const p = (async () => { const r = await fetch('z/' + k + '.mp3'); if (!r.ok) throw new Error(k); return ctx.decodeAudioData(await r.arrayBuffer()); })(); kesh.set(k, p); p.then(b => { teret.set(k, { b: b.length * b.numberOfChannels * 4, t: sat0() }); otpustiZvuk(k); }, () => kesh.delete(k)); return p; }
 function mjesto([x, y, z = 1.5], ref = 1.7, roll = 1.15) { const p = ctx.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = roll; p.positionX.value = x; p.positionY.value = z; p.positionZ.value = -y; return p; }
 
 export const zvuk = {
@@ -31,7 +34,7 @@ export const zvuk = {
   utisaj(v) { nijemo = v; if (ctx) glavni.gain.setTargetAtTime(v ? 0 : 1, ctx.currentTime, .06); },
   pripremi(...L) { if (ctx) for (const k of L) if (POPIS[k] && !POPIS[k].n) snimka(k).catch(() => 0); },
   /** Duga snimka iz memorije kad se iz sobe izađe (mobiteli) */
-  otpusti(...L) { for (const k of L) kesh.delete(k); },
+  otpusti(...L) { for (const k of L) { kesh.delete(k); teret.delete(k); } }, get teret() { let n = 0; for (const [, q] of teret) n += q.b; return n; },
   trajanje(k) { return POPIS[k]?.d || 0; },
 
   /** Pušta snimku k. o: poz [x,y,z], kanal, g, redak (samo jedna rečenica), titl(redak), dogadaj(redak), kraj() */
